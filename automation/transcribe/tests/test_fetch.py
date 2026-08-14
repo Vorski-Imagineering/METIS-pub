@@ -2,7 +2,22 @@ import random
 import statistics
 from pathlib import Path
 
-from automation.transcribe.fetch import human_delay, verify_duration
+from automation.transcribe.fetch import (
+    human_delay, verify_duration, is_burst_boundary, DEFAULT_MEAN_S, BURST_SIZE,
+)
+
+
+def test_default_pacing_is_slow_enough_for_bulk():
+    """8s mean triggered YouTube 403s after ~15 videos on 2026-08-14. Keep it well above that."""
+    assert DEFAULT_MEAN_S >= 40
+
+
+def test_is_burst_boundary_fires_every_burst_size():
+    assert not is_burst_boundary(1)
+    assert is_burst_boundary(BURST_SIZE)
+    assert is_burst_boundary(BURST_SIZE * 2)
+    assert not is_burst_boundary(BURST_SIZE + 1)
+    assert not is_burst_boundary(0), "no break before any work is done"
 
 
 def test_human_delay_respects_minimum_and_is_exponential(monkeypatch):

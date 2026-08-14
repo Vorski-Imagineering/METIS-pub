@@ -52,7 +52,29 @@ def cmd_fetch(entries, targets):
             mark(entries, vid, "fetch", "error", error=exc)
             _log(f"[{i}/{len(targets)}] {vid} fetch ERROR: {exc}")
         save_manifest(entries)
-        fetch.human_delay()
+
+        # Stop on sustained throttling rather than hardening the block. Consecutive
+        # 403s mean the rate limiter has us; pressing on makes it worse.
+        if _consecutive_403(entries, targets[:i]) >= 5:
+            _log("ABORTING: 5 consecutive HTTP 403s — throttled. Resume in a few hours.")
+            return
+
+        if fetch.is_burst_boundary(i):
+            secs = fetch.burst_break()
+            _log(f"burst break after {i} videos: slept {secs / 60:.1f} min")
+        else:
+            fetch.human_delay()
+
+
+def _consecutive_403(entries, done_ids):
+    """Count trailing consecutive 403 failures among the videos already attempted."""
+    streak = 0
+    for vid in reversed(done_ids):
+        if "403" in entries[vid]["errors"].get("fetch", ""):
+            streak += 1
+        else:
+            break
+    return streak
 
 
 def cmd_asr(entries, targets):

@@ -21,3 +21,16 @@ def test_select_targets_honours_limit():
 
 def test_select_targets_can_include_errors_or_not():
     assert set(select_targets(ENTRIES, "fetch", retry_errors=False)) == {"bbb"}
+
+
+def test_consecutive_403_counts_only_trailing_failures():
+    from automation.transcribe.transcribe_cli import _consecutive_403
+    entries = {
+        "a": {"errors": {"fetch": "HTTP Error 403: Forbidden"}},
+        "b": {"errors": {}},
+        "c": {"errors": {"fetch": "HTTP Error 403: Forbidden"}},
+        "d": {"errors": {"fetch": "HTTP Error 403: Forbidden"}},
+    }
+    assert _consecutive_403(entries, ["a", "b", "c", "d"]) == 2
+    assert _consecutive_403(entries, ["a", "b"]) == 0
+    assert _consecutive_403(entries, ["a"]) == 1

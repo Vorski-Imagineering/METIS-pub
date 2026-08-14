@@ -7,8 +7,27 @@ from .preflight import OUTPUT_ROOT
 
 AUDIO_DIR = OUTPUT_ROOT / "audio"
 
+# Pacing constants, set from observed throttling rather than guesswork.
+# 2026-08-14: an 8s mean produced HTTP 403 on 13 of the first 36 videos, with
+# four consecutive failures. Sustained bulk needs a far longer gap than a
+# handful of one-off fetches does.
+DEFAULT_MEAN_S = 45.0
+DEFAULT_MIN_S = 10.0
+BURST_SIZE = 20          # videos between long breaks
+BURST_BREAK_MEAN_S = 420.0   # ~7 min, because failures clustered rather than spread
 
-def human_delay(mean_seconds=8.0, minimum=2.0):
+
+def is_burst_boundary(count, size=BURST_SIZE):
+    """True when `count` videos have been processed and a long break is due."""
+    return count > 0 and count % size == 0
+
+
+def burst_break():
+    """A long, randomised pause between batches. Returns the seconds slept."""
+    return human_delay(mean_seconds=BURST_BREAK_MEAN_S, minimum=BURST_BREAK_MEAN_S / 2)
+
+
+def human_delay(mean_seconds=DEFAULT_MEAN_S, minimum=DEFAULT_MIN_S):
     """Sleep an exponentially-distributed interval. Returns the seconds slept.
 
     Exponential, not uniform: real human request gaps are mostly short with an
