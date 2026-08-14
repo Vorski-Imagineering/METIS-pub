@@ -1,0 +1,11 @@
+# ML stack — exact pins: these are the versions benchmarked at 4.1x realtime on M4.
+whisperx==3.8.6
+pyannote.audio==4.0.7
+faster-whisper==1.2.1
+torch==2.8.0
+
+# Support libraries — minimum bounds are fine.
+gspread>=6.0
+google-auth>=2.30
+python-dotenv>=1.0
+pytest>=8.0
