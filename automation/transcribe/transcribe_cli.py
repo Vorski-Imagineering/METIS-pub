@@ -1,0 +1,159 @@
+"""Stage-based CLI. Every stage is resumable: completed work is skipped."""
+import argparse
+import json
+import sys
+import time
+
+from . import asr, diarize, enroll, fetch, merge
+from .manifest import load_manifest, mark, save_manifest, sync_from_sheet
+from .preflight import OUTPUT_ROOT
+
+
+def select_targets(entries, stage, only=None, limit=None, retry_errors=True):
+    """Video IDs still needing `stage`. 'done' is always skipped."""
+    done_states = {"done"} if retry_errors else {"done", "error"}
+    ids = [vid for vid, e in entries.items() if e["stages"].get(stage) not in done_states]
+    if only:
+        wanted = set(only)
+        ids = [v for v in ids if v in wanted]
+    return ids[:limit] if limit else ids
+
+
+def _log(msg):
+    line = f"{time.strftime('%H:%M:%S')} {msg}"
+    print(line, flush=True)
+    log_path = OUTPUT_ROOT / "run.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("a") as f:
+        f.write(line + "\n")
+
+
+def cmd_fetch(entries, targets):
+    for i, vid in enumerate(targets, 1):
+        e = entries[vid]
+        try:
+            duration, detail = fetch.probe_duration(e["url"])
+            if duration is None:
+                mark(entries, vid, "fetch", "error", error=detail)
+                _log(f"[{i}/{len(targets)}] {vid} UNAVAILABLE: {detail}")
+                save_manifest(entries)
+                fetch.human_delay()
+                continue
+            path = fetch.fetch_audio(vid, e["url"])
+            ok, vdetail = fetch.verify_duration(path, duration)
+            if not ok:
+                # Never leave a truncated file for the transcriber to consume.
+                path.unlink(missing_ok=True)
+                mark(entries, vid, "fetch", "error", error=vdetail, duration_s=duration)
+            else:
+                mark(entries, vid, "fetch", "done", duration_s=duration)
+            _log(f"[{i}/{len(targets)}] {vid} fetch {'ok' if ok else 'FAILED'} {vdetail}")
+        except Exception as exc:  # noqa: BLE001 - one bad video must not end the run
+            mark(entries, vid, "fetch", "error", error=exc)
+            _log(f"[{i}/{len(targets)}] {vid} fetch ERROR: {exc}")
+        save_manifest(entries)
+        fetch.human_delay()
+
+
+def cmd_asr(entries, targets):
+    for i, vid in enumerate(targets, 1):
+        audio = fetch.AUDIO_DIR / f"{vid}.wav"
+        if not audio.exists():
+            mark(entries, vid, "asr", "error", error="audio missing; run fetch first")
+            save_manifest(entries)
+            continue
+        t0 = time.time()
+        try:
+            asr.transcribe_to_file(vid, audio)
+            mark(entries, vid, "asr", "done")
+            _log(f"[{i}/{len(targets)}] {vid} asr done in {time.time() - t0:.0f}s")
+        except Exception as exc:  # noqa: BLE001
+            mark(entries, vid, "asr", "error", error=exc)
+            _log(f"[{i}/{len(targets)}] {vid} asr ERROR: {exc}")
+        save_manifest(entries)
+
+
+def cmd_diarize(entries, targets):
+    for i, vid in enumerate(targets, 1):
+        audio = fetch.AUDIO_DIR / f"{vid}.wav"
+        if not audio.exists():
+            mark(entries, vid, "diarize", "error", error="audio missing; run fetch first")
+            save_manifest(entries)
+            continue
+        t0 = time.time()
+        try:
+            diarize.diarize_to_file(vid, audio)
+            mark(entries, vid, "diarize", "done")
+            _log(f"[{i}/{len(targets)}] {vid} diarize done in {time.time() - t0:.0f}s")
+        except Exception as exc:  # noqa: BLE001
+            mark(entries, vid, "diarize", "error", error=exc)
+            _log(f"[{i}/{len(targets)}] {vid} diarize ERROR: {exc}")
+        save_manifest(entries)
+
+
+def cmd_merge(entries, targets):
+    for vid in targets:
+        asr_path = asr.WORK_DIR / f"{vid}.asr.json"
+        diar_path = diarize.WORK_DIR / f"{vid}.diar.json"
+        if not (asr_path.exists() and diar_path.exists()):
+            mark(entries, vid, "merge", "error", error="asr or diarize output missing")
+            save_manifest(entries)
+            continue
+        words = json.loads(asr_path.read_text())["words"]
+        diar = json.loads(diar_path.read_text())
+        mapping, scores = enroll.identify_file(diar.get("embeddings", {}))
+        turns = enroll.relabel(diar["turns"], mapping)
+        merge.write_outputs(entries[vid], words, turns)
+        mark(entries, vid, "merge", "done", identified=mapping, match_scores=scores)
+        _log(f"{vid} merged; named {len(mapping)}/{len(diar.get('embeddings', {}))} speakers")
+        save_manifest(entries)
+
+
+def cmd_report(entries, _targets):
+    from collections import Counter
+    for stage in ("fetch", "asr", "diarize", "merge"):
+        counts = Counter(e["stages"].get(stage, "pending") for e in entries.values())
+        print(f"{stage:<9} " + "  ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    errored = [(v, e["errors"]) for v, e in entries.items() if e["errors"]]
+    print(f"\nentries with errors: {len(errored)}")
+    for vid, errs in errored[:20]:
+        print(f"  {vid}: {errs}")
+
+
+COMMANDS = {"fetch": cmd_fetch, "asr": cmd_asr, "diarize": cmd_diarize,
+            "merge": cmd_merge, "report": cmd_report}
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Corpus transcription pipeline")
+    p.add_argument("command", choices=["manifest", *COMMANDS, "run"])
+    p.add_argument("--only", help="comma-separated video IDs")
+    p.add_argument("--limit", type=int)
+    p.add_argument("--no-retry-errors", action="store_true")
+    args = p.parse_args(argv)
+
+    if args.command == "manifest":
+        entries = sync_from_sheet()
+        print(f"{len(entries)} entries in manifest")
+        return 0
+
+    entries = load_manifest()
+    if not entries:
+        print("manifest empty — run `manifest` first", file=sys.stderr)
+        return 1
+    only = args.only.split(",") if args.only else None
+
+    stages = ["fetch", "asr", "diarize", "merge"] if args.command == "run" else [args.command]
+    for stage in stages:
+        if stage == "report":
+            cmd_report(entries, None)
+            continue
+        targets = select_targets(entries, stage, only, args.limit, not args.no_retry_errors)
+        _log(f"stage {stage}: {len(targets)} target(s)")
+        COMMANDS[stage](entries, targets)
+    save_manifest(entries)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
