@@ -114,3 +114,14 @@ diarization fails while loading audio, install `ffmpeg@6` and put it first on
 **Speaker names require human enrolment.** Diarization returns `SPEAKER_00`,
 never a name — no engine identifies people. See Task 7 and Task 9 Step 5 of the
 plan for enrolling voiceprints once and matching them across the corpus.
+
+**Never run two stages at once.** Each stage loads the manifest, mutates its own
+copy, and writes the whole file back. Two concurrent stages will silently
+discard each other's progress. Run them in sequence.
+
+**The hosted path returns no speaker embeddings**, so `enroll.py` cannot match
+voices across files from hosted results. Naming those requires pyannoteAI's
+`POST /v1/voiceprint` and `POST /v1/identify` (max 50 voiceprints per request,
+EUR 0.015 each). Note `/v1/identify` does diarization + names but *not*
+transcription, so it runs alongside the diarize result and is matched by time
+overlap — it does not replace it.
