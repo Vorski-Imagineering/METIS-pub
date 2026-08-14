@@ -4,7 +4,7 @@ import json
 import sys
 import time
 
-from . import asr, diarize, enroll, fetch, merge
+from . import asr, diarize, enroll, fetch, merge, pyannote_api
 from .manifest import load_manifest, mark, save_manifest, sync_from_sheet
 from .preflight import OUTPUT_ROOT
 
@@ -113,27 +113,64 @@ def cmd_diarize(entries, targets):
         save_manifest(entries)
 
 
-def cmd_merge(entries, targets):
-    for vid in targets:
-        asr_path = asr.WORK_DIR / f"{vid}.asr.json"
-        diar_path = diarize.WORK_DIR / f"{vid}.diar.json"
-        if not (asr_path.exists() and diar_path.exists()):
-            mark(entries, vid, "merge", "error", error="asr or diarize output missing")
+def cmd_remote(entries, targets):
+    """Hosted pyannoteAI path: one call replaces local asr + diarize."""
+    for i, vid in enumerate(targets, 1):
+        audio = fetch.AUDIO_DIR / f"{vid}.wav"
+        if not audio.exists():
+            mark(entries, vid, "remote", "error", error="audio missing; run fetch first")
             save_manifest(entries)
             continue
-        words = json.loads(asr_path.read_text())["words"]
+        t0 = time.time()
+        try:
+            pyannote_api.process_to_file(vid, audio)
+            mark(entries, vid, "remote", "done")
+            _log(f"[{i}/{len(targets)}] {vid} remote done in {time.time() - t0:.0f}s")
+        except Exception as exc:  # noqa: BLE001
+            mark(entries, vid, "remote", "error", error=exc)
+            _log(f"[{i}/{len(targets)}] {vid} remote ERROR: {exc}")
+        save_manifest(entries)
+
+
+def _load_stage_output(vid):
+    """Prefer the hosted result; fall back to local asr + diarize.
+
+    Returns (words, turns, embeddings) or None when neither is available.
+    """
+    papi = pyannote_api.WORK_DIR / f"{vid}.papi.json"
+    if papi.exists():
+        output = json.loads(papi.read_text())["output"]
+        words, turns = pyannote_api.to_pipeline_shape(output)
+        return words, turns, {}  # hosted path returns no embeddings
+    asr_path = asr.WORK_DIR / f"{vid}.asr.json"
+    diar_path = diarize.WORK_DIR / f"{vid}.diar.json"
+    if asr_path.exists() and diar_path.exists():
         diar = json.loads(diar_path.read_text())
-        mapping, scores = enroll.identify_file(diar.get("embeddings", {}))
-        turns = enroll.relabel(diar["turns"], mapping)
+        return (json.loads(asr_path.read_text())["words"],
+                diar["turns"], diar.get("embeddings", {}))
+    return None
+
+
+def cmd_merge(entries, targets):
+    for vid in targets:
+        loaded = _load_stage_output(vid)
+        if loaded is None:
+            mark(entries, vid, "merge", "error",
+                 error="no transcript source: run `remote`, or `asr` + `diarize`")
+            save_manifest(entries)
+            continue
+        words, raw_turns, embeddings = loaded
+        mapping, scores = enroll.identify_file(embeddings)
+        turns = enroll.relabel(raw_turns, mapping)
         merge.write_outputs(entries[vid], words, turns)
         mark(entries, vid, "merge", "done", identified=mapping, match_scores=scores)
-        _log(f"{vid} merged; named {len(mapping)}/{len(diar.get('embeddings', {}))} speakers")
+        _log(f"{vid} merged; {len(set(t['speaker'] for t in turns))} speakers, {len(mapping)} named")
         save_manifest(entries)
 
 
 def cmd_report(entries, _targets):
     from collections import Counter
-    for stage in ("fetch", "asr", "diarize", "merge"):
+    for stage in ("fetch", "remote", "asr", "diarize", "merge"):
         counts = Counter(e["stages"].get(stage, "pending") for e in entries.values())
         print(f"{stage:<9} " + "  ".join(f"{k}={v}" for k, v in sorted(counts.items())))
     errored = [(v, e["errors"]) for v, e in entries.items() if e["errors"]]
@@ -142,8 +179,8 @@ def cmd_report(entries, _targets):
         print(f"  {vid}: {errs}")
 
 
-COMMANDS = {"fetch": cmd_fetch, "asr": cmd_asr, "diarize": cmd_diarize,
-            "merge": cmd_merge, "report": cmd_report}
+COMMANDS = {"fetch": cmd_fetch, "remote": cmd_remote, "asr": cmd_asr,
+            "diarize": cmd_diarize, "merge": cmd_merge, "report": cmd_report}
 
 
 def main(argv=None):
@@ -165,7 +202,7 @@ def main(argv=None):
         return 1
     only = args.only.split(",") if args.only else None
 
-    stages = ["fetch", "asr", "diarize", "merge"] if args.command == "run" else [args.command]
+    stages = ["fetch", "remote", "merge"] if args.command == "run" else [args.command]
     for stage in stages:
         if stage == "report":
             cmd_report(entries, None)
