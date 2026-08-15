@@ -1,5 +1,7 @@
 import random
 import statistics
+
+import pytest
 from pathlib import Path
 
 from automation.transcribe.fetch import (
@@ -41,3 +43,47 @@ def test_verify_duration_rejects_truncated_file(monkeypatch):
     monkeypatch.setattr("automation.transcribe.fetch._ffprobe_duration", lambda p: 1200.0)
     ok, detail = verify_duration(Path("x.mp3"), 4368, tolerance_s=30)
     assert not ok and "mismatch" in detail
+
+
+def test_player_clients_has_web_embedded_fallback():
+    """2026-08-15: 25 videos 403'd on every default-client attempt across four runs
+    and three cooldowns, but downloaded first try under web_embedded."""
+    from automation.transcribe.fetch import PLAYER_CLIENTS
+    assert PLAYER_CLIENTS[0] is None, "default client first — it works for most videos"
+    assert "web_embedded" in PLAYER_CLIENTS
+
+
+def test_fetch_audio_falls_back_to_next_client(tmp_path, monkeypatch):
+    """A 403 on the default client must trigger a retry with the next one."""
+    from automation.transcribe import fetch as F
+    monkeypatch.setattr(F, "AUDIO_DIR", tmp_path)
+    attempts = []
+
+    class R:
+        def __init__(self, rc, err=""):
+            self.returncode, self.stderr, self.stdout = rc, err, ""
+
+    def fake_run(cmd, timeout=None):
+        client = next((c.split("=")[-1] for c in cmd if "player_client" in c), None)
+        attempts.append(client)
+        if client == "web_embedded":
+            (tmp_path / "vid.wav").write_bytes(b"RIFF")
+            return R(0)
+        return R(1, "ERROR: unable to download video data: HTTP Error 403: Forbidden")
+
+    monkeypatch.setattr(F, "_run", fake_run)
+    path = F.fetch_audio("vid", "https://www.youtube.com/watch?v=vid")
+    assert path.exists()
+    assert attempts == [None, "web_embedded"], f"unexpected attempt order: {attempts}"
+
+
+def test_fetch_audio_raises_when_every_client_fails(tmp_path, monkeypatch):
+    from automation.transcribe import fetch as F
+    monkeypatch.setattr(F, "AUDIO_DIR", tmp_path)
+
+    class R:
+        returncode, stderr, stdout = 1, "ERROR: nope", ""
+
+    monkeypatch.setattr(F, "_run", lambda cmd, timeout=None: R())
+    with pytest.raises(RuntimeError):
+        F.fetch_audio("vid", "https://www.youtube.com/watch?v=vid")

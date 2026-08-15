@@ -16,6 +16,11 @@ DEFAULT_MIN_S = 10.0
 BURST_SIZE = 20          # videos between long breaks
 BURST_BREAK_MEAN_S = 420.0   # ~7 min, because failures clustered rather than spread
 
+# Player clients tried in order. None = yt-dlp's default. Some videos serve
+# metadata but refuse media to the default client with a persistent 403;
+# web_embedded fetches those on the first attempt.
+PLAYER_CLIENTS = (None, "web_embedded", "web_safari")
+
 
 def is_burst_boundary(count, size=BURST_SIZE):
     """True when `count` videos have been processed and a long break is due."""
@@ -76,17 +81,28 @@ def verify_duration(path, expected_s, tolerance_s=30):
 
 
 def fetch_audio(video_id, url):
-    """Download audio as 16 kHz mono wav. Returns the path. Raises RuntimeError on failure."""
+    """Download audio as 16 kHz mono wav. Returns the path. Raises RuntimeError on failure.
+
+    Tries each player client in turn. A persistent HTTP 403 is usually not rate
+    limiting: 25 of these videos failed under the default client across four runs
+    and three multi-hour cooldowns, then downloaded first try under web_embedded.
+    """
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     dest = AUDIO_DIR / f"{video_id}.wav"
     if dest.exists() and dest.stat().st_size > 0:
         return dest
-    r = _run([
-        "yt-dlp", "-x", "--audio-format", "wav", "--no-playlist", "--no-progress",
-        "--postprocessor-args", "ExtractAudio:-ac 1 -ar 16000",
-        "-o", str(AUDIO_DIR / f"{video_id}.%(ext)s"), url,
-    ])
-    if r.returncode != 0 or not dest.exists():
+
+    last_error = "yt-dlp failed"
+    for client in PLAYER_CLIENTS:
+        cmd = ["yt-dlp", "-x", "--audio-format", "wav", "--no-playlist", "--no-progress",
+               "--postprocessor-args", "ExtractAudio:-ac 1 -ar 16000",
+               "-o", str(AUDIO_DIR / f"{video_id}.%(ext)s")]
+        if client:
+            cmd += ["--extractor-args", f"youtube:player_client={client}"]
+        cmd.append(url)
+        r = _run(cmd)
+        if r.returncode == 0 and dest.exists():
+            return dest
         tail = (r.stderr or "").strip().splitlines()
-        raise RuntimeError(tail[-1] if tail else "yt-dlp failed")
-    return dest
+        last_error = tail[-1] if tail else last_error
+    raise RuntimeError(last_error)
