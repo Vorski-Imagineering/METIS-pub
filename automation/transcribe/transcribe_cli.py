@@ -144,11 +144,16 @@ def _load_stage_output(vid):
         return words, turns, {}  # hosted path returns no embeddings
     asr_path = asr.WORK_DIR / f"{vid}.asr.json"
     diar_path = diarize.WORK_DIR / f"{vid}.diar.json"
-    if asr_path.exists() and diar_path.exists():
+    if not asr_path.exists():
+        return None
+    words = json.loads(asr_path.read_text())["words"]
+    if diar_path.exists():
         diar = json.loads(diar_path.read_text())
-        return (json.loads(asr_path.read_text())["words"],
-                diar["turns"], diar.get("embeddings", {}))
-    return None
+        return words, diar["turns"], diar.get("embeddings", {})
+    # ASR without diarization: text is still worth having. Every word gets
+    # UNKNOWN rather than a wrong name, and re-running `diarize` later upgrades
+    # the transcript in place.
+    return words, [], {}
 
 
 def cmd_merge(entries, targets):
