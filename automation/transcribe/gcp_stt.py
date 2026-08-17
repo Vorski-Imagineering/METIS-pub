@@ -121,12 +121,37 @@ def transcribe(video_id, audio_path, max_speakers=MAX_SPEAKERS):
     return segments_to_pipeline_shape(segments, duration_s)
 
 
-def transcribe_to_file(video_id, audio_path):
+def _transcribe_in_process(video_id, audio_path):
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     out = WORK_DIR / f"{video_id}.gcp.json"
-    if out.exists():
-        return out
     words, turns = transcribe(video_id, audio_path)
     out.write_text(json.dumps({"words": words, "turns": turns,
                                "timings": "estimated (chirp_3 diarization has no word offsets)"}))
     return out
+
+
+def transcribe_to_file(video_id, audio_path):
+    """Transcribe in a *fresh subprocess*, one per video.
+
+    The gRPC client leaves background threads and file descriptors behind, and
+    after a few files in the same process, ffprobe/ffmpeg calls start failing
+    ("could not read duration", "ffmpeg audio extraction failed") on audio that
+    is provably fine. Process isolation costs an interpreter start per video and
+    removes the failure entirely.
+    """
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    out = WORK_DIR / f"{video_id}.gcp.json"
+    if out.exists():
+        return out
+    r = subprocess.run(
+        [os.sys.executable, "-m", "automation.transcribe.gcp_stt", video_id, str(audio_path)],
+        capture_output=True, text=True, timeout=5400, cwd=str(REPO_ROOT))
+    if r.returncode != 0 or not out.exists():
+        tail = (r.stderr or "").strip().splitlines()
+        raise RuntimeError(tail[-1] if tail else "gcp subprocess failed")
+    return out
+
+
+if __name__ == "__main__":
+    import sys as _sys
+    _transcribe_in_process(_sys.argv[1], _sys.argv[2])
