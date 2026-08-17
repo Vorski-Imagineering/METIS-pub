@@ -4,7 +4,7 @@ import json
 import sys
 import time
 
-from . import asr, diarize, enroll, fetch, merge, pyannote_api
+from . import asr, diarize, enroll, fetch, gcp_stt, merge, pyannote_api
 from .manifest import load_manifest, mark, save_manifest, sync_from_sheet
 from .preflight import OUTPUT_ROOT
 
@@ -132,6 +132,26 @@ def cmd_remote(entries, targets):
         save_manifest(entries)
 
 
+def cmd_gcp(entries, targets):
+    """Google Cloud chirp_3 with diarization — third path, used when the hosted
+    quota is spent and local diarization has no HF_TOKEN."""
+    for i, vid in enumerate(targets, 1):
+        audio = fetch.AUDIO_DIR / f"{vid}.wav"
+        if not audio.exists():
+            mark(entries, vid, "gcp", "error", error="audio missing; run fetch first")
+            save_manifest(entries)
+            continue
+        t0 = time.time()
+        try:
+            gcp_stt.transcribe_to_file(vid, audio)
+            mark(entries, vid, "gcp", "done")
+            _log(f"[{i}/{len(targets)}] {vid} gcp done in {time.time() - t0:.0f}s")
+        except Exception as exc:  # noqa: BLE001
+            mark(entries, vid, "gcp", "error", error=exc)
+            _log(f"[{i}/{len(targets)}] {vid} gcp ERROR: {exc}")
+        save_manifest(entries)
+
+
 def _load_stage_output(vid):
     """Prefer the hosted result; fall back to local asr + diarize.
 
@@ -142,6 +162,10 @@ def _load_stage_output(vid):
         output = json.loads(papi.read_text())["output"]
         words, turns = pyannote_api.to_pipeline_shape(output)
         return words, turns, {}  # hosted path returns no embeddings
+    gcp_path = gcp_stt.WORK_DIR / f"{vid}.gcp.json"
+    if gcp_path.exists():
+        d = json.loads(gcp_path.read_text())
+        return d["words"], d["turns"], {}
     asr_path = asr.WORK_DIR / f"{vid}.asr.json"
     diar_path = diarize.WORK_DIR / f"{vid}.diar.json"
     if not asr_path.exists():
@@ -175,7 +199,7 @@ def cmd_merge(entries, targets):
 
 def cmd_report(entries, _targets):
     from collections import Counter
-    for stage in ("fetch", "remote", "asr", "diarize", "merge"):
+    for stage in ("fetch", "remote", "gcp", "asr", "diarize", "merge"):
         counts = Counter(e["stages"].get(stage, "pending") for e in entries.values())
         print(f"{stage:<9} " + "  ".join(f"{k}={v}" for k, v in sorted(counts.items())))
     errored = [(v, e["errors"]) for v, e in entries.items() if e["errors"]]
@@ -184,7 +208,7 @@ def cmd_report(entries, _targets):
         print(f"  {vid}: {errs}")
 
 
-COMMANDS = {"fetch": cmd_fetch, "remote": cmd_remote, "asr": cmd_asr,
+COMMANDS = {"fetch": cmd_fetch, "remote": cmd_remote, "gcp": cmd_gcp, "asr": cmd_asr,
             "diarize": cmd_diarize, "merge": cmd_merge, "report": cmd_report}
 
 
