@@ -18,6 +18,25 @@ from .preflight import OUTPUT_ROOT
 
 NAMES_DIR = OUTPUT_ROOT / "speakers"
 
+# Capitalised mid-sentence but never a person in this corpus.
+_NOT_A_NAME = {
+    "Yeah", "Okay", "Sorry", "Hello", "Yes", "The", "And", "But", "For", "This",
+    "That", "You", "We", "They", "There", "Here", "What", "How", "Why", "Who",
+    "When", "Where", "Which", "Not", "All", "Very", "Really", "Just", "Also",
+    "Still", "Sure", "Kind", "Sort", "Going", "Doing", "Working", "Looking",
+    "Living", "Coming", "Bringing", "Trying", "Being", "Saying", "Sharing",
+    "Thinking", "Listening", "Meeting", "Starting", "Something", "Someone",
+    "Anything", "Everyone", "Everything", "Nothing", "Gathering", "Tribes",
+    "Tribe", "Camp", "Camps", "Regeneration", "Regenerative", "Questioning",
+    "Great", "Good", "Amazing", "Beautiful", "Cool", "Nice", "Thanks", "Thank",
+    "More", "Most", "Some", "Many", "Much", "Like", "From", "With", "About",
+    "Today", "Tomorrow", "Week", "Year", "Guys", "Land", "Story", "Project",
+    "Actually", "Basically", "Literally", "Totally", "Absolutely", "Already",
+    "Gonna", "Able", "Their", "Around", "Super", "Because", "Interested",
+    "Happy", "Happening", "Speaking", "Active", "Based", "Connected", "Part",
+    "See", "Builders", "Logged", "Wanting", "Youtube", "Session", "Tune", "Meet",
+}
+
 # Phrases that tend to sit next to a name: self-introductions, handovers and
 # thanks. Deliberately loose -- a false positive costs a line of context, a
 # false negative loses the only mention of someone's name in the whole file.
@@ -62,7 +81,55 @@ def cue_lines(turns, max_cues=30, clip=180):
     return out
 
 
-def build_evidence(entry, turns, max_cues=30, desc_chars=1500):
+# A capitalised word is only a name candidate mid-sentence -- sentence-initial
+# capitals ("Tune in...") are grammar, not people.
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?:;\n])\s+|\s+-\s+")
+_CAPWORD = re.compile(r"\b([A-Z][a-z]{2,})\b")
+# "my name is X" is reliable even in the all-lowercase transcripts; the looser
+# address forms are only trusted when the following word is capitalised, or
+# "I'm really excited" would nominate "Really" as a participant.
+_NAME_IS = re.compile(r"\b(?:my name is|i'm called|call me)\s+([A-Za-z]{3,})", re.IGNORECASE)
+_ADDRESSED = re.compile(
+    r"\b(?:i'm|i am|this is|thank you,?|thanks,?|welcome,?|over to,?|hand over to)\s+"
+    r"([A-Z][a-z]{2,})")
+
+
+def candidate_names(entry, turns):
+    """Names worth checking against the transcript: description + intro phrases."""
+    names = set()
+    for sentence in _SENTENCE_SPLIT.split(entry.get("description") or ""):
+        # Drop the first word: its capital says nothing about whether it's a name.
+        names.update(m.group(1) for m in _CAPWORD.finditer(sentence.split(" ", 1)[-1]))
+    for t in turns:
+        for pattern in (_NAME_IS, _ADDRESSED):
+            names.update(m.group(1).capitalize() for m in pattern.finditer(t["text"]))
+    return {n for n in names if n not in _NOT_A_NAME}
+
+
+def name_mentions(turns, names, min_count=1, max_share=0.6):
+    # A real name is said by a few people; a word said by nearly everyone in the
+    # room is a common word that slipped through the candidate filter.
+    """Who says each name, and how often.
+
+    The useful signal is negative: people rarely say their own name, so a
+    speaker who repeatedly says "Victor" is almost certainly not Victor. That
+    rules out the confusions self-introductions alone cannot.
+    """
+    out = {}
+    for name in names:
+        pattern = re.compile(rf"\b{re.escape(name)}\b", re.IGNORECASE)
+        counts = {}
+        for t in turns:
+            n = len(pattern.findall(t["text"]))
+            if n:
+                counts[t["speaker"]] = counts.get(t["speaker"], 0) + n
+        speakers = len({t["speaker"] for t in turns}) or 1
+        if sum(counts.values()) >= min_count and len(counts) <= max(2, speakers * max_share):
+            out[name] = dict(sorted(counts.items(), key=lambda kv: -kv[1]))
+    return dict(sorted(out.items(), key=lambda kv: -sum(kv[1].values())))
+
+
+def build_evidence(entry, turns, max_cues=30, desc_chars=3000):
     """Compact, human-readable packet: everything needed to name the speakers.
 
     Kept small on purpose -- full transcripts across the corpus run to hundreds
@@ -88,6 +155,11 @@ def build_evidence(entry, turns, max_cues=30, desc_chars=1500):
             continue
         seen.add(t["speaker"])
         lines.append(f"  {t['speaker']}: {_clip(t['text'], 220)}")
+    mentions = name_mentions(turns, candidate_names(entry, turns))
+    if mentions:
+        lines.append("WHO SAYS EACH NAME (a speaker almost never says their own name):")
+        for name, counts in list(mentions.items())[:25]:
+            lines.append(f"  {name}: " + ", ".join(f"{s}x{n}" for s, n in counts.items()))
     lines.append("NAMING CUES (-> next = who speaks immediately after):")
     for c in cue_lines(turns, max_cues=max_cues):
         nxt = f"  -> next: {c['next']}" if c["next"] else ""

@@ -64,3 +64,33 @@ def test_apply_names_falls_back_to_the_raw_label():
     assert named[0]["speaker_name"] == "Audrey"
     assert named[1]["speaker_name"] == "SPEAKER_01"
     assert named[0]["text"] == _turns()[0]["text"]
+
+
+def test_candidate_names_pulls_from_description_and_intros():
+    entry = {"description": "A conversation with Barbara Lima and The Weave."}
+    turns = [{"speaker": "S0", "start": 0, "end": 1, "text": "my name is Audrey"}]
+    names = naming.candidate_names(entry, turns)
+    assert {"Barbara", "Lima", "Audrey"} <= names
+    assert "The" not in names and "Weave" in names
+
+
+def test_name_mentions_counts_per_speaker_case_insensitively():
+    turns = [{"speaker": "S0", "start": 0, "end": 1, "text": "thank you victor"},
+             {"speaker": "S1", "start": 1, "end": 2, "text": "Victor here, hi Victor"}]
+    counts = naming.name_mentions(turns, {"Victor"})
+    assert counts["Victor"] == {"S1": 2, "S0": 1}
+
+
+def test_name_mentions_skips_names_nobody_says():
+    turns = [{"speaker": "S0", "start": 0, "end": 1, "text": "hello"}]
+    assert naming.name_mentions(turns, {"Nobody"}) == {}
+
+
+def test_build_evidence_shows_the_mention_table():
+    entry = {"video_id": "a", "title": "t", "published": "2024-01-01",
+             "description": "With Victor Vorski."}
+    turns = [{"speaker": "S0", "start": 0, "end": 1, "text": "thank you Victor"},
+             {"speaker": "S1", "start": 1, "end": 2, "text": "hello all"}]
+    text = naming.build_evidence(entry, turns)
+    assert "WHO SAYS EACH NAME" in text
+    assert "Victor: S0x1" in text
