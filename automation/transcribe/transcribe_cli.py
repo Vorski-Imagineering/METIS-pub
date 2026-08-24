@@ -1,12 +1,18 @@
 """Stage-based CLI. Every stage is resumable: completed work is skipped."""
 import argparse
 import json
+import pathlib
 import sys
 import time
 
-from . import asr, diarize, enroll, fetch, gcp_stt, merge, pyannote_api
+from . import asr, diarize, enroll, export_txt, fetch, gcp_stt, merge, naming, pyannote_api
 from .manifest import load_manifest, mark, save_manifest, sync_from_sheet
 from .preflight import OUTPUT_ROOT
+
+# Stages that walk every transcript on disk rather than manifest stage state.
+_ALL_TRANSCRIPT_STAGES = {"evidence", "names", "export"}
+_NAMES_INPUT = None
+_EVIDENCE_LIMIT = None
 
 
 def select_targets(entries, stage, only=None, limit=None, retry_errors=True):
@@ -208,8 +214,55 @@ def cmd_report(entries, _targets):
         print(f"  {vid}: {errs}")
 
 
+
+def cmd_evidence(entries, targets):
+    """Print naming evidence packets for review by a language model.
+
+    Speaker naming is the one stage with no deterministic implementation, so it
+    runs as a human/LLM read of these packets followed by `names`. Videos whose
+    speakers are already resolved are skipped so a long corpus can be worked
+    through in batches.
+    """
+    shown = 0
+    for vid in targets:
+        if _EVIDENCE_LIMIT and shown >= _EVIDENCE_LIMIT:
+            break
+        src = merge.TRANSCRIPT_DIR / f"{vid}.json"
+        if not src.exists() or naming.load_names(vid):
+            continue
+        turns = json.loads(src.read_text()).get("turns", [])
+        if not turns:
+            continue
+        print("=" * 78)
+        print(naming.build_evidence(entries[vid], turns))
+        print()
+        shown += 1
+    print(f"# {shown} packet(s)", file=sys.stderr)
+
+
+def cmd_names(entries, _targets):
+    """Load resolved names from a JSON file: {video_id: {label: name}}."""
+    path = _NAMES_INPUT
+    data = json.loads(pathlib.Path(path).read_text())
+    for vid, mapping in data.items():
+        if vid not in entries:
+            _log(f"skipping unknown video {vid}")
+            continue
+        naming.save_names(vid, mapping)
+    _log(f"stored names for {len(data)} video(s)")
+
+
+def cmd_export(entries, targets):
+    wanted = [entries[v] for v in targets if v in entries]
+    written = export_txt.export_all(wanted)
+    unresolved = sum(1 for e in wanted if not naming.load_names(e["video_id"]))
+    _log(f"exported {len(written)} .txt file(s) to {export_txt.EXPORT_DIR}"
+         f"; {unresolved} still unnamed")
+
+
 COMMANDS = {"fetch": cmd_fetch, "remote": cmd_remote, "gcp": cmd_gcp, "asr": cmd_asr,
-            "diarize": cmd_diarize, "merge": cmd_merge, "report": cmd_report}
+            "diarize": cmd_diarize, "merge": cmd_merge, "report": cmd_report,
+            "evidence": cmd_evidence, "names": cmd_names, "export": cmd_export}
 
 
 def main(argv=None):
@@ -218,7 +271,12 @@ def main(argv=None):
     p.add_argument("--only", help="comma-separated video IDs")
     p.add_argument("--limit", type=int)
     p.add_argument("--no-retry-errors", action="store_true")
+    p.add_argument("--names-file", help="JSON of {video_id: {label: name}} for `names`")
     args = p.parse_args(argv)
+    global _NAMES_INPUT
+    _NAMES_INPUT = args.names_file
+    global _EVIDENCE_LIMIT
+    _EVIDENCE_LIMIT = args.limit
 
     if args.command == "manifest":
         entries = sync_from_sheet()
@@ -236,7 +294,13 @@ def main(argv=None):
         if stage == "report":
             cmd_report(entries, None)
             continue
-        targets = select_targets(entries, stage, only, args.limit, not args.no_retry_errors)
+        if stage in _ALL_TRANSCRIPT_STAGES:
+            targets = [v for v in entries if not only or v in set(only)]
+            if stage != "evidence":
+                targets = targets[:args.limit or None]
+        else:
+            targets = select_targets(entries, stage, only, args.limit,
+                                     not args.no_retry_errors)
         _log(f"stage {stage}: {len(targets)} target(s)")
         COMMANDS[stage](entries, targets)
     save_manifest(entries)
