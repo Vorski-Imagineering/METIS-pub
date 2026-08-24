@@ -228,7 +228,9 @@ def cmd_evidence(entries, targets):
         if _EVIDENCE_LIMIT and shown >= _EVIDENCE_LIMIT:
             break
         src = merge.TRANSCRIPT_DIR / f"{vid}.json"
-        if not src.exists() or naming.load_names(vid):
+        # A file with no names is a deliberate 'nothing to go on' verdict, so it
+        # counts as resolved and stops reappearing in every batch.
+        if not src.exists() or naming.names_path(vid).exists():
             continue
         turns = json.loads(src.read_text()).get("turns", [])
         if not turns:
