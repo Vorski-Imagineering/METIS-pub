@@ -17,8 +17,9 @@ than from general knowledge, so its answers reflect what's actually in your conv
 
 CoCo works like any other METIS agent:
 
-- **Web chat** — open the agent chat hub and select CoCo from the sidebar. Chat history is
-  kept per-conversation, same as any agent thread.
+- **Web chat** — on a Coherence space's pages CoCo floats in the corner of every page; click
+  it and ask ([The agent on every page](../../agents/page-agent.md)). A place's conversation
+  is shared with its team, and its expand button opens CoCo's full view.
 - **Telegram** — if CoCo is linked to Telegram, you can DM it directly and get the same
   answers there. Linking a Telegram account is a one-time self-service step (a confirmation
   link from the bot); ask an admin if you're not sure whether it's set up.

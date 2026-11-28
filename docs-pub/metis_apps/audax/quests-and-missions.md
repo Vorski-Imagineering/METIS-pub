@@ -257,7 +257,8 @@ return a quest's or mission's stream with its missions' and actions' notes and
 moves, each naming the holon it was on (`holon_id`). `GET /api/v1/quests`
 returns the Quests page's cards, built by the same code: per quest its holder,
 stage, counts, next due action, last movement, team size and missions, with
-the same `stage`, `who` and `held_by` filters.
+the same `stage`, `filter` (`all` or `mine`, the page's Only mine) and
+`held_by` filters.
 
 ## My actions
 
@@ -275,7 +276,10 @@ Today reads the same list, but only up to a week ahead.
 Actions are drawn as on a quest's page; follow-ups and camp chapters as on
 Home › Today, with a chip naming their kind, below the actions of the same
 group. A follow-up opens its person's Outreach pane in the side panel. The
-count at the top counts every row ("12 to do").
+count at the top counts every row ("12 to do"). Each action's **Where**
+column names what it sits in, the gathering (or organisation) before the
+quest and mission ("2027 Pakistan › Meet Organization Leaders"), as the
+action's own page header does, and its picture is the gathering's.
 
 The **Group by** control groups the list:
 
@@ -283,6 +287,11 @@ The **Group by** control groups the list:
   **Today**, **Next 7 days** (tomorrow to a week from today), **Later**, and
   **No date**. "Today" is the date in UTC.
 - **By kind**: **Actions**, **Outreach**, **Camps** and **Conversations**, each with its count.
+- **By gathering**: under the gathering or organisation each action's quest
+  sits in, headed by its picture and name; each row then names only its quest
+  and mission. Actions whose gathering you cannot see are under **Without a
+  visible gathering**, last. Follow-ups, camp chapters and conversations come
+  after the actions, under **Outreach**, **Camps** and **Conversations**.
 - **By quest**: under the quest, or "Quest › Mission" for an action in a
   mission. Actions in a quest or mission you cannot see are under **Without a
   visible quest**. Follow-ups, camp chapters and conversations have no quest:
@@ -299,8 +308,8 @@ page address (`?group=quest`), so a reload or a shared link shows the same
 view.
 
 The API returns the list's actions, grouped as the page groups them by
-calendar, quest or journey (not by kind): `GET /api/v1/actions`, with `group`
-(`calendar`, `quest` or `journey`),
+calendar, gathering, quest or journey (not by kind): `GET /api/v1/actions`, with `group`
+(`calendar`, `gathering`, `quest` or `journey`),
 `responsible` (`me`, a Person id, or `any`) and `parent_id` (one quest or
 mission). It returns at most 100 actions and says when there are more. It lists
 Audax actions only; `GET /api/v1/todos` lists every kind, as one list ordered

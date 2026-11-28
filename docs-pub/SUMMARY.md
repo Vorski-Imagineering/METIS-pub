@@ -25,6 +25,7 @@
     - [Focus: the holon scoping model](web/app/focus-and-scoping.md)
     - [Apps](web/app/apps.md)
     - [Concepts diagram](core/concepts-diagram.md)
+    - [The agent on every page](agents/page-agent.md)
 - Core
     - [Working with people & orgs](metis_apps/metis/people-and-orgs.md)
     - [Holons and classes](metis_apps/metis/holons-and-classes.md)

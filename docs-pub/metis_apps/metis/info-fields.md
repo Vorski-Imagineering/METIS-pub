@@ -91,7 +91,7 @@ all groups for a given class.
 |---|---|---|
 | `key` | yes | Unique identifier for this field within the class. Use lowercase with underscores (e.g. `session_format`). Changing the key after holons have saved values will orphan those values. |
 | `label` | yes | Human-readable label shown in the CRM and on the public page. |
-| `type` | yes | One of `text-line`, `text-area`, `select`, `video`, `slideshow`, `button`, `link`, `date`, `time`, `duration`, `playlist`, `timezone`, or `place`. |
+| `type` | yes | One of `text-line`, `text-area`, `select`, `video`, `slideshow`, `button`, `link`, `date`, `time`, `duration`, `checkbox`, `playlist`, `timezone`, or `place`. |
 | `options` | only for `select` | Ordered list of choices. Each is either a plain string, or an object `{"value": ..., "label": ..., "icon": ...}` — see the `select` notes below. |
 | `button_text` | only for `button` | Label displayed on the button. Defaults to `label` if omitted. |
 | `public_visible` | yes | `true` to show this field on the public page; `false` to keep it CRM-only. |
@@ -114,6 +114,7 @@ all groups for a given class.
 | `time` | Time picker in the CRM → shown as typed, e.g. "09:30" | 24-hour `HH:MM` string |
 | `timezone` | Ordinary text box in the CRM → shown as typed | An IANA timezone name, e.g. `America/Merida` |
 | `duration` | Number box (minutes) in the CRM → shown in words, e.g. "1 hour 30 min" | Whole number of minutes |
+| `checkbox` | A tick box in the CRM → shown as "Yes" or "No" | `true` or `false` |
 | `place` | A dropdown of the gathering's places in the CRM → the place's name on display | The place's id (not its name) |
 
 Leaving `type` out, or setting it to `""`, means `text-line`. Any other value is
@@ -166,6 +167,12 @@ Rules:
 
 - A length in whole minutes — `45`, `90`, `1440`. At least 1, with no upper limit. It is checked when you save: `0`, `-5`, `1.5` or `abc` is refused with a message, and nothing is saved.
 - A blank value can be saved. An experience's **Length** field is this type: with its **Starts**, it gives the end of the session (see [Experiences](../gathering/experiences.md)).
+
+#### `checkbox` notes
+
+- A yes/no marker: an action's "commitment", a quest's "focus this week". A ticked box shows "Yes"; an unticked one shows "No", the same as one never ticked, and counts as answered in a chapter.
+- Through the API, send `true` or `false`. The words `"true"`, `"false"`, `"yes"`, `"no"`, `"on"`, `"off"`, `"1"` and `"0"` are read the same way; anything else is refused.
+- The action and quest lists on the API can be filtered on it: `GET /api/v1/actions?info_field=commitment:true` (see the live schema at `/api/v1/docs`). `commitment:false` also finds a box never saved.
 
 #### `timezone` notes
 
@@ -228,6 +235,7 @@ Value shapes by field type:
 - `link` — string (an `http://` or `https://` URL, or empty)
 - `time` — a 24-hour `HH:MM` string
 - `duration` — a number of minutes (an integer, not a string)
+- `checkbox` — `true` or `false`
 - `place` — a string: the id of one of the gathering's places, or empty
 - `playlist` — object `{"list": "<playlist id>", "orientation": "landscape" | "portrait"}`, or `{}` when empty
 
@@ -345,7 +353,7 @@ gives them the role.
   key. The Interests and Locations on the person page keep their own editors.
 - **Types.** Any type that is set by value and does not take its choices from a parent
   record: `text-line`, `text-area`, `choice`, `select`, `date`, `time`, `duration`,
-  `timezone`, `link`, `video`, `button`, `playlist` and `question-list`. A `slideshow`
+  `checkbox`, `timezone`, `link`, `video`, `button`, `playlist` and `question-list`. A `slideshow`
   (its photos are files of a holon) and a `place` (its choices are a gathering's places)
   are refused.
 - **The open API** reads and writes them as `info_fields` on the person routes (see the

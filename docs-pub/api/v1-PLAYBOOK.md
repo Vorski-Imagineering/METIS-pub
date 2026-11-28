@@ -542,6 +542,27 @@ moves: a quest, mission or action changes its responsible person through
 
 ---
 
+### Filtering actions
+
+`GET /api/v1/actions` lists the caller's open actions by default. Four filters narrow it
+to what a planning tool asks for, and they combine:
+
+- `person` (a Person PK): the actions that person is linked to through a membership on the
+  action, whoever is responsible. Add `step` (a step slug, such as `waiting-on-them`) to keep
+  only those where that person's membership is on that step. The person does not need a
+  login.
+- `info_field` (`<key>:<value>`): the actions whose declared info field holds that value,
+  such as `commitment:true` for a [`checkbox`](../metis_apps/metis/info-fields.md) field.
+  `GET /api/v1/quests` takes the same filter, such as `focus:true`.
+- `finished_since` (a date): the actions that reached a finished step on or after that day,
+  for "what got done today".
+
+Each action in the answer carries its linked `people`, its `info_fields` and `finished_at`.
+The exact rules, defaults and error codes are in each parameter's description in the live
+schema (`/api/v1/openapi.json`, `/api/v1/docs`).
+
+---
+
 ### `GET /api/v1/holons/{holon_id}/places` — auth: tokenBearer
 
 The places an experience under this holon can be at: the places of the gathering the

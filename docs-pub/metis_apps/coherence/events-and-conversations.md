@@ -113,6 +113,35 @@ link belongs, put it in Materials; moving it to Resources later is a copy and a 
 Limits: 20 links per field, labels up to 120 characters, addresses must start with `http://`
 or `https://`, and the same address twice in one field is rejected.
 
+### Sharing a conversation with its participants
+
+Participants often want the recording or the transcript straight after the call, long before
+IRIS publishes anything. **Share with participants**, under the Recording section of the
+conversation page, gives them both without a METIS login and without publishing anything: the
+conversation stays off the public site until IRIS publishes it.
+
+- **Who may share:** anyone who may edit the conversation. Others don't see the section.
+- **What each participant gets:** a personal link, emailed to them when METIS has their
+  address, and listed on the conversation page with **Copy link** so you can send it another
+  way (a participant without an address shows "no email address"). The link opens a **Your
+  conversation** page with **Download transcript** (the same Markdown file as the conversation
+  page's download) and, when the conversation has one, the recording to play or download.
+- **How long it works:** 30 days from the moment you pressed Share. Once they are over, the
+  section says so and offers **Share again**, which sends new links.
+- **Stop sharing** makes every link stop working at once. Sharing again afterwards sends new
+  links; the old ones stay dead. Someone you remove from the conversation loses their link at
+  once.
+- Pressing Share while the conversation is already shared sends nothing again.
+
+Two things a link cannot take back. A link works for whoever holds it, so a forwarded link
+works for the person it was forwarded to until it runs out or you stop sharing. And the
+recording plays from its file address, which needs no login, as it does on the conversation
+page; anyone who saved that address can still reach the recording after sharing stops.
+
+The same actions are on the API: `GET`, `POST` and `DELETE`
+`/api/coherence/conversations/{id}/share`, with a personal login token (see the live schema at
+`/api/docs`).
+
 ## 3. The cal.com webhook
 
 Each person in METIS has a personal cal.com webhook URL. Wiring it up is a one-time step per

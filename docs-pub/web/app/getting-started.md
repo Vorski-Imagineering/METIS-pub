@@ -24,7 +24,8 @@ Every page has the same two rows at the top.
   somewhere else. It lists **You** first, then **your places** (the holons you are a
   member of), then **All** (the globe). Places are important enough to have
   [their own guide](focus-and-scoping.md).
-- **Search**, on the right, finds people and holons in your place (see below).
+- **Search**, on the right, finds people and holons across everything you can see (see
+  below).
 - **The bug icon** opens the form for reporting a bug or asking for a feature, in a new
   tab.
 - **Your picture** opens your menu: your own profile, **Settings**, **Admin** (staff
@@ -98,15 +99,65 @@ form as a page of its own. When the Chrome extension saves a new LinkedIn profil
 opens on People (or Organisations) with that form filled in, in the side panel, ready to
 review.
 
+## Importing and exporting
+
+**Exporting.** On a list of people or organisations, **⋮ More › CSV Export** opens the
+export in the side panel beside the list: tick the fields you want and press
+**Download CSV**. The file holds the people or organisations the list is showing, with
+its filters, and the list and the panel stay where they are. Opening CSV Export in a new
+tab (middle-click) shows the same choice as a page of its own. Exporting needs broad
+edit rights.
+
+**Importing people from a CSV file or a Google Sheet** puts them into one place. In that
+place's **Connections**, **⋮ More › Import people** starts it; the steps stay under
+Connections, with a bar across the top showing where you are: **Upload › Match columns ›
+Preview › Results**. Upload (the first step) starts again. Importing needs the CSV
+importers group.
+
+**Importing your LinkedIn connections** is yours, not a place's: **You › Outreach ›
+Imports**, with the same bar: **Upload › Preview › Results**.
+
 ## Search
 
-Search finds People and Holons (organisations, camps, events, …) by name. Results are
-grouped by kind; pick one to jump to its detail page.
+Search finds People and Holons (organisations, camps, events, …) by name, across
+everything you can see, wherever you search from. Its results open under **All**, with
+the **Search** tab underlined; results are grouped by kind; pick one to jump to its
+detail page. While you type, the drop-down under the box lists the people of the place
+you are in first.
 
 ## Feed
 
 The Feed is what has been happening (notes, updates) in your place. With **All**, it
 spans everything you can see; in a holon, it is scoped to that holon.
+
+## A place's feed, and Since you were here on Home
+
+A place's **Activity** tab (`/<place>/`) shows the place's feed under its to-do list,
+under the heading **What's happening**: the comment box on top, then everything that
+happened in the place, newest first, a page at a time (**Load earlier** shows more). The
+**About** tab keeps its Notes in the side panel, as every holon's does. Who may read the
+place's notes sees the feed on Activity and the Notes on About; anyone else sees neither.
+
+In a feed, what one person did many times on one day is one line:
+
+- **Moves**: people moved by one person, on one day, to one step, are one line, such as
+  "Hels moved 27 people to To invite". The notes METIS wrote about those moves at the same
+  time are part of that line, not listed again.
+- **Adds**: people put on one journey by one person on one day ("added 6 people to
+  Outreach"), and holons of one kind made under the place ("added 14 camps").
+
+The line shows the faces (or logos) of up to eight of them and "+N" for the rest; click
+them to list every name, each opening in the side panel. A single move or add stays a line
+of its own, and comments always show in full, with face, name and time. Only the feed on
+holon and person pages folds; the chat look keeps one line per record.
+
+**Home › Today** (`/me/`) shows **Since you were here** in its right-hand panel, above the
+published videos: what others did in the places you are on the team of since your last
+visit, folded the same way, each line naming its place. Your own moves and comments are
+not listed, nor private notes, nor a note that names something you cannot open. Opening
+Home again within six hours is the same visit; after that, the next visit counts from your
+last look. On your first visit it says it will start counting from then. When an
+administrator views Home as you, your place is left as it was.
 
 ## You › Start and You › Outreach
 

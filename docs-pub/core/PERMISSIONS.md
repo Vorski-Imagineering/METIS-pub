@@ -46,7 +46,7 @@ Two things are deliberately **not** covered by the rule:
 
 ## Groups
 
-Seven groups control access. An administrator assigns users to them in the admin.
+Seven groups control access. An administrator assigns users to them in the admin. To see who is in a group, filter the admin's user list by group; filtering by last login shows who has never signed in.
 
 | Group | Grants |
 |---|---|
@@ -202,7 +202,7 @@ acting on it.
 |---|---|
 | View a holon's notes / activity | Anyone who can edit that holon |
 | View a holon's change history | Anyone who can edit that holon |
-| Open a holon's **configuration** page (the gear tab on its page) | Any Team member of the holon or an ancestor. Each section inside keeps its own rule: Telegram and change history need edit rights, Journeys needs global edit rights, Import CSV needs the CSV importers group. Where a holon's class places Import CSV on the configuration page (every class does by default), an importer sees the button only on holons whose configuration they can open |
+| Open a holon's **configuration** page (the gear tab on its page) | Any Team member of the holon or an ancestor. Each section inside keeps its own rule: Telegram and change history need edit rights, Journeys needs global edit rights, Import CSV needs the CSV importers group; the section only says where an import starts: the place's Connections, **⋮ More › Import people**, shown to the CSV importers group on any place whose Connections they can open |
 | See a holon's **Access** section (who holds which capability) | Anyone who can open that holon's configuration page |
 | Edit a holon's fields, logo, and configuration | Anyone who can edit the holon's content |
 | Manage a holon's team (add/remove members, edit or move a membership's journey step) | Any **Team member** of the holon or an ancestor |

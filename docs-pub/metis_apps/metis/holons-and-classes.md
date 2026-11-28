@@ -214,7 +214,9 @@ For any holon that can be public, **Where this appears** says whether it is on t
 site and why: its stage and whether that stage is public, with **Change stage** (which opens
 the Stage row) when you may move it; whether the holon above it is public, when that
 matters; and which of its links are shown on public pages. The holon's page header carries
-its stage as a chip too.
+its stage as a chip too. Above the name, the header names what the holon sits in, from its
+gathering or organisation down to its parent ("2027 Pakistan › Meet Organization Leaders"),
+each name a link to that holon's page. Holons you can't see are left out.
 
 To open configuration, click the small grey tab with the gear that hangs from the top of the
 holon's page. It appears only if you can edit the holon's content or manage its team (see
