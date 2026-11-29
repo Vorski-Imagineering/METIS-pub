@@ -60,6 +60,13 @@ Match the user's authorization. A request to draft, plan or preview authorizes r
 
 After an authorized save, read back the record and check the text, retained formatting, links and any uploaded logo. Inspect the rendered public page where available, and distinguish stored data from public visibility. Report the actual saved record with a verified link and any unfinished item. If the write result is ambiguous, read before retrying.
 
+Creating a top-level Organisation can leave its own stage at **Live**, which is not
+public. For an authorized publication, check Settings → Where this appears, and move
+the organization's own stage to **Public** using the documented API or the stage
+control. Do not change a shared journey's configuration to publish one organization.
+Verify the resulting public-page link; the production organization page is served at
+`https://view.the-gathering.earth/org/<slug>/`.
+
 ## Handoff
 
 Show the visitor-facing profile first. Follow it with a short editorial note naming the source pages, material unresolved points and exact proposed or completed METIS operations. Keep API details out of the profile. When asked only for a draft, stop at the draft; when asked to publish and authorized, carry through to verification.
