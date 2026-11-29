@@ -18,7 +18,8 @@ Read `../daybook-setup/references/rules.md` first.
    with ToolSearch "gmail"). Otherwise ask the user to paste it. Keep its link as `source_link`.
 2. **Write the action's name as its next step.** Decide:
    - the quest: Inbox if unsure (omit `parent_id`). Find quests with `GET /quests`.
-   - the people: `GET /search?q=<name>&types=person`, each with a step.
+   - the people: from the name lookup first, else `GET /search?q=<name>&types=person` (see
+     `AGENTS.md` → Finding a person), each with a step.
    - `commitment`, if the user promised it to someone, with `promised_to` naming them. It is
      kept in the private `commitments.md`, not in METIS, because it is the user's own marker.
      Also link the person at `promised-to-them`.

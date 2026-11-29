@@ -34,6 +34,8 @@ Never open `.env` or print credentials. The CLI logs in itself.
   `POST /holons/{action_id}/move` with `{"parent_id": <quest_id>, "note": "<why it moves>"}` for
   each of its actions (`note` is required; `GET /holons/{action_id}/move-options` lists valid
   parents). Confirm before doing it.
+- **Finding a person:** check the name lookup first (`AGENTS.md` → Finding a person), then
+  search METIS. Add each person the user confirms to it.
 - **People on an action:** link them with a step from the `action-people` journey:
   `involved`, `waiting-on-them` (they promised something), or `promised-to-them` (you promised them).
   The person does not need a METIS login.

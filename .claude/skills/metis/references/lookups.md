@@ -2,6 +2,9 @@
 
 Read with the main `metis` skill. Notes for finding and listing records.
 
+- **Finding a person by first name:** check the user's name lookup first, then search. See
+  `AGENTS.md` → Finding a person.
+
 - **Holon class for a "gathering":** there is no `gathering` class — `GET /holons?class=...`
   rejects it with a `validation_error` listing valid slugs. A top-level gathering event (e.g.
   "2026 USA California") is class `local_gathering`. Use `GET /holons?class=local_gathering`

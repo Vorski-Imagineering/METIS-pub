@@ -59,8 +59,9 @@ folder, never in this repository.
    3. Promises: what they're waiting on from others (and since when), and what they promised others.
    4. Recurring work and anything due soon, with real dates only.
    5. Working pattern: hours, when energy is high or low, and the meetings that fill the day.
-3. **Match people** with `GET /search?q=<name>&types=person`. Flag any unsure match and ask,
-   never guess. If someone isn't in METIS, offer to add them: `POST /people`.
+3. **Match people**: the name lookup first, then `GET /search?q=<name>&types=person` (see
+   `AGENTS.md` → Finding a person). Flag any unsure match and ask, never guess. Add each
+   confirmed person to the name lookup. If someone isn't in METIS, offer to add them: `POST /people`.
 4. **Show one proposal table** before writing anything: quests (with outcomes), actions, and
    the people on each with their step, commitments, and waiting-ons with chase dates.
    Mark what goes to Inbox.

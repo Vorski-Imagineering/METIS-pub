@@ -28,6 +28,29 @@ After using a skill, capture any demonstrated issue or missing instruction in th
 affected skill or its relevant reference. Use the skill-authoring workflow available in
 the current client and tell the user what improved.
 
+## Finding a person: check the local name lookup first
+
+Everyone works with a small set of people they call by first name. The name lookup is the
+user's private file `~/Documents/METIS/people.md` (or `$METIS_PEOPLE_FILE`), outside this
+repository. It maps the name the user says ("Alejandra") to one METIS person:
+
+```markdown
+| I say | METIS person | id | Notes |
+|---|---|---|---|
+| Alejandra | Alejandra Verde Medina | 3 | The only Alejandra I work with. |
+```
+
+Use it in every skill and task that finds a person (METIS, Daybook, outreach, LinkedIn):
+
+1. **Read it first.** A name listed there means that person: use the id and don't ask which one.
+2. **Not listed:** search METIS (`GET /search?q=<name>&types=person`) and ask whenever more
+   than one record could fit. Never guess.
+3. **When the user confirms who someone is,** add a row with Write or Edit (create the file and
+   its folder if missing) and say you did. A confirmed LinkedIn URL or email counts.
+
+It is the user's file, and theirs to edit. Keep notes factual (who they are, which record,
+known duplicates), never judgements about the person, and never copy it into the repo or METIS.
+
 ## Before saying METIS can't do something, read the whole answer
 
 Statements like "the API can't do X", "field Y is missing" or "that filter is broken" have
