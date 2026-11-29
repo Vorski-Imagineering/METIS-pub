@@ -123,13 +123,33 @@ def replace_section(day: date, section: str, lines: list) -> None:
 
 
 ACTION_EVENT_KINDS = {"proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred", "waiting"}
+ACTION_ID_PATTERN = r"(?:\d+|outreach:[1-9]\d*)"
+ACTION_ID_TAG = re.compile(rf"\(#({ACTION_ID_PATTERN})\)")
+
+
+def parse_action_id(value):
+    if type(value) is int:
+        return value
+    if isinstance(value, str) and re.fullmatch(ACTION_ID_PATTERN, value):
+        return int(value) if value.isdecimal() else value
+    return None
+
+
+def is_action_id(value) -> bool:
+    return value is not None and parse_action_id(value) == value
+
+
+def tagged_action_id(line: str):
+    # A name may contain a tag of its own, before the item's actual tag.
+    tags = ACTION_ID_TAG.findall(line)
+    return parse_action_id(tags[-1]) if tags else None
 
 
 def _valid_event(event) -> bool:
     if not isinstance(event, dict) or event.get("kind") not in EVENT_KINDS:
         return False
     aid = event.get("action_id")
-    if event["kind"] in ACTION_EVENT_KINDS and not (isinstance(aid, int) and not isinstance(aid, bool)):
+    if event["kind"] in ACTION_EVENT_KINDS and not is_action_id(aid):
         return False
     if event["kind"] in ("energy", "day_rating"):
         level = event.get("level")
@@ -145,7 +165,7 @@ def log_event(day: date, kind: str, **data) -> dict:
     # Refuse what read_events would later drop, so a bad event fails now instead of vanishing.
     if not _valid_event(event):
         if kind in ACTION_EVENT_KINDS:
-            raise ValueError(f"a {kind} event needs an integer action_id")
+            raise ValueError(f"a {kind} event needs an integer action_id or outreach:<id>")
         raise ValueError(f"a {kind} event needs a numeric level")
     path = _log_file(day)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -378,7 +398,7 @@ def read_estimates() -> dict:
     """Per-action estimates by action id: {id: {"name", "minutes"}}. Lines without minutes are skipped."""
     out = {}
     for line in _file_section(_estimates_file(), "Actions"):
-        aid = _line_id(line)
+        aid = tagged_action_id(line)
         tail = line.rpartition(f"(#{aid})")[2] if aid is not None else ""
         m = MINUTES.search(tail)
         if aid is not None and m and int(m.group(1)) > 0:

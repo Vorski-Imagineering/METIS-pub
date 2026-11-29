@@ -22,7 +22,8 @@ they belong to the day and would skew its numbers.
 1. **Read the week.** Run `week`. It covers the seven days ending today, or ending `--date`
    when the user reviews an earlier week. It only reads. Don't open the log or day files
    yourself: everything is in the output.
-   - **Done first:** `week.done` and the `done` list, grouped by `quest_name`. Lead with this.
+   - **Done first:** `week.done` and the `done` list, grouped by `quest_name`, including
+     Outreach. Show outstanding Outreach by `outreach_open_by_status`.
    - **Numbers:** `hit_rate`, `triage_agreement`, `estimate_ratio` (over `timed` actions), `energy_mean`,
      `day_rating_mean` (over `days_rated` days), then one line per day in `days` where
      `logged` is true. A `null` ratio means there wasn't enough data: say so, don't guess.
@@ -31,6 +32,7 @@ they belong to the day and would skew its numbers.
 
    Say so if `truncated.done` is true (the done count may be short) or `malformed_log_lines`
    is above 0. If no day was logged, say Daybook has no week to learn from yet, and go to step 3.
+   Report `outreach_error` if present.
 2. **Propose rule changes.** From the patterns, propose at most three changes, each to one of
    `how-i-choose`, `time`, `energy`, `sweeps` or `promises`. For each one show:
    - the evidence in one line, with numbers and dates: "Estimates ran 1.4× over 9 timed

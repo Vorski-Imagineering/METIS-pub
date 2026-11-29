@@ -22,6 +22,7 @@ Never open `.env` or print credentials. The CLI logs in itself.
 | What | Where |
 |---|---|
 | Quests, actions, people links, notes, the record | METIS. Holder org and Inbox quest come from `config.json`. |
+| Outreach queue and outcomes | METIS Outreach → Actions. Daybook reads the signed-in actor's queue for the plan and reviews. |
 | Today's time blocks | Google Calendar, through the connector when it is connected. |
 | Plan, not-today, energy, diary, learnings, the event log, learned rules | The private Daybook folder: `$DAYBOOK_DIR`, default `~/Documents/Daybook`. Never in this repository. |
 
@@ -29,6 +30,9 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 - **One action, one outcome.** Name the next step in concrete terms. If two outcomes can be
   completed independently, capture two actions. Steps that produce one outcome can stay together.
+- **Outreach IDs.** Pass the `outreach:<id>` string from Daybook into plans, blocks, logs and
+  estimates. Audax action IDs are integers. Manage Outreach scheduling, cancellation and
+  execution in [METIS Outreach](https://app.the-gathering.earth/all/outreach/).
 - **Check what done means for every action.** Ask yourself whether the user and Daybook could
   tell from the title alone whether the outcome has happened. If essential completion detail
   belongs outside the title, put it in a short `Done when` statement in the description. If the

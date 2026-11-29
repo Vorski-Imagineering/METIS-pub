@@ -10,7 +10,7 @@ apply last time are completed, and nothing is created twice.
 
 import json
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -22,6 +22,7 @@ APP = "https://app.the-gathering.earth"
 PEOPLE_STEPS = {"involved", "waiting-on-them", "promised-to-them"}
 OUTCOMES = {"done": "done", "waiting": "waiting", "retired": "retired", "todo": "to-do", "note": None}
 FINISHED_STEPS = {"done", "retired"}
+OUTREACH_URL = f"{APP}/all/outreach/"
 
 
 def _items(resp: dict) -> list:
@@ -84,13 +85,77 @@ def _finished(token: str, since: date) -> tuple:
     return [a for a in _items(resp) if a.get("finished_at") and a.get("step_slug") != "retired"], resp
 
 
+def local_date(stamp):
+    """Interpret API timestamps in the local calendar, with UTC for naive values."""
+    if not stamp:
+        return None
+    try:
+        moment = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone().date()
+
+
+def _outreach_item(row: dict) -> dict:
+    label = row["action_type"].replace("_", " ").capitalize()
+    scheduled = local_date(row.get("scheduled_for"))
+    return {
+        "id": f"outreach:{row['id']}",
+        "name": f"{label} · {row['target_person_name']}",
+        "quest_name": "Outreach",
+        "url": OUTREACH_URL,
+        "follow_up_after": scheduled.isoformat() if scheduled else None,
+        "scheduled_for": row.get("scheduled_for"),
+        "outreach_status": row["status"],
+        "finished_at": row.get("completed_at"),
+    }
+
+
+def _outreach_work(token: str, since: date) -> tuple:
+    """Read the actor's queue. Completion dates are independent of creation and schedule."""
+    open_items, done, seen, offset = [], [], set(), 0
+    while True:
+        try:
+            page = call(f"/outreach/actions?limit=200&offset={offset}", token)
+        except HTTPError as error:
+            if error.code != 403 or offset:
+                raise
+            error.close()
+            return [], [], "Outreach access is unavailable for this METIS account."
+        for row in page["items"]:
+            if row["id"] in seen:
+                continue
+            seen.add(row["id"])
+            if row["status"] == "done":
+                finished = local_date(row.get("completed_at"))
+                if finished and finished >= since:
+                    done.append(_outreach_item(row))
+            elif row["status"] != "cancelled":
+                open_items.append(_outreach_item(row))
+        if not page["has_more"]:
+            return open_items, done, None
+        offset += page["limit"]
+
+
+def outreach_detail(token: str, action_id: str) -> dict:
+    row = call(f"/outreach/actions/{action_id.partition(':')[2]}", token)
+    return _outreach_item(row)
+
+
 def snapshot(token: str, cfg: dict, today: date, commitment_ids=()) -> dict:
     merged, open_resp = _open_actions(token, commitment_ids)
     done, done_resp = _finished(token, today)
+    outreach_open, outreach_done, outreach_error = _outreach_work(token, today)
+    outreach_done = [a for a in outreach_done if local_date(a["finished_at"]) == today]
     return {
-        "open": merged,
+        "open": merged + outreach_open,
         "open_total": open_resp.get("total"),
-        "done_today_ids": [a["id"] for a in done],
+        "outreach_open_total": len(outreach_open),
+        "outreach_error": outreach_error,
+        "outreach_done_today": outreach_done,
+        "done_today_ids": [a["id"] for a in done + outreach_done],
         "truncated": bool(open_resp.get("truncated")),
         "open_truncated": bool(open_resp.get("truncated")),
         "done_truncated": bool(done_resp.get("truncated")),
@@ -122,7 +187,9 @@ def week_snapshot(token: str, cfg: dict, since: date, commitment_ids=(), focus_q
         if f["quest_id"] not in seen:
             seen.add(f["quest_id"])
             quests.append({"id": f["quest_id"], "name": f.get("name")})
-    return {"open": merged, "done": done, "quests": quests,
+    outreach_open, outreach_done, outreach_error = _outreach_work(token, since)
+    return {"open": merged + outreach_open, "done": done + outreach_done, "quests": quests,
+            "outreach_error": outreach_error,
             "open_truncated": bool(open_resp.get("truncated")), "done_truncated": bool(done_resp.get("truncated"))}
 
 

@@ -21,6 +21,10 @@ def grouped(*items, truncated=False):
             "groups": [{"key": "k", "label": "L", "items": list(items)}]}
 
 
+def outreach_page(*items, has_more=False):
+    return {"items": list(items), "has_more": has_more, "limit": 200}
+
+
 class FakeApi:
     """Records (path, body) and answers from a list of responses or exceptions."""
 
@@ -40,6 +44,7 @@ class MetisOpsTests(unittest.TestCase):
         fake = FakeApi(
             grouped({"id": 1, "name": "a"}),
             grouped({"id": 1, "finished_at": None}, {"id": 2, "finished_at": "2026-11-30T10:00:00Z"}, truncated=True),
+            outreach_page(),
         )
         with patch.object(metis_ops, "call", fake):
             snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
@@ -52,6 +57,28 @@ class MetisOpsTests(unittest.TestCase):
         self.assertIn("finished_since=2026-11-30", fake.calls[1][0])
         self.assertFalse(any("info_field" in c[0] for c in fake.calls))
 
+    def test_snapshot_pages_outreach_and_counts_only_today_completions(self):
+        row = {"id": 1, "action_type": "send_message", "target_person_name": "Ana",
+               "status": "pending", "message_body": "private draft"}
+        done = dict(row, id=2, status="done", completed_at="2026-11-30T12:00:00Z")
+        earlier = dict(done, id=3, completed_at="2026-11-29T12:00:00Z")
+        cancelled = dict(done, id=4, status="cancelled")
+        fake = FakeApi(grouped({"id": 1}), grouped(), outreach_page(row, earlier, has_more=True),
+                       outreach_page(done, cancelled, row))
+        with patch.object(metis_ops, "call", fake):
+            snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
+        self.assertEqual([a["id"] for a in snap["open"]], [1, "outreach:1"])
+        self.assertNotIn("message_body", snap["open"][1])
+        self.assertEqual(snap["done_today_ids"], ["outreach:2"])
+        self.assertEqual(fake.calls[-1][0], "/outreach/actions?limit=200&offset=200")
+
+    def test_snapshot_keeps_audax_when_outreach_access_is_unavailable(self):
+        fake = FakeApi(grouped({"id": 1}), grouped(), http_error(403))
+        with patch.object(metis_ops, "call", fake):
+            snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
+        self.assertEqual([a["id"] for a in snap["open"]], [1])
+        self.assertTrue(snap["outreach_error"])
+
     def test_week_snapshot_merges_quests_and_survives_holder_400(self):
         fake = FakeApi(
             grouped({"id": 1}),
@@ -59,6 +86,7 @@ class MetisOpsTests(unittest.TestCase):
                                                                        "step_slug": "retired"}),
             http_error(400),
             {"items": [{"id": 40}, {"id": 41}]},
+            outreach_page(),
         )
         focus = [{"quest_id": 41, "name": "Listed"}, {"quest_id": 60, "name": "Not listed"}]
         with patch.object(metis_ops, "call", fake):
@@ -68,7 +96,7 @@ class MetisOpsTests(unittest.TestCase):
         self.assertEqual(snap["quests"][2]["name"], "Not listed")
         self.assertEqual([a["id"] for a in snap["done"]], [2])
         self.assertIn("finished_since=2026-11-23", fake.calls[1][0])
-        self.assertEqual([c[0] for c in fake.calls[2:]], ["/quests?held_by=2324", "/quests?filter=mine"])
+        self.assertEqual([c[0] for c in fake.calls[2:4]], ["/quests?held_by=2324", "/quests?filter=mine"])
 
     def test_week_snapshot_raises_other_quest_errors(self):
         fake = FakeApi(grouped(), grouped(), http_error(500))
@@ -82,7 +110,7 @@ class MetisOpsTests(unittest.TestCase):
                    "lifecycle": {"step_slug": "to-do", "finished": False}}
         kept = {"id": 501, "name": "kept promise", "lifecycle": {"step_slug": "done", "finished": True}}
         # 3 is already in the page, 500 is past the cap, 501 is finished, 502 was deleted.
-        fake = FakeApi(page, promise, kept, http_error(404), grouped())
+        fake = FakeApi(page, promise, kept, http_error(404), grouped(), outreach_page())
         with patch.object(metis_ops, "call", fake):
             snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30), commitment_ids=[3, 500, 501, 502])
         ids = [a["id"] for a in snap["open"]]
@@ -96,7 +124,8 @@ class MetisOpsTests(unittest.TestCase):
     def test_snapshot_retired_is_not_a_win(self):
         fake = FakeApi(grouped(),
                        grouped({"id": 2, "step_slug": "done", "finished_at": "2026-11-30T10:00:00Z"},
-                               {"id": 3, "step_slug": "retired", "finished_at": "2026-11-30T11:00:00Z"}))
+                               {"id": 3, "step_slug": "retired", "finished_at": "2026-11-30T11:00:00Z"}),
+                       outreach_page())
         with patch.object(metis_ops, "call", fake):
             snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
         self.assertEqual(snap["done_today_ids"], [2])

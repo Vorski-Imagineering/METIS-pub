@@ -2,8 +2,8 @@
 name: daybook-morning
 description: >
   Daybook morning triage: propose what to work on today and what not, take the user's comments,
-  save the plan, and put concentrated work blocks in the calendar, each linked to its METIS
-  actions. Use when the user says "plan my day", "morning triage", "good morning, what's today",
+  save the plan, and put concentrated work blocks in the calendar for Audax and Outreach.
+  Use when the user says "plan my day", "morning triage", "good morning, what's today",
   "what should I work on", or starts the day.
 ---
 
@@ -32,7 +32,11 @@ Read `../daybook-setup/references/rules.md` first.
    - **Today:** each with its reason (`reason`: commitment due, due, commitment, chase,
      focus quest, other) and estimate.
    - **Not today:** the top few, with why.
-   - **Also outstanding:** a count by quest.
+   - **Also outstanding:** a count by quest and the Outreach queue count.
+
+   Include Outreach in the same Today and Not today lists. Keep future-scheduled entries and
+   entries under a non-pending status out of the automatic plan. Use their schedule or queue
+   status as the reason. If `outreach_error` is set, report that the queue could not be read.
 
    Say so if `over_capacity` (the commitments alone overfill the day) or `truncated` is true.
    Name the week's focus quests from `focus.quests`. If `focus.carried` is true, they come from
@@ -43,7 +47,8 @@ Read `../daybook-setup/references/rules.md` first.
    action id: capture it first (`daybook-capture`) if it isn't in METIS, and pass its name in
    `names`, because only proposed items are named automatically.
 6. **Blocks.** Group today's actions into 60–120 minute blocks in free time, with deep work in
-   high-energy hours, and show them. Agree them with the user before saving anything.
+   high-energy hours, and show them. For scheduled Outreach, use the time in `scheduled_for`
+   when placing the block. Agree them with the user before saving anything.
 7. **Save the plan and the blocks.** Run `commit-plan`:
    ```json
    {"today": [ids in order], "not_today": [ids], "reasons": {"<id>": "why it was dropped"},

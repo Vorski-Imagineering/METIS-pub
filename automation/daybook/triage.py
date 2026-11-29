@@ -6,7 +6,7 @@ morning skill reads that file and may adjust the proposal in conversation.
 
 from dataclasses import asdict, dataclass, field
 from datetime import date
-from typing import List, Optional
+from typing import List, Optional, Union
 
 CHASE_MINUTES = 10
 
@@ -24,7 +24,7 @@ TIERS = {
 
 @dataclass
 class Item:
-    action_id: int
+    action_id: Union[int, str]
     name: str
     url: Optional[str]
     quest_id: Optional[int]
@@ -35,13 +35,23 @@ class Item:
     waiting_on: List[str] = field(default_factory=list)
     focus: bool = False
     estimate_min: int = 45
+    outreach_status: Optional[str] = None
+    scheduled_for: Optional[str] = None
+
+    def not_ready(self, today: date) -> Optional[str]:
+        if self.outreach_status:
+            if self.outreach_status != "pending":
+                return f"Outreach status: {self.outreach_status.replace('_', ' ')}"
+            if self.due and self.due > today:
+                return "scheduled for a later day"
+        return None
 
     def to_dict(self, today: Optional[date] = None) -> dict:
         d = asdict(self)
         d["due"] = self.due.isoformat() if self.due else None
         if today is not None:
             d["tier"] = tier(self, today)
-            d["reason"] = TIERS[d["tier"]]
+            d["reason"] = self.not_ready(today) or TIERS[d["tier"]]
         return d
 
 
@@ -73,6 +83,8 @@ def from_action(a: dict, focus_quest_ids: set, default_estimate: int = 45,
         waiting_on=[p.get("name") for p in a.get("people") or [] if p.get("step_slug") == "waiting-on-them"],
         focus=a.get("quest_id") in focus_quest_ids,
         estimate_min=(estimates or {}).get(a["id"]) or (chase_estimate if step == "waiting" else default_estimate),
+        outreach_status=a.get("outreach_status"),
+        scheduled_for=a.get("scheduled_for"),
     )
 
 
@@ -101,7 +113,7 @@ def plan_day(items: List[Item], today: date, available_min: int) -> DayPlan:
         if t == 0:
             chosen.append(it)
             used += it.estimate_min
-        elif not waiting_later and used + it.estimate_min <= available_min:
+        elif not waiting_later and not it.not_ready(today) and used + it.estimate_min <= available_min:
             chosen.append(it)
             used += it.estimate_min
         else:

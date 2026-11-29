@@ -32,6 +32,11 @@ Codex has the same six skills (`$daybook-setup` and so on), backed by the same f
   **Inbox** quest, and become a quest of their own when they grow.
 - **An action** is named as its next step. It has a due date only when something outside you
   sets one: a deadline, or the date to chase a promise.
+- **Outreach** comes from the signed-in actor's queue. Pending entries scheduled for today or
+  earlier, and unscheduled pending entries, can go into today's plan. Future and other open
+  entries appear under Not today with their schedule or status. Daybook counts completed entries
+  in the daily and weekly reviews using their local completion date. Use
+  [METIS Outreach](https://app.the-gathering.earth/all/outreach/) to run, reschedule or cancel entries.
 - **People on an action** are linked through the **Action People** journey, at one of three
   steps: *Involved*, *Waiting on them* (they promised you something), or *Promised to them*.
   The person needs no METIS login.
@@ -87,6 +92,11 @@ command prints one JSON object. Commands marked with stdin read a JSON object fr
 Exit 2 means there is no config yet. `capture` is safe to retry with the same JSON: it finds the
 action by its source link in any quest, or by its name in the same quest, and adds only what's
 missing.
+
+Keep the `outreach:<id>` string returned by the CLI when passing Outreach entries to
+`commit-plan`, `event`, `estimate`, or `record`. Outreach `todo` and `note` outcomes are
+local to Daybook. `done` and `retired` check for a completed or cancelled queue entry,
+respectively. The reviews include `outreach_error` if the account lacks Outreach access.
 
 | Command | stdin example |
 |---|---|

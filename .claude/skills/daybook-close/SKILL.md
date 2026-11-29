@@ -16,11 +16,14 @@ Read `../daybook-setup/references/rules.md` first.
 1. **Review.** Run `close`, then read `days/<today>.md`. Don't run `propose` here: it would
    overwrite the morning's proposal and skew the metrics. Show:
    - **Done:** planned and done, then the unplanned wins (`done_today_ids` not in the plan).
-     Lead with these.
+     Lead with these. Use `outreach_done_today` for the Outreach names and queue links.
    - **Carried over:** `planned_not_done` (each has `name`, `quest_name`, `url`), each with one
      line on what happens next (tomorrow, a date, or drop).
    - **At risk:** items in `planned_not_done` with `commitment: true` (`promised_to` names the
      people), and every item in `chase_due` (`waiting_on` names who to chase).
+   Report `outreach_error` if present. For a carried-over Outreach entry, show its queue
+   status if available. If it is missing from current open work, check the queue before
+   proposing a new date.
 2. **Updates on slipped promises.** For each commitment at risk, draft a two- or three-line
    update to each person in `promised_to`. Show the text and send only on a yes, through the Gmail connector if
    it's present. Otherwise give the user the text to send.

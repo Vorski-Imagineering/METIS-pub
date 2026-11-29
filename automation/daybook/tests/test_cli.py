@@ -80,6 +80,39 @@ class CliTests(unittest.TestCase):
         events, _ = df.read_events(date(2026, 11, 30))
         self.assertEqual([e["action_id"] for e in events if e["kind"] == "proposed"], [1, 2])
 
+    def test_outreach_plan_focus_and_completion_use_queue_status(self):
+        self.init()
+        outreach = action("outreach:1", "Send message", quest_name="Outreach", outreach_status="pending",
+                          scheduled_for=None)
+        future = action("outreach:2", "Check connection", outreach_status="pending",
+                        follow_up_after="2026-12-01")
+        failed = action("outreach:3", "Request connection", outreach_status="failed")
+        snap = self.snapshot()
+        snap["open"] += [outreach, future, failed]
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            status, proposal = self.run_cli("propose")
+        self.assertEqual(status, 0)
+        self.assertIn("outreach:1", [item["action_id"] for item in proposal["today"]])
+        self.assertEqual({item["action_id"] for item in proposal["not_today"]}, {"outreach:2", "outreach:3"})
+        plan = {"today": ["outreach:1", 1], "not_today": ["outreach:2"],
+                "reasons": {"outreach:2": "scheduled tomorrow"}}
+        self.assertEqual(self.run_cli("commit-plan", body=json.dumps(plan))[0], 0)
+        spec = {"action_id": "outreach:1", "outcome": "done"}
+        with patch.object(daybook.metis_ops, "outreach_detail", return_value=outreach) as detail:
+            self.assertEqual(self.run_cli("next")[1]["next"]["outreach_status"], "pending")
+            self.assertEqual(self.run_cli("record", body=json.dumps(spec))[0], 1)
+            detail.return_value = dict(outreach, outreach_status="done")
+            self.assertTrue(self.run_cli("record", body=json.dumps(spec))[1]["ticked"])
+        self.assertEqual(self.run_cli("next")[1]["next"]["action_id"], 1)
+        snap["done_today_ids"] = ["outreach:1"]
+        snap["outreach_done_today"] = [outreach]
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            status, closed = self.run_cli("close")
+        self.assertEqual(status, 0)
+        self.assertEqual(closed["metrics"]["planned_done"], 1)
+        self.assertEqual(closed["outreach_done_today"][0]["action_id"], "outreach:1")
+        self.assertEqual([item["action_id"] for item in closed["planned_not_done"]], [1])
+
     def test_commit_plan_logs_chosen_and_dropped_with_reason(self):
         self.init()
         with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
