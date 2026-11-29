@@ -55,6 +55,11 @@ gave; never judgements about the person. Never copy it into the repo or METIS.
   Save their answer as the profile, and say you did.
 - **When the user corrects a draft** in a way that will hold next time (tone, what to leave
   out), add it to the profile and say so.
+- **When the user approves a letter as just right**, save it in the profile under
+  `## The model letter` (replacing any older one), and match its length, rhythm and
+  politeness next time. A profile's model letter outranks the generic shape below.
+- **Gmail account:** the connector drafts in the account it is signed in to (seen:
+  victor@vorski.com). Say which account the draft landed in.
 
 ## Drafting an update
 
