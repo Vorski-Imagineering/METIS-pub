@@ -410,7 +410,8 @@
     const coni = L.findIndex(s => /connections?$/.test(s));
     const endi = [fi, coni].filter(x => x >= 0).sort((a, b) => a - b)[0];
     if (ci >= 0 && endi > ci) {
-      const mid = L.slice(ci + 1, endi);
+      // A count split from its label ("500+" / "connections") is not a company.
+      const mid = L.slice(ci + 1, endi).filter(s => !/^[\d,.]+[KkMm+]?$/.test(s));
       out.company = mid[0] || '';
       out.school = mid[1] || '';
     }
@@ -531,7 +532,17 @@
       }
     }
     if (cur.length) entries.push(cur);
-    if (entries.length) return entries;
+    // Lines after a date belong to the entry above it (location, description),
+    // so each later chunk opens with the previous entry's tail. Measured live: a
+    // dissertation line became the next entry's school. Keep only a chunk's
+    // trailing header lines (title/school + company/degree), skipping long
+    // description-like lines.
+    const tidy = entries.map((e, i) => {
+      if (i === 0) return e;
+      const head = e.filter(l => l.length <= 100);
+      return head.slice(-2);
+    }).filter(e => e.length);
+    if (tidy.length) return tidy;
 
     // Fallback for markup with no date lines at all (the older aria-hidden-span
     // layout the upstream parser was written against).

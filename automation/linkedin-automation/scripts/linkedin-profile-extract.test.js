@@ -349,6 +349,52 @@ test('a long description is not mistaken for a degree', async () => {
   ]);
 });
 
+test('a description under one education entry does not become the next school', async () => {
+  // Live regression (2026-11-25): "Dissertation on ..." under the King's College
+  // entry was read as the school of the next entry, and "Durham University"
+  // became its degree. Lines after a date belong to the entry above it.
+  const dom = makeDom(`
+    <main id="workspace">
+      <div><h2>Education</h2>
+        <div>
+          <div>King's College London</div>
+          <div>Master's degree, International Relations</div>
+          <div>2012 – 2013</div>
+          <div>Grade: Distinction</div>
+          <div>Dissertation on Chinese investment in southern Africa, in the context of South Africa's invitation into BRICS.</div>
+          <div>Durham University</div>
+          <div>Bachelor of Arts BA(Hons), History</div>
+          <div>2009 – 2012</div>
+        </div>
+      </div>
+    </main>`);
+  const api = loadApi(dom);
+  assert.deepStrictEqual(api.extractEducation(dom.window.document), [
+    { school: "King's College London", degree: "Master's degree, International Relations" },
+    { school: 'Durham University', degree: 'Bachelor of Arts BA(Hons), History' },
+  ]);
+});
+
+test('a connection count on its own line is not read as the company', async () => {
+  // Live regression (2026-11-25): with no company/school links in the topcard and
+  // "500+" and "connections" on separate lines, company came out as "500+".
+  const dom = makeDom(`
+    <main id="workspace">
+      <div class="topcard">
+        <h1>Ada Lovelace</h1>
+        <div>· 2nd</div>
+        <p>CEO, Example Co.</p>
+        <div><p>United Kingdom</p><a href="/in/adalovelace/overlay/contact-info/">Contact info</a></div>
+        <div><span>500+</span><span> </span><div>connections</div></div>
+      </div>
+    </main>`, 'Ada Lovelace | LinkedIn');
+  const api = loadApi(dom);
+  const p = await api.extractProfile(dom.window.document);
+  assert.strictEqual(p.company, '');
+  assert.strictEqual(p.school, '');
+  assert.strictEqual(p.connections, '500+');
+});
+
 test('About keeps its paragraph breaks', async () => {
   // textContent welds <br>-separated paragraphs together ("…to nature.After three
   // decades…"), which is what the first live extraction produced.
