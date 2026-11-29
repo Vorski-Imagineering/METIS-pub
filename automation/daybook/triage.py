@@ -53,7 +53,8 @@ class DayPlan:
     over_capacity: bool
 
 
-def from_action(a: dict, focus_quest_ids: set, default_estimate: int = 45) -> Item:
+def from_action(a: dict, focus_quest_ids: set, default_estimate: int = 45,
+                chase_estimate: int = CHASE_MINUTES) -> Item:
     due = a.get("follow_up_after")
     step = a.get("step_slug") or ""
     return Item(
@@ -67,7 +68,7 @@ def from_action(a: dict, focus_quest_ids: set, default_estimate: int = 45) -> It
         commitment=(a.get("info_fields") or {}).get("commitment") is True,
         waiting_on=[p.get("name") for p in a.get("people") or [] if p.get("step_slug") == "waiting-on-them"],
         focus=a.get("quest_id") in focus_quest_ids,
-        estimate_min=CHASE_MINUTES if step == "waiting" else default_estimate,
+        estimate_min=chase_estimate if step == "waiting" else default_estimate,
     )
 
 

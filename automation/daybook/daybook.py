@@ -14,6 +14,7 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   event         (stdin) log one event
   close         the day's review: metrics, done, planned but not done, chases due
   rule          (stdin) replace one learned/ rule file, on the user's yes
+  next          the focus run's next planned item, and progress so far
 """
 
 import argparse
@@ -39,6 +40,10 @@ OUTCOME_EVENTS = {"done": "finished", "waiting": "waiting", "retired": "skipped"
 ID_TAG = re.compile(r"\(#(\d+)\)")
 EVENT_TAG = re.compile(r"· event (\S+)\s*$")
 RESERVED_EVENT_KEYS = {"ts", "day"}
+# A Log line is "- <outcome> (#<id>): <name>, <note>". These outcomes settle a planned item for the
+# focus run; a progress `note` does not, so the item stays next.
+LOG_LINE = re.compile(r"^- (\w+) \(#(\d+)\):")
+SETTLING_OUTCOMES = {"done", "waiting", "todo", "retired"}
 
 
 class UsageError(Exception):
@@ -104,7 +109,10 @@ def cmd_propose(args, day):
     with metis_session() as token:
         snap = metis_ops.snapshot(token, cfg, day)
     focus = set(snap["focus_quest_ids"])
-    plan = triage.plan_day([triage.from_action(a, focus) for a in snap["open"]], day, args.minutes)
+    rules = df.read_rules()
+    est = df.estimates(rules)
+    plan = triage.plan_day([triage.from_action(a, focus, est["action_min"], est["chase_min"]) for a in snap["open"]],
+                           day, args.minutes)
     out = {
         "today": [i.to_dict(day) for i in plan.today],
         "not_today": [i.to_dict(day) for i in plan.not_today],
@@ -112,7 +120,8 @@ def cmd_propose(args, day):
         "over_capacity": plan.over_capacity,
         "truncated": snap.get("open_truncated", snap["truncated"]),
         "open_total": snap.get("open_total"),
-        "rules": df.read_rules(),
+        "rules": rules,
+        "estimates": est,
     }
     path = _proposal_path(day)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -222,9 +231,47 @@ def cmd_record(args, day):
         extra = {k: body[k] for k in ("actual_min", "estimate_min", "due") if body.get(k) is not None}
         df.log_event(day, OUTCOME_EVENTS[outcome], action_id=aid, **extra)
     known = _proposal(day)
-    name = known[aid]["name"] if aid in known else f"#{aid}"
-    df.append_section(day, "Log", [f"- {outcome}: {name}, {note}".rstrip(", ")])
-    return {"action_id": aid, "outcome": outcome, "metis": result}
+    line = _plan_line(day, aid)
+    name = (known.get(aid) or {}).get("name") or (line and _plan_name(line, aid)) or "action"
+    df.append_section(day, "Log", [f"- {outcome} (#{aid}): {name}, {note}".rstrip(", ")])
+    ticked = outcome == "done" and _tick(day, aid)
+    return {"action_id": aid, "outcome": outcome, "ticked": ticked, "metis": result}
+
+
+def _plan_line(day: date, aid: int):
+    return next((line for line in df.section_lines(day, "Plan")
+                 if line.startswith("- [") and _tagged_id(line) == aid), None)
+
+
+def _plan_name(line: str, aid: int) -> str:
+    return line[6:].rpartition(f" (#{aid})")[0].strip()
+
+
+def _tick(day: date, aid: int) -> bool:
+    """Tick the plan line of a done action. False when it isn't in today's plan."""
+    lines = df.section_lines(day, "Plan")
+    new = ["- [x]" + line[5:] if line.startswith("- [ ]") and _tagged_id(line) == aid else line for line in lines]
+    if new == lines:
+        return False
+    df.replace_section(day, "Plan", new)
+    return True
+
+
+def cmd_next(args, day):
+    planned = [(line, _tagged_id(line)) for line in df.section_lines(day, "Plan") if line.startswith("- [")]
+    settled = {int(m.group(2)) for m in map(LOG_LINE.match, df.section_lines(day, "Log"))
+               if m and m.group(1) in SETTLING_OUTCOMES}
+    left = [(line, aid) for line, aid in planned
+            if aid is not None and not line.startswith("- [x]") and aid not in settled]
+    out = {"planned": len(planned), "done": sum(line.startswith("- [x]") for line, _ in planned),
+           "left": len(left), "next": None}
+    if left:
+        line, aid = left[0]
+        it = _proposal(day).get(aid) or {}
+        out["next"] = {"action_id": aid, "name": it.get("name") or _plan_name(line, aid), "url": it.get("url"),
+                       "quest_name": it.get("quest_name"), "waiting_on": it.get("waiting_on") or [],
+                       "estimate_min": it.get("estimate_min")}
+    return out
 
 
 def cmd_note(args, day):
@@ -302,7 +349,7 @@ def cmd_close(args, day):
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
-    "rule": cmd_rule,
+    "rule": cmd_rule, "next": cmd_next,
 }
 
 

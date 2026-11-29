@@ -103,7 +103,7 @@ class CliTests(unittest.TestCase):
         rec.assert_called_once_with("tok", 7, "todo", "tomorrow", None)
         events, _ = df.read_events(date(2026, 11, 30))
         self.assertEqual(events[-1]["kind"], "deferred")
-        self.assertIn("- todo: #7, tomorrow", df.ensure_day(date(2026, 11, 30)).read_text(encoding="utf-8"))
+        self.assertIn("- todo (#7): action, tomorrow", df.ensure_day(date(2026, 11, 30)).read_text(encoding="utf-8"))
 
     def test_record_done_logs_finished_with_minutes(self):
         self.init()
@@ -264,6 +264,49 @@ class CliTests(unittest.TestCase):
         self.assertEqual(df.read_rules()["energy"], "# Energy\n\nWork 9–17.\n")
         status, _ = self.run_cli("rule", body=json.dumps({"name": "../config", "text": "x"}))
         self.assertEqual(status, 1)
+
+    def test_focus_run_next_record_and_tick(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
+            self.run_cli("propose", "--minutes", "200")
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 2, 3]}))
+        _, out = self.run_cli("next")
+        self.assertEqual((out["next"]["action_id"], out["next"]["name"], out["left"]), (1, "Commit thing", 3))
+        with patch.object(daybook.metis_ops, "record", return_value={}):
+            _, rec = self.run_cli("record", body=json.dumps({"action_id": 1, "outcome": "done"}))
+            self.assertTrue(rec["ticked"])
+            self.run_cli("record", body=json.dumps({"action_id": 2, "outcome": "note", "note": "halfway"}))
+            _, out = self.run_cli("next")
+            self.assertEqual((out["next"]["action_id"], out["done"], out["left"]), (2, 1, 2))  # a note keeps it next
+            _, rec = self.run_cli("record", body=json.dumps({"action_id": 2, "outcome": "waiting", "due": "2026-12-02"}))
+            self.assertFalse(rec["ticked"])
+        _, out = self.run_cli("next")
+        self.assertEqual(out["next"]["action_id"], 3)
+        day = date(2026, 11, 30)
+        self.assertTrue(df.section_lines(day, "Plan")[0].startswith("- [x] Commit thing (#1)"))
+        self.assertEqual(df.section_lines(day, "Log"), ["- done (#1): Commit thing", "- note (#2): Other, halfway",
+                                                        "- waiting (#2): Other"])
+
+    def test_next_with_no_plan_says_so(self):
+        _, out = self.run_cli("next")
+        self.assertEqual((out["planned"], out["next"]), (0, None))
+
+    def test_propose_uses_estimates_from_time_rule(self):
+        self.init()
+        self.run_cli("rule", body=json.dumps({"name": "time", "text": "# Time\n\n30 minutes per action, 5 minutes per chase."}))
+        snap = self.snapshot()
+        snap["open"].append(action(4, "Chase Mark", step_slug="waiting", follow_up_after=DAY))
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            _, out = self.run_cli("propose", "--minutes", "300")
+        self.assertEqual(out["estimates"], {"action_min": 30, "chase_min": 5, "defaulted": []})
+        est = {i["action_id"]: i["estimate_min"] for i in out["today"]}
+        self.assertEqual((est[1], est[4]), (30, 5))
+
+    def test_estimates_fall_back_per_value(self):
+        self.assertEqual(df.estimates({"time": "Calls take 20 minutes per chase."}),
+                         {"action_min": 45, "chase_min": 20, "defaulted": ["action"]})
+        self.assertEqual(df.estimates({})["defaulted"], ["action", "chase"])
+        self.assertEqual(df.estimates({"time": df.DEFAULT_RULES["time"]})["defaulted"], [])
 
     def test_bad_stdin_json_exits_1(self):
         self.init()

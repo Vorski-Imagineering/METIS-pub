@@ -23,6 +23,8 @@ Read `../daybook-setup/references/rules.md` first.
    connected, so the blocks will go in today's Daybook file only."
 3. **Propose.** Run `propose --minutes <free minutes>`. Use `rules` from the output: if
    `how-i-choose` says something the default order doesn't, adjust the proposal and say why.
+   The estimates come from the line in `learned/time.md` (`estimates` in the output); if
+   `estimates.defaulted` names one, that file's line wasn't readable, so say the default was used.
 4. **Show three short lists:**
    - **Today:** each with its reason (`reason`: commitment due, due, commitment, chase,
      focus quest, other) and estimate.

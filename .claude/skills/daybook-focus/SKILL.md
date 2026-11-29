@@ -12,11 +12,13 @@ Read `../daybook-setup/references/rules.md` first.
 
 ## Steps
 
-1. **Open today's plan:** the `Plan` section of `days/<today>.md` in the Daybook folder. The
-   next item is the first unchecked `- [ ]` line not yet recorded in `Log`. If there is no
-   plan yet, offer `daybook-morning`.
-2. **Show one action:** its name, quest, people and their steps, source, and METIS url. Open
-   the url in the browser if one is available. Keep it short, then ask what's happening.
+1. **Find the next item:** run `next`. It returns `next` (the first planned item not yet done,
+   waiting, deferred or dropped today) with `done`, `left` and `planned`. If `planned` is 0,
+   there is no plan yet: offer `daybook-morning`. If `next` is null, everything is settled:
+   say so with the progress line.
+2. **Show one action:** its name, quest, people and their steps, and METIS url (from `next`; for
+   people and source, `GET /holons/{action_id}` if needed). Open the url in the browser if one
+   is available. Keep it short, then ask what's happening.
 3. **Log the start:** `event` `{"kind": "started", "action_id": <id>}`. Note the time.
 4. **Map what the user says** to `record`:
 
@@ -26,11 +28,12 @@ Read `../daybook-setup/references/rules.md` first.
    | "waiting on Ana", "asked Mark" | `waiting` | `due` = when to chase. If the person isn't linked yet, run `link` `{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}` |
    | "not today", "later" | `todo` | no date |
    | "drop it", "not doing this" | `retired` | |
-   | anything else, progress | `note` | |
+   | anything else, progress | `note` | the item stays next: ask what's happening again |
 
    `{"action_id": 12, "outcome": "done", "note": "Sent to Ana", "actual_min": 50, "estimate_min": 45}`
-5. **Tick it.** Change the item's `- [ ]` to `- [x]` in the day file when it's done.
-6. **Next.** Show the next item. Say how many are done out of how many planned, as a short
-   line of progress, never as pressure.
+5. **Don't edit the day file.** `record` writes the `Log` line and ticks the plan line itself
+   when the outcome is `done` (`ticked` in its output).
+6. **Next.** Run `next` again and show that item. Say how many are done out of how many
+   planned (`done` / `planned`), as a short line of progress, never as pressure.
 7. **New work mid-run** goes to `daybook-capture`. **"Stop" or "pause"** ends the run with
    the progress line.

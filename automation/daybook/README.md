@@ -81,10 +81,11 @@ missing.
 
 | Command | stdin example |
 |---|---|
-| `propose --minutes 300` | (none) |
+| `propose --minutes 300` | (none). Estimates come from the "N minutes per action, M minutes per chase" line in `learned/time.md`. |
 | `commit-plan` | `{"today": [12, 15], "not_today": [9], "reasons": {"9": "blocked"}, "names": {"15": "Call Ana"}, "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [12], "event_id": "abc123"}]}`. Returns `replaced_event_ids`: calendar events of blocks a replan removed. |
 | `capture` | `{"name": "Mark: send the venue budget", "people": [{"person_id": 9, "step": "waiting-on-them"}], "waiting": true, "due": "2026-12-04"}` |
-| `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `retired`, `note`) |
+| `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `retired`, `note`). Writes `- done (#12): name, note` to Log and, for `done`, ticks the plan line. |
+| `next` | (none). The focus run's next planned item not yet settled today, with `done`, `left` and `planned`. A `note` doesn't settle an item. |
 | `link` | `{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}` |
 | `note` | `{"section": "Diary", "lines": ["Good focus in the morning."]}` |
 | `event` | `{"kind": "day_rating", "level": 4}` |

@@ -6,6 +6,7 @@ because it holds personal material: plans, energy, diary and what the agent lear
 
 import json
 import os
+import re
 from datetime import date, datetime
 from pathlib import Path
 
@@ -28,7 +29,8 @@ DEFAULT_RULES = {
         "5. Work on this week's focus quests\n"
         "6. Everything else\n"
     ),
-    "time": "# Time\n\nDefault estimate: 45 minutes per action, 10 minutes per chase.\n",
+    "time": ("# Time\n\nDefault estimate: 45 minutes per action, 10 minutes per chase.\n\n"
+             "(The morning proposal reads the two numbers in the line above. Keep the wording.)\n"),
     "energy": "# Energy\n\nNo pattern recorded yet.\n",
     "sweeps": "# Sweeps\n\nNo rules yet.\n",
     "promises": "# Promises\n\nNo rules yet.\n",
@@ -177,6 +179,22 @@ def write_rule(stem: str, text: str) -> tuple:
     previous = path.read_text(encoding="utf-8") if path.exists() else None
     path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
     return path, previous
+
+
+DEFAULT_ESTIMATES = {"action": 45, "chase": 10}
+
+
+def estimates(rules: dict) -> dict:
+    """The per-action and per-chase minutes from learned/time.md, with the defaults for what it lacks."""
+    text = rules.get("time") or ""
+    out, defaulted = {}, []
+    for kind, minutes in DEFAULT_ESTIMATES.items():
+        m = re.search(rf"(\d+)\s*min(?:ute)?s?\s+(?:per|for each|a|an)\s+{kind}", text, re.IGNORECASE)
+        out[f"{kind}_min"] = int(m.group(1)) if m and int(m.group(1)) > 0 else minutes
+        if not (m and int(m.group(1)) > 0):
+            defaulted.append(kind)
+    out["defaulted"] = defaulted
+    return out
 
 
 def read_rules() -> dict:
