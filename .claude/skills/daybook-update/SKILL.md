@@ -6,7 +6,8 @@ description: >
   them, what the user is waiting on from them), put it in Gmail as a draft and send it only on
   the user's word. Also links people to quests and missions as collaborators. Use when the user
   says "update Pavel", "send Ryo an update", "draft an update for Nadia", "what do I owe
-  Vladimir", "add Moritz to the Tea House quest", or "who is on this quest".
+  Vladimir", "add Moritz to the Tea House quest", "who is on this quest", "who should get an
+  update", "let's do the updates", or "propose updates".
 ---
 
 # Daybook update
@@ -60,6 +61,28 @@ gave; never judgements about the person. Never copy it into the repo or METIS.
   politeness next time. A profile's model letter outranks the generic shape below.
 - **Gmail account:** the connector drafts in the account it is signed in to (seen:
   victor@vorski.com). Say which account the draft landed in.
+
+## The update list and a round of updates
+
+`$DAYBOOK_DIR/collaborators/list.md` is the user's list of people who get, or are considered
+for, regular updates: a table with each person's name and METIS id. The user starts a round
+("who should get an update?", "let's do the updates", "propose updates"); never start one
+yourself.
+
+1. **Propose the whole list.** For each person: their quests, `last_update` (from `update`'s
+   output, or `updates.md`), and a short line of what's in it for them this time (counts of
+   done, coming week, waiting on them). Flag anyone with no email, no profile, or nothing new
+   since their last update. Show everyone; the user decides.
+2. **The user says who to skip** this time. Don't remove them from the list.
+3. **Draft each remaining person** as below, in turn. For a person without a profile, ask the
+   profile questions first, all together at the start of the round, not one person at a time.
+4. **Review.** Show all the drafts together. On the user's yes, make a Gmail draft for each.
+   The user reviews here or in Gmail.
+5. **Send** only the drafts the user says to send (they can say "send all"), or they send from
+   Gmail and tell you. Run `update-sent` for each one that was sent.
+
+A new collaborator linked to a quest isn't added to the list on their own: ask whether to add
+them. Removing someone from the list doesn't touch METIS.
 
 ## Drafting an update
 
