@@ -92,6 +92,9 @@ open the next quest in file order.
      waiting on (⏳, person at `waiting-on-them`, date = when to chase).
    - **Someone else's work:** an action someone else does is assigned to them
      (`responsible_person_id`), not to the user.
+   - **Not sure yet:** when the user can't give a quest's next step or details, offer the
+     default: create the quest with one action, *Fill in the <quest> quest: <what's missing>*,
+     dated for when the user says they'll do it. Ask when; don't assume today.
    - **Work tracked elsewhere** (a code repo, another process): one action or none here, with
      a note saying where it lives.
 3. **People**, in one pass over the People table: the name lookup first, then
@@ -99,6 +102,8 @@ open the next quest in file order.
    match and ask, never guess. Add each confirmed person to the name lookup. If someone isn't
    in METIS, offer to add them: `POST /people`.
 4. **Approve and write.** The plan file is the proposal. On the user's yes:
+   (Raw calls: `echo '<json>' | python3 scripts/metis_api.py request POST /holons`. The body
+   goes on stdin; there is no `--data` flag.)
    - Quests: `POST /holons` with `metis_class: "quest"` and `parent_id` = the organisation.
    - Missions: `POST /holons` with `metis_class: "mission"` and `parent_id` = the quest.
    - Actions: `capture`, one call per action, with `parent_id` = the quest or mission.
