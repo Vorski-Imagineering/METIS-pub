@@ -55,21 +55,40 @@ There is no API to remove a link: send the user to the quest's app page to remov
    `POST /people/{id}/update` `{"contact": {"email": ...}}` on the user's word). If `quests`
    is empty and there are no linked actions, say there's nothing shared with them yet and
    offer to link them to a quest.
-2. **Draft** one email in the user's voice: short, warm, specific. Subject: `Update: <quest
-   names>` (or the one quest). Body, leaving out empty parts:
-   - one opening line;
-   - **What moved** since `since`: the `done_since` items, by quest, in plain words;
-   - **What I'm working on** for them: the open items that matter to this person. Prefer the
-     user's own (`mine`) and anything with a date. Don't list every open action of a big
-     quest: pick the three to five that this person cares about and say "and N more" if useful;
-   - **What I've promised you**, with dates (`promised_to_them`);
-   - **What I'm waiting on from you**, with when the user will check in (`waiting_on_them`);
-   - one line on the next step.
+2. **Draft** one email in the user's voice. **What it's for:** the person checks that what the
+   user is doing matches what they expect, sees clearly what the user expects from them, and
+   sees what happened last week and what's coming further out. So it is a scannable list,
+   not prose. Subject: `Update: <quest names>` (or the one quest). Body:
 
-   Rewrite action names as sentences ("I've finished the plan for inviting hosts"), never
-   paste METIS step slugs or internal ids. Links to METIS pages only if the person has a
-   METIS login. Keep out energy, diary, commitments to other people, and any judgement about
-   anyone.
+   ```
+   Hi <first name>,
+
+   Here's where we are.
+
+   **Done this past week**      ← done_since; leave out if nothing the person would care about
+   **This coming week**          ← open items due in the next 7 days, promises first
+   **Waiting on you**            ← waiting_on_them
+   **Further ahead**             ← later dated items, then "Not yet scheduled: …" in one line
+
+   Best,
+   <user's first name>
+
+   *This update comes from my work system. If anything is unclear or doesn't match what you
+   expect, please reply and tell me.*
+   ```
+
+   - One line per item: what it is, then its date ("NION Bridge concept: sent to you by
+     Wednesday 2 December"). No sentences around the lists, no "next step" paragraph.
+   - Leave a section out when it's empty, or when its only items are internal bookkeeping
+     (filling in a quest, sweeping METIS).
+   - Choose the items this person cares about: the user's own (`mine`) and promised items
+     first. A busy quest gets three to five lines and "and N more", not every action.
+   - **Only what METIS says.** Each line comes from one action; never add plans, sequencing
+     ("after that…") or timing that the action doesn't state. If an action looks doubtful
+     (created by another session, vague, not yet agreed), leave it out and ask the user.
+   - Rewrite action names in plain words; never paste METIS step slugs or internal ids.
+     Links to METIS pages only if the person has a METIS login. Keep out energy, diary,
+     commitments to other people, and any judgement about anyone.
 3. **Show** the full text (To, Subject, body) and take corrections.
 4. **Gmail draft** on the user's yes: create it with the Gmail connector
    (`create_draft`, To = `person.email`) and say it's waiting in Gmail. Without the
@@ -85,6 +104,8 @@ There is no API to remove a link: send the user to the quest's app page to remov
 | Mistake | Instead |
 |---|---|
 | Listing all 16 open actions of a busy quest | Pick what this person cares about; summarise the rest |
+| Writing paragraphs | One line per item with its date, under the four headings |
+| Adding a plan the actions don't state ("after that we'll…") | Only what each action says; ask about doubtful ones |
 | Sending after "looks good" | That approves the draft. Send only on "send" |
 | Recording `update-sent` for a draft | Record only after it's actually sent |
 | Linking someone to every mission of a quest | Link once at the quest |
