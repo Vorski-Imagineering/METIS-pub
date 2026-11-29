@@ -1,0 +1,50 @@
+---
+name: daybook-capture
+description: >
+  Add one thing to Daybook as a METIS action: a spoken task, a pasted or selected email, a chat
+  message, or a promise someone made. Links the right people and quest, marks commitments, and
+  never creates a duplicate. Use when the user says "add this as an action", "take this email and
+  add it", "remind me to…", "Mark said he'd send…", "I promised Ana…", "capture this", or
+  mentions a new task in passing during any Daybook skill.
+---
+
+# Daybook capture
+
+Read `../daybook-setup/references/rules.md` first.
+
+## Steps
+
+1. **Understand the input.** For an email, use the Gmail connector if it's connected (find it
+   with ToolSearch "gmail"). Otherwise ask the user to paste it. Keep its link as `source_link`.
+2. **Write the action's name as its next step.** Decide:
+   - the quest: Inbox if unsure (omit `parent_id`). Find quests with `GET /quests`.
+   - the people: `GET /search?q=<name>&types=person`, each with a step.
+   - `commitment`, if the user promised it to someone.
+   - `waiting` and `due` = the chase date, if someone promised it to the user.
+   - `due`, only if there's a real deadline.
+3. **Show it in one line** and wait for a yes, for example:
+   `Waiting on Mark Bates: "Mark: send the venue budget" · Inbox · chase Fri 4 Dec · source: email`
+4. **Run `capture`** with the spec:
+   ```json
+   {"name": "...", "parent_id": 123, "commitment": true, "source_link": "https://...",
+    "people": [{"person_id": 9, "step": "waiting-on-them"}],
+    "due": "2026-12-04", "waiting": true, "note": "From Mark's email of 28 Nov"}
+   ```
+5. **Report the result:**
+   - `created`: give the link.
+   - `duplicate` with `finished: false`: "That's already in METIS", with the link. Any details
+     that were missing (`completed`: 2 fields, 3 people, 4 stage or date) have now been added.
+     Nothing new was made.
+   - `duplicate` with `finished: true`: it matches an action that is already done or dropped
+     (`step_slug`). Say so, and ask: create it again as new work (rerun with
+     `"allow_duplicate": true`), or reopen the old one (`record` with outcome `todo`).
+   - `partial`: the action exists, but step `failed_step` did not apply. Say which, and retry.
+6. **If a call fails or times out, retry with the identical spec JSON.** Capture is safe to
+   repeat: it finds the action by name or source link and adds only what is missing. Don't
+   reword the name on a retry.
+
+## Several at once
+
+For a sweep of many items, show them as a numbered list. Let the user accept, edit or reject
+each one. Log `sweep_accepted` or `sweep_rejected` with `event` for each, then capture the
+accepted ones.

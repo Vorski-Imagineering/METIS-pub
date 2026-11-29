@@ -1,0 +1,208 @@
+"""METIS calls for Daybook, built on the shared scripts/metis_api.py client.
+
+Every function takes an authenticated token. IDs (holder, inbox, person, journey)
+come from the Daybook config, never from this file.
+
+Capture is safe to retry with the identical spec: if the action already exists
+(same name in the same quest, or the same source link), the steps that did not
+apply last time are completed, and nothing is created twice.
+"""
+
+import json
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import quote
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from metis_api import REQUEST_ERRORS, call  # noqa: E402
+
+APP = "https://app.the-gathering.earth"
+PEOPLE_STEPS = {"involved", "waiting-on-them", "promised-to-them"}
+OUTCOMES = {"done": "done", "waiting": "waiting", "retired": "retired", "todo": "to-do", "note": None}
+FINISHED_STEPS = {"done", "retired"}
+
+
+def _items(resp: dict) -> list:
+    return [it for g in resp.get("groups") or [] for it in g.get("items") or []]
+
+
+def _error_text(error: Exception) -> str:
+    if isinstance(error, HTTPError):
+        with error:
+            try:
+                detail = json.loads(error.read().decode("utf-8", "replace"))
+            except (ValueError, OSError):
+                detail = {}
+        return f"HTTP {error.code}: {detail.get('message') or detail.get('code') or error.reason}"
+    return f"{type(error).__name__}: {error}"
+
+
+def _conflict_ids(error: HTTPError) -> list:
+    with error:
+        try:
+            return json.loads(error.read().decode("utf-8", "replace")).get("existing_holon_ids") or []
+        except (ValueError, OSError, AttributeError):
+            return []
+
+
+def _filter(key: str, value: str) -> str:
+    return f"info_field={key}:{quote(str(value), safe='')}"
+
+
+def snapshot(token: str, cfg: dict, today: date) -> dict:
+    open_resp = call("/actions?responsible=me&group=calendar", token)
+    # The list is capped at 100 after ordering (undated last), so fetch commitments on
+    # their own: an undated promise must never fall off the bottom.
+    commits = call("/actions?responsible=me&" + _filter("commitment", "true"), token)
+    quests = call("/quests?" + _filter("focus", "true"), token)
+    done_resp = call(f"/actions?responsible=me&finished=all&finished_since={today.isoformat()}", token)
+    seen, merged = set(), []
+    for a in _items(open_resp) + _items(commits):
+        if a["id"] not in seen:
+            seen.add(a["id"])
+            merged.append(a)
+    return {
+        "open": merged,
+        "open_total": open_resp.get("total"),
+        "focus_quest_ids": [q["id"] for q in quests.get("items") or []],
+        # Retired is a finished step too, but dropping work is not a win.
+        "done_today_ids": [a["id"] for a in _items(done_resp)
+                           if a.get("finished_at") and a.get("step_slug") != "retired"],
+        "truncated": bool(open_resp.get("truncated")),
+        "open_truncated": bool(open_resp.get("truncated")),
+        "done_truncated": bool(done_resp.get("truncated")),
+    }
+
+
+def _bulk_add(token: str, cfg: dict, action_id: int, people: list) -> dict:
+    items = [{"person_id": p["person_id"], "step_slug": p["step"]} for p in people]
+    resp = call(f"/holons/{action_id}/memberships:bulk-add", token,
+                body={"journey": cfg["people_journey"], "items": items})
+    if resp.get("errors"):
+        problems = [f"person {i.get('person_id')}: {i.get('error')}" for i in resp.get("items") or []
+                    if i.get("outcome") == "error"]
+        raise ValueError("could not link " + "; ".join(problems or ["some people"]))
+    return resp
+
+
+def _check_people(people: list) -> None:
+    for p in people:
+        if p.get("step") not in PEOPLE_STEPS or not isinstance(p.get("person_id"), int):
+            raise ValueError(f"each person needs an integer person_id and a step in {sorted(PEOPLE_STEPS)}")
+
+
+def link_people(token: str, cfg: dict, action_id: int, people: list) -> dict:
+    _check_people(people)
+    return _bulk_add(token, cfg, action_id, people)
+
+
+def _find_existing(token: str, parent_id: int, name: str, ids: list):
+    found = _items(call(f"/actions?parent_id={parent_id}&finished=all&responsible=any", token))
+    for a in found:
+        if (ids and a["id"] in ids) or (not ids and (a.get("name") or "").lower() == name.lower()):
+            return a
+    return {"id": ids[0], "url": None} if ids else None
+
+
+def _steps(action_id: int, spec: dict, existing=None) -> list:
+    """The writes after create, as (number, kind, path, body). With `existing`, only what's missing."""
+    have_fields = (existing or {}).get("info_fields") or {}
+    have_people = {(p.get("id"), p.get("step_slug")) for p in (existing or {}).get("people") or []}
+    steps = []
+    fields = {k: spec[k] for k in ("commitment", "source_link") if spec.get(k)}
+    if existing:
+        fields = {k: v for k, v in fields.items() if have_fields.get(k) != v}
+    if fields:
+        steps.append((2, f"/holons/{action_id}/update", {"info_fields": fields}))
+    people = [p for p in spec.get("people") or [] if (p["person_id"], p["step"]) not in have_people]
+    if people:
+        steps.append((3, "people", people))
+    want_wait = bool(spec.get("waiting")) and (existing or {}).get("step_slug") != "waiting"
+    want_due = spec.get("due") and (not existing or (existing.get("follow_up_after") or "")[:10] != spec["due"])
+    want_note = spec.get("note") and not existing
+    if want_wait or want_due or want_note:
+        life = {"note": spec.get("note") or "Captured by Daybook"}
+        if want_wait:
+            life["step_slug"] = "waiting"
+        if want_due:
+            life["follow_up_after"] = spec["due"]
+        steps.append((4, f"/holons/{action_id}/lifecycle/update", life))
+    return steps
+
+
+def _apply(token: str, cfg: dict, action_id: int, steps: list):
+    """Run the steps; return (completed numbers, failure dict or None)."""
+    done = []
+    for number, path, payload in steps:
+        try:
+            if path == "people":
+                _bulk_add(token, cfg, action_id, payload)
+            else:
+                call(path, token, body=payload)
+        except ValueError as error:
+            return done, {"failed_step": number, "error": str(error)}
+        except REQUEST_ERRORS as error:
+            return done, {"failed_step": number, "error": _error_text(error)}
+        done.append(number)
+    return done, None
+
+
+def _duplicate(token: str, cfg: dict, existing: dict, spec: dict) -> dict:
+    finished = bool(existing.get("finished_at")) or existing.get("step_slug") in FINISHED_STEPS
+    out = {"status": "duplicate", "action_id": existing.get("id"), "url": existing.get("url"),
+           "step_slug": existing.get("step_slug"), "finished": finished, "completed": []}
+    if finished or existing.get("id") is None:
+        return out
+    known = "info_fields" in existing
+    completed, failure = _apply(token, cfg, existing["id"], _steps(existing["id"], spec, existing if known else None))
+    out["completed"] = completed
+    if failure:
+        out.update(status="partial", **failure)
+    return out
+
+
+def capture(token: str, cfg: dict, spec: dict) -> dict:
+    name = (spec.get("name") or "").strip()
+    if not name:
+        raise ValueError("an action needs a name: its next step")
+    _check_people(spec.get("people") or [])
+    parent = spec.get("parent_id") or cfg["inbox_quest_id"]
+    if spec.get("source_link") and not spec.get("allow_duplicate"):
+        same = _items(call(f"/actions?parent_id={parent}&finished=all&responsible=any&"
+                           + _filter("source_link", spec["source_link"]), token))
+        if same:
+            return _duplicate(token, cfg, same[0], spec)
+    body = {"parent_id": parent, "type_slug": "action", "name": name}
+    if spec.get("description_html"):
+        body["description_html"] = spec["description_html"]
+    if spec.get("allow_duplicate"):
+        body["allow_duplicate"] = True
+    try:
+        created = call("/actions", token, body=body)
+    except HTTPError as error:
+        if error.code != 409:
+            raise
+        existing = _find_existing(token, parent, name, _conflict_ids(error))
+        if existing is None:
+            return {"status": "duplicate", "action_id": None, "url": None, "finished": False, "completed": [],
+                    "error": "METIS says it exists, but it could not be found in that quest"}
+        return _duplicate(token, cfg, existing, spec)
+    action_id = created["id"]
+    url = f"{APP}/{created['slug']}/about/" if created.get("slug") else None
+    completed, failure = _apply(token, cfg, action_id, _steps(action_id, spec))
+    if failure:
+        return {"status": "partial", "action_id": action_id, "url": url, "completed": completed, **failure}
+    return {"status": "created", "action_id": action_id, "url": url}
+
+
+def record(token: str, action_id: int, outcome: str, note: str, due=None) -> dict:
+    if outcome not in OUTCOMES:
+        raise ValueError(f"outcome must be one of {sorted(OUTCOMES)}")
+    body = {"note": note}
+    if OUTCOMES[outcome]:
+        body["step_slug"] = OUTCOMES[outcome]
+    if due:
+        body["follow_up_after"] = due
+    return call(f"/holons/{action_id}/lifecycle/update", token, body=body)

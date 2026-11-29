@@ -1,0 +1,246 @@
+import io
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import metis_ops
+
+CFG = {"holder_id": 2324, "inbox_quest_id": 2325, "person_id": 52, "people_journey": "action-people"}
+
+
+def http_error(code, body=b'{"code":"x","message":"bad"}'):
+    return HTTPError("https://example/api", code, "err", {}, io.BytesIO(body))
+
+
+def grouped(*items, truncated=False):
+    return {"group": "calendar", "total": len(items), "truncated": truncated,
+            "groups": [{"key": "k", "label": "L", "items": list(items)}]}
+
+
+class FakeApi:
+    """Records (path, body) and answers from a list of responses or exceptions."""
+
+    def __init__(self, *responses):
+        self.calls, self.responses = [], list(responses)
+
+    def __call__(self, path, token=None, body=None, key=None):
+        self.calls.append((path, body))
+        r = self.responses.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+class MetisOpsTests(unittest.TestCase):
+    def test_snapshot_merges_and_flags_truncated(self):
+        fake = FakeApi(
+            grouped({"id": 1, "name": "a"}),
+            grouped(),
+            {"quest_count": 1, "items": [{"id": 40}]},
+            grouped({"id": 1, "finished_at": None}, {"id": 2, "finished_at": "2026-11-30T10:00:00Z"}, truncated=True),
+        )
+        with patch.object(metis_ops, "call", fake):
+            snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
+        self.assertEqual([a["id"] for a in snap["open"]], [1])
+        self.assertEqual(snap["focus_quest_ids"], [40])
+        self.assertEqual(snap["done_today_ids"], [2])
+        self.assertFalse(snap["truncated"])
+        self.assertFalse(snap["open_truncated"])
+        self.assertTrue(snap["done_truncated"])
+        self.assertIn("finished_since=2026-11-30", fake.calls[3][0])
+        self.assertIn("info_field=focus:true", fake.calls[2][0])
+
+    def test_snapshot_keeps_commitments_beyond_cap(self):
+        page = grouped(*[{"id": i, "name": f"a{i}"} for i in range(100)], truncated=True)
+        page["total"] = 140
+        fake = FakeApi(page, grouped({"id": 500, "name": "undated promise"}, {"id": 3, "name": "a3"}),
+                       {"items": []}, grouped())
+        with patch.object(metis_ops, "call", fake):
+            snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
+        ids = [a["id"] for a in snap["open"]]
+        self.assertEqual(len(ids), 101)
+        self.assertIn(500, ids)
+        self.assertTrue(snap["open_truncated"])
+        self.assertEqual(snap["open_total"], 140)
+        self.assertIn("info_field=commitment:true", fake.calls[1][0])
+
+    def test_snapshot_retired_is_not_a_win(self):
+        fake = FakeApi(grouped(), grouped(), {"items": []},
+                       grouped({"id": 2, "step_slug": "done", "finished_at": "2026-11-30T10:00:00Z"},
+                               {"id": 3, "step_slug": "retired", "finished_at": "2026-11-30T11:00:00Z"}))
+        with patch.object(metis_ops, "call", fake):
+            snap = metis_ops.snapshot("t", CFG, date(2026, 11, 30))
+        self.assertEqual(snap["done_today_ids"], [2])
+
+    def test_capture_full_sequence(self):
+        fake = FakeApi(grouped(), {"id": 77, "slug": "mark-venue"}, {}, {"created": 1, "errors": 0, "items": []}, {})
+        spec = {"name": "Mark: venue budget", "commitment": True, "source_link": "https://mail/1",
+                "people": [{"person_id": 9, "step": "waiting-on-them"}], "due": "2026-12-04", "waiting": True}
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, spec)
+        self.assertEqual(out, {"status": "created", "action_id": 77, "url": "https://app.the-gathering.earth/mark-venue/about/"})
+        paths = [c[0] for c in fake.calls[1:]]
+        self.assertIn("source_link", fake.calls[0][0])
+        self.assertEqual(paths, ["/actions", "/holons/77/update", "/holons/77/memberships:bulk-add",
+                                 "/holons/77/lifecycle/update"])
+        self.assertEqual(fake.calls[1][1]["parent_id"], 2325)
+        self.assertEqual(fake.calls[2][1], {"info_fields": {"commitment": True, "source_link": "https://mail/1"}})
+        self.assertEqual(fake.calls[3][1], {"journey": "action-people",
+                                            "items": [{"person_id": 9, "step_slug": "waiting-on-them"}]})
+        life = fake.calls[4][1]
+        self.assertEqual(life["step_slug"], "waiting")
+        self.assertEqual(life["follow_up_after"], "2026-12-04")
+        self.assertTrue(life["note"])
+
+    def test_capture_minimal_makes_one_call(self):
+        fake = FakeApi({"id": 5, "slug": "x"})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x"})
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual(fake.calls[0][1]["parent_id"], 2325)
+        self.assertEqual(out["status"], "created")
+
+    def test_capture_duplicate_uses_conflict_ids(self):
+        fake = FakeApi(http_error(409, b'{"code":"duplicate","existing_holon_ids":[4]}'),
+                       grouped({"id": 4, "name": "x", "url": "/a/4"}))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x"})
+        self.assertEqual((out["status"], out["action_id"], out["url"]), ("duplicate", 4, "/a/4"))
+        self.assertEqual(len(fake.calls), 2)
+
+    def test_capture_duplicate_returns_existing(self):
+        fake = FakeApi(http_error(409), grouped({"id": 3, "name": "other"}, {"id": 4, "name": "x", "url": "/a/4"}))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x"})
+        self.assertEqual((out["status"], out["action_id"], out["url"]), ("duplicate", 4, "/a/4"))
+        self.assertEqual(len(fake.calls), 2)
+        self.assertIn("parent_id=2325", fake.calls[1][0])
+
+    def test_capture_partial_failure_reported(self):
+        fake = FakeApi({"id": 77, "slug": "mark-venue"}, http_error(400))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "people": [{"person_id": 9, "step": "involved"}]})
+        self.assertEqual(out["status"], "partial")
+        self.assertEqual(out["action_id"], 77)
+        self.assertEqual(out["failed_step"], 3)
+        self.assertIn("400", out["error"])
+
+    def existing(self, **kw):
+        base = {"id": 77, "name": "x", "url": "/a/77", "info_fields": {}, "people": [], "step_slug": "to-do",
+                "follow_up_after": None, "finished_at": None}
+        base.update(kw)
+        return base
+
+    def test_capture_retry_after_timeout_completes_missing_steps(self):
+        spec = {"name": "x", "commitment": True, "people": [{"person_id": 9, "step": "waiting-on-them"}],
+                "waiting": True, "due": "2026-12-04"}
+        fake = FakeApi(http_error(409, b'{"existing_holon_ids":[77]}'), grouped(self.existing()),
+                       {}, {"created": 1, "errors": 0, "items": []}, {})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, spec)
+        self.assertEqual(out["status"], "duplicate")
+        self.assertEqual(out["completed"], [2, 3, 4])
+        self.assertEqual([c[0] for c in fake.calls[2:]], ["/holons/77/update", "/holons/77/memberships:bulk-add",
+                                                         "/holons/77/lifecycle/update"])
+
+    def test_capture_duplicate_already_complete_makes_no_writes(self):
+        spec = {"name": "x", "commitment": True, "people": [{"person_id": 9, "step": "waiting-on-them"}],
+                "waiting": True, "due": "2026-12-04"}
+        done = self.existing(info_fields={"commitment": True}, step_slug="waiting", follow_up_after="2026-12-04",
+                             people=[{"id": 9, "name": "M", "step_slug": "waiting-on-them"}])
+        fake = FakeApi(http_error(409, b'{"existing_holon_ids":[77]}'), grouped(done))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, spec)
+        self.assertEqual((out["status"], out["completed"]), ("duplicate", []))
+        self.assertEqual(len(fake.calls), 2)
+
+    def test_capture_duplicate_of_finished_action_says_so_and_writes_nothing(self):
+        fin = self.existing(step_slug="done", finished_at="2026-11-20T10:00:00Z")
+        fake = FakeApi(http_error(409, b'{"existing_holon_ids":[77]}'), grouped(fin))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "commitment": True})
+        self.assertEqual(out["status"], "duplicate")
+        self.assertTrue(out["finished"])
+        self.assertEqual(out["step_slug"], "done")
+        self.assertEqual(len(fake.calls), 2)
+
+    def test_capture_allow_duplicate_is_sent(self):
+        fake = FakeApi({"id": 5, "slug": "x"})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.capture("t", CFG, {"name": "x", "allow_duplicate": True})
+        self.assertTrue(fake.calls[0][1]["allow_duplicate"])
+
+    def test_capture_step_timeout_is_partial(self):
+        from urllib.error import URLError
+        fake = FakeApi({"id": 77, "slug": "x"}, URLError("timed out"))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "people": [{"person_id": 9, "step": "involved"}]})
+        self.assertEqual((out["status"], out["failed_step"], out["action_id"]), ("partial", 3, 77))
+
+    def test_capture_same_source_link_found_before_create(self):
+        fake = FakeApi(grouped(self.existing(name="old wording", info_fields={"source_link": "https://mail/1"})))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "new wording", "source_link": "https://mail/1"})
+        self.assertEqual((out["status"], out["action_id"]), ("duplicate", 77))
+        self.assertIn("info_field=source_link:https%3A%2F%2Fmail%2F1", fake.calls[0][0])
+        self.assertIn("parent_id=2325", fake.calls[0][0])
+        self.assertEqual(len(fake.calls), 1)
+
+    def test_capture_bulk_add_item_errors_are_partial(self):
+        fake = FakeApi({"id": 77, "slug": "x"},
+                       {"created": 0, "errors": 1, "items": [{"person_id": 9, "outcome": "error", "error": "not found"}]})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "people": [{"person_id": 9, "step": "involved"}]})
+        self.assertEqual((out["status"], out["failed_step"]), ("partial", 3))
+        self.assertIn("not found", out["error"])
+
+    def test_link_people_reports_item_errors(self):
+        fake = FakeApi({"created": 0, "errors": 1, "items": [{"person_id": 9, "outcome": "error", "error": "nope"}]})
+        with patch.object(metis_ops, "call", fake), self.assertRaises(ValueError):
+            metis_ops.link_people("t", CFG, 77, [{"person_id": 9, "step": "waiting-on-them"}])
+        self.assertEqual(fake.calls[0][1]["items"], [{"person_id": 9, "step_slug": "waiting-on-them"}])
+
+    def test_capture_blank_name_raises_before_calls(self):
+        fake = FakeApi()
+        with patch.object(metis_ops, "call", fake), self.assertRaises(ValueError):
+            metis_ops.capture("t", CFG, {"name": "  "})
+        self.assertEqual(fake.calls, [])
+
+    def test_capture_bad_person_step_raises_before_calls(self):
+        fake = FakeApi()
+        with patch.object(metis_ops, "call", fake), self.assertRaises(ValueError):
+            metis_ops.capture("t", CFG, {"name": "x", "people": [{"person_id": 1, "step": "boss"}]})
+        self.assertEqual(fake.calls, [])
+
+    def test_record_unknown_outcome_raises_before_calls(self):
+        fake = FakeApi()
+        with patch.object(metis_ops, "call", fake), self.assertRaises(ValueError):
+            metis_ops.record("t", 1, "maybe", "n")
+        self.assertEqual(fake.calls, [])
+
+    def test_record_done_moves_step(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.record("t", 8, "done", "Sent it")
+        self.assertEqual(fake.calls[0], ("/holons/8/lifecycle/update", {"note": "Sent it", "step_slug": "done"}))
+
+    def test_record_defer_never_sends_date(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.record("t", 8, "todo", "later")
+        self.assertNotIn("follow_up_after", fake.calls[0][1])
+        self.assertEqual(fake.calls[0][1]["step_slug"], "to-do")
+
+    def test_record_note_has_no_step(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.record("t", 8, "note", "progress", due="2026-12-01")
+        self.assertEqual(fake.calls[0][1], {"note": "progress", "follow_up_after": "2026-12-01"})
+
+
+if __name__ == "__main__":
+    unittest.main()

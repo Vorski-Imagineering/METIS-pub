@@ -19,7 +19,11 @@ is why this skill is separate from `metis` (which reads and writes individual re
 
 Admin is done **in the browser**, on the user's logged-in Chrome session, using the
 `mcp__claude-in-chrome__*` tools (invoke the `claude-in-chrome` skill first). The `/api/v1/` API
-can *read* classes (`GET /api/v1/classes`) but cannot change them.
+can *read* classes (`GET /api/v1/classes`) but cannot change their `config` (info fields,
+sections, child classes): that still needs Django admin. Journeys are the exception. A global
+editor can create one (`POST /journeys`), add its steps (`POST /journeys/{slug}/steps`) and
+offer it on a class (`POST /journeys/{slug}/uses:add` with `way: "offered"`), all through the
+API, with no browser needed.
 
 ## Routing
 

@@ -1,0 +1,212 @@
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from datetime import date
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import daybook
+import daybook_files as df
+
+DAY = "2026-11-30"
+CFG = {"holder_id": 2324, "inbox_quest_id": 2325, "person_id": 52, "people_journey": "action-people"}
+
+
+@contextmanager
+def fake_session():
+    yield "tok"
+
+
+def action(i, name, **kw):
+    return {"id": i, "name": name, "url": f"https://x/{i}", "step_slug": "to-do", "info_fields": {},
+            "people": [], "quest_id": None, "quest_name": None, "follow_up_after": None, **kw}
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = patch.dict(os.environ, {"DAYBOOK_DIR": self.tmp.name})
+        self.env.start()
+        self.sess = patch.object(daybook, "metis_session", fake_session)
+        self.sess.start()
+
+    def tearDown(self):
+        self.sess.stop()
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def run_cli(self, *args, body=""):
+        with patch.object(sys, "argv", ["daybook.py", *args, "--date", DAY]), \
+                patch.object(sys, "stdin", io.StringIO(body)):
+            with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+                status = daybook.main()
+        return status, json.loads(out.getvalue())
+
+    def init(self):
+        status, out = self.run_cli("init", body=json.dumps(CFG))
+        self.assertEqual(status, 0)
+        return out
+
+    def snapshot(self, truncated=False, done=()):
+        return {"open": [action(1, "Commit thing", info_fields={"commitment": True}), action(2, "Other"),
+                         action(3, "Third")],
+                "focus_quest_ids": [], "done_today_ids": list(done), "truncated": truncated}
+
+    def test_missing_config_exits_2_with_setup_hint(self):
+        status, out = self.run_cli("propose", "--minutes", "60")
+        self.assertEqual(status, 2)
+        self.assertIn("daybook-setup", out["error"])
+
+    def test_init_writes_config_and_rules(self):
+        self.assertEqual(self.init(), CFG)
+        self.assertIn("how-i-choose", df.read_rules())
+
+    def test_propose_logs_proposed_and_passes_truncated(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot(truncated=True)):
+            status, out = self.run_cli("propose", "--minutes", "90")
+        self.assertEqual(status, 0)
+        self.assertTrue(out["truncated"])
+        self.assertEqual([i["action_id"] for i in out["today"]], [1, 2])
+        self.assertEqual(out["today"][0]["reason"], "commitment")
+        self.assertEqual([i["action_id"] for i in out["not_today"]], [3])
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual([e["action_id"] for e in events if e["kind"] == "proposed"], [1, 2])
+
+    def test_commit_plan_logs_chosen_and_dropped_with_reason(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
+            self.run_cli("propose", "--minutes", "90")
+        plan = {"today": [1, 3], "not_today": [2], "reasons": {"2": "blocked on Ana"},
+                "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [1, 3]}]}
+        status, out = self.run_cli("commit-plan", body=json.dumps(plan))
+        self.assertEqual(status, 0)
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual(sorted(e["action_id"] for e in events if e["kind"] == "chosen"), [1, 3])
+        dropped = [e for e in events if e["kind"] == "dropped"]
+        self.assertEqual([(e["action_id"], e["reason"]) for e in dropped], [(2, "blocked on Ana")])
+        text = df.ensure_day(date(2026, 11, 30)).read_text(encoding="utf-8")
+        self.assertIn("- [ ] Commit thing (#1) https://x/1", text)
+        self.assertIn("- [ ] Third (#3) https://x/3", text)
+        self.assertIn("09:00–10:30", text)
+
+    def test_record_maps_todo_to_deferred_event_and_writes_log_line(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "record", return_value={}) as rec:
+            status, out = self.run_cli("record", body=json.dumps({"action_id": 7, "outcome": "todo", "note": "tomorrow"}))
+        self.assertEqual(status, 0)
+        rec.assert_called_once_with("tok", 7, "todo", "tomorrow", None)
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual(events[-1]["kind"], "deferred")
+        self.assertIn("- todo: #7, tomorrow", df.ensure_day(date(2026, 11, 30)).read_text(encoding="utf-8"))
+
+    def test_record_done_logs_finished_with_minutes(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "record", return_value={}):
+            self.run_cli("record", body=json.dumps({"action_id": 7, "outcome": "done", "note": "sent",
+                                                    "actual_min": 50, "estimate_min": 45}))
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual((events[-1]["kind"], events[-1]["actual_min"], events[-1]["estimate_min"]), ("finished", 50, 45))
+
+    def test_close_reports_metrics_and_planned_not_done(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
+            self.run_cli("propose", "--minutes", "90")
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 2], "not_today": [3]}))
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot(done=[1, 9])):
+            status, out = self.run_cli("close")
+        self.assertEqual(status, 0)
+        self.assertEqual(out["planned_not_done"], [2])
+        self.assertEqual(out["metrics"]["planned_done"], 1)
+        self.assertEqual(out["metrics"]["unplanned_done"], 1)
+        self.assertEqual(out["malformed_log_lines"], 0)
+
+    def test_note_energy_logs_level(self):
+        status, _ = self.run_cli("note", body=json.dumps({"section": "Energy", "lines": ["- 13:30 low"], "level": 2}))
+        self.assertEqual(status, 0)
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual((events[-1]["kind"], events[-1]["level"]), ("energy", 2))
+
+    def test_link_command_links_people_with_step_slug(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "link_people", return_value={"created": 1, "errors": 0}) as link:
+            status, out = self.run_cli("link", body=json.dumps(
+                {"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}))
+        self.assertEqual(status, 0)
+        link.assert_called_once_with("tok", CFG, 12, [{"person_id": 9, "step": "waiting-on-them"}])
+
+    def test_link_command_reports_errors(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "link_people", side_effect=ValueError("could not link person 9")):
+            status, out = self.run_cli("link", body=json.dumps({"action_id": 12, "people": []}))
+        self.assertEqual(status, 1)
+        self.assertIn("person 9", out["error"])
+
+    def test_commit_plan_rerun_replaces_not_duplicates(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
+            self.run_cli("propose", "--minutes", "90")
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 2], "not_today": [3]}))
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 3], "not_today": [2], "reasons": {"2": "later"}}))
+        text = df.ensure_day(date(2026, 11, 30)).read_text(encoding="utf-8")
+        self.assertEqual(text.count("Commit thing (#1)"), 1)
+        self.assertNotIn("- [ ] Other (#2)", text)
+        events, _ = df.read_events(date(2026, 11, 30))
+        chosen = [e["action_id"] for e in events if e["kind"] == "chosen"]
+        self.assertEqual(sorted(chosen), [1, 2, 3])
+        self.assertEqual([e["action_id"] for e in events if e["kind"] == "dropped"], [2])
+
+    def test_commit_plan_keeps_ticks_on_rerun(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
+            self.run_cli("propose", "--minutes", "90")
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 2]}))
+        path = df.ensure_day(date(2026, 11, 30))
+        path.write_text(path.read_text(encoding="utf-8").replace("- [ ] Commit thing", "- [x] Commit thing"), encoding="utf-8")
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 2, 3]}))
+        self.assertIn("- [x] Commit thing (#1)", path.read_text(encoding="utf-8"))
+
+    def test_commit_plan_validates_before_writing(self):
+        self.init()
+        status, out = self.run_cli("commit-plan", body=json.dumps({"today": [1, None]}))
+        self.assertEqual(status, 1)
+        self.assertFalse((Path(self.tmp.name) / "days" / f"{DAY}.md").exists())
+
+    def test_close_survives_hand_edited_events(self):
+        self.init()
+        log = Path(self.tmp.name) / "log"
+        log.mkdir(parents=True, exist_ok=True)
+        (log / f"{DAY}.jsonl").write_text(
+            '{"kind":"chosen"}\n{"kind":"chosen","action_id":[1]}\n{"kind":"chosen","action_id":"2"}\n'
+            '{"kind":"chosen","action_id":5}\n', encoding="utf-8")
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot(done=[5])):
+            status, out = self.run_cli("close")
+        self.assertEqual(status, 0)
+        self.assertEqual(out["malformed_log_lines"], 3)
+        self.assertEqual(out["metrics"]["planned_done"], 1)
+
+    def test_propose_passes_open_total_and_close_uses_done_truncated(self):
+        self.init()
+        snap = dict(self.snapshot(), open_total=140, open_truncated=True, done_truncated=False, truncated=True)
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            _, out = self.run_cli("propose", "--minutes", "90")
+        self.assertEqual(out["open_total"], 140)
+        self.assertTrue(out["truncated"])
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            _, out = self.run_cli("close")
+        self.assertFalse(out["truncated"])
+
+    def test_bad_stdin_json_exits_1(self):
+        self.init()
+        status, out = self.run_cli("capture", body="{not json")
+        self.assertEqual(status, 1)
+        self.assertIn("error", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
