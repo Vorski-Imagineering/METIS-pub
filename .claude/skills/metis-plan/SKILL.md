@@ -46,8 +46,11 @@ Never in this repository: plans name people and private work.
   and link the file.
 - **Update it after every answer**, then say in a line or two what changed. Keep the
   **Workshop steps** block at the top with its progress line (*Done: … Now: …*).
-- **Lay it out as METIS holds work:** `🏢` organisation, `🎯` quest, `🧭` mission, then
-  **Action** lines with people, their step, and the markers ⏰ 🤝 ⏳ ❓. Never a flat table.
+- **Keep the METIS hierarchy:** `🏢` organisation, `🎯` quest, `🧭` mission, then actions.
+  When a list is hard to scan, use short tables within the relevant quest or mission with
+  **Action**, **Owner**, and **Done when** columns. Group rows by priority or work area when
+  helpful. Keep people, their steps, and date, promise or open-decision markers (⏰ 🤝 ⏳ ❓)
+  with the relevant action.
 - **Check nesting before promising it:** `GET /classes` → `config.allowed_child_class_slugs`.
   Today a quest holds missions and actions, and a mission holds actions.
 - If the user or another session edits the file, take the file on disk as current.
