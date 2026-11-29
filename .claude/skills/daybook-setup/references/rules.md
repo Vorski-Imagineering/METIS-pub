@@ -70,6 +70,9 @@ Never open `.env` or print credentials. The CLI logs in itself.
 - **People on an existing action:** use the `link` command
   (`{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}`), never a raw
   bulk-add: the API ignores an unknown key and puts the person on the first step.
+- **Renaming an action:** `POST /holons/{id}/update` with `{"name": ..., "description": ...}`.
+  The web address (slug) keeps the old name, which is expected. Change the date with
+  `POST /holons/{id}/lifecycle/update` (`follow_up_after`, plus a note).
 - **Retries:** if `capture` fails or times out, run it again with the identical JSON. It is
   safe to repeat and fills in whatever is missing. It finds the existing action by its
   `source_link` in any quest, or by its name in the same quest, so give a `source_link`
