@@ -86,10 +86,19 @@ it until step 3.
 
 The name lookup first, then `GET /search?q=<name>&types=person`. A LinkedIn URL the user gives
 can be matched against the `linkedin` stored on the person, without visiting LinkedIn. Flag
-any unsure match and ask; never guess. Add each confirmed person to the name lookup. Someone
-not in METIS: offer `POST /people`. An organisation not in METIS: offer the
-`organisation-profile` skill. Renaming a person isn't in the API; do it on their About page
-in the app.
+any unsure match and ask; never guess. Add each confirmed person to the name lookup.
+
+**Add who the plan needs.** When a person or organisation in the plan isn't in METIS, adding
+them is part of writing the plan; the user's yes to the plan covers it, so don't ask again.
+- **Person with a link** (LinkedIn or email from the user): `POST /people`
+  `{"name": ..., "contact": {"linkedin": "<url without query string>"}}`. A `409` means that
+  link is already on someone: use that person. Add them to the name lookup.
+- **Person without a link:** look for them where the plan points (their organisation's
+  people, found with `organisation-profile`). Ask the user only if that finds nothing.
+- **Organisation:** the `organisation-profile` skill, from the website or LinkedIn page the
+  user gave. It shows the profile before writing and lists the organisation's people.
+
+Renaming a person isn't in the API; do it on their About page in the app.
 
 ## Writing it (on the user's yes)
 
