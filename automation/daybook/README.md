@@ -18,7 +18,7 @@ For a plain-language guide to using it, see the [Daybook manual](manual/README.m
 | Skill | Say | What happens |
 |---|---|---|
 | `daybook-setup` | "set me up" | An interview about your projects, people and promises. It creates them in METIS and reconciles them with your notebooks. |
-| `daybook-capture` | "add this as an action" | One task, email or promise becomes an action linked to the right quest and people. Duplicates are refused. |
+| `daybook-capture` | "add this as an action" | One task, email or promise becomes an action linked to the right quest and people. An existing action is found instead of duplicated. |
 | `daybook-morning` | "plan my day" | Proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. |
 | `daybook-focus` | "start" | One action at a time. Say what happened and it records it, then moves on. |
 | `daybook-close` | "close the day" | Done against planned, updates on promises that slipped, energy, a diary line, and one to three learnings. |
@@ -76,17 +76,19 @@ What it learns about other people stays here and never goes into METIS.
 `python3 automation/daybook/daybook.py <command> [--date YYYY-MM-DD] [--minutes N]`. Every
 command prints one JSON object. Commands marked with stdin read a JSON object from stdin.
 Exit 2 means there is no config yet. `capture` is safe to retry with the same JSON: it finds the
-action by name or source link and adds only what's missing.
+action by its source link in any quest, or by its name in the same quest, and adds only what's
+missing.
 
 | Command | stdin example |
 |---|---|
 | `propose --minutes 300` | (none) |
-| `commit-plan` | `{"today": [12, 15], "not_today": [9], "reasons": {"9": "blocked"}, "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [12]}]}` |
+| `commit-plan` | `{"today": [12, 15], "not_today": [9], "reasons": {"9": "blocked"}, "names": {"15": "Call Ana"}, "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [12], "event_id": "abc123"}]}`. Returns `replaced_event_ids`: calendar events of blocks a replan removed. |
 | `capture` | `{"name": "Mark: send the venue budget", "people": [{"person_id": 9, "step": "waiting-on-them"}], "waiting": true, "due": "2026-12-04"}` |
 | `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `retired`, `note`) |
 | `link` | `{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}` |
 | `note` | `{"section": "Diary", "lines": ["Good focus in the morning."]}` |
 | `event` | `{"kind": "day_rating", "level": 4}` |
-| `close` | (none) |
+| `close` | (none). Returns metrics, `done_today_ids`, `planned_not_done` and `chase_due`, each item with its name, url, `commitment`, `promised_to` and `waiting_on`. |
+| `rule` | `{"name": "energy", "text": "# Energy\n\nWork 9–17, deep work before noon."}` (replaces one `learned/` file, on the user's yes) |
 
 Run the tests with `python3 -m unittest discover -s automation/daybook/tests`.

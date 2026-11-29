@@ -125,6 +125,11 @@ def log_event(day: date, kind: str, **data) -> dict:
     if kind not in EVENT_KINDS:
         raise ValueError(f"unknown event kind {kind!r}")
     event = {"ts": datetime.now().astimezone().isoformat(timespec="seconds"), "kind": kind, **data}
+    # Refuse what read_events would later drop, so a bad event fails now instead of vanishing.
+    if not _valid_event(event):
+        if kind in ACTION_EVENT_KINDS:
+            raise ValueError(f"a {kind} event needs an integer action_id")
+        raise ValueError(f"a {kind} event needs a numeric level")
     path = _log_file(day)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
@@ -159,6 +164,19 @@ def ensure_rules() -> None:
         path = folder / f"{stem}.md"
         if not path.exists():
             path.write_text(text, encoding="utf-8")
+
+
+def write_rule(stem: str, text: str) -> tuple:
+    """Replace one learned rule file; return (path, the text it replaced)."""
+    if stem not in DEFAULT_RULES:
+        raise ValueError(f"unknown rule {stem!r}; use one of {', '.join(DEFAULT_RULES)}")
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("a rule needs its full text")
+    path = daybook_dir() / "learned" / f"{stem}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    previous = path.read_text(encoding="utf-8") if path.exists() else None
+    path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
+    return path, previous
 
 
 def read_rules() -> dict:

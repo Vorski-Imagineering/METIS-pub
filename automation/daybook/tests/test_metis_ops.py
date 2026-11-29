@@ -187,8 +187,32 @@ class MetisOpsTests(unittest.TestCase):
             out = metis_ops.capture("t", CFG, {"name": "new wording", "source_link": "https://mail/1"})
         self.assertEqual((out["status"], out["action_id"]), ("duplicate", 77))
         self.assertIn("info_field=source_link:https%3A%2F%2Fmail%2F1", fake.calls[0][0])
-        self.assertIn("parent_id=2325", fake.calls[0][0])
+        self.assertNotIn("parent_id", fake.calls[0][0])  # found even after a move out of the Inbox
         self.assertEqual(len(fake.calls), 1)
+
+    def test_capture_conflict_beyond_list_cap_reads_holon_and_never_reopens_it(self):
+        holon = {"id": 77, "name": "x", "slug": "x", "info_fields": {},
+                 "lifecycle": {"step_slug": "done", "finished": True, "follow_up_after": None}}
+        fake = FakeApi(http_error(409, b'{"existing_holon_ids":[77]}'), grouped(), grouped(), holon)
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "waiting": True, "note": "n"})
+        self.assertEqual((out["status"], out["finished"], out["step_slug"]), ("duplicate", True, "done"))
+        self.assertEqual([c[0] for c in fake.calls[1:]],
+                         ["/actions?parent_id=2325&finished=open&responsible=any",
+                          "/actions?parent_id=2325&finished=all&responsible=any", "/holons/77"])
+
+    def test_capture_conflict_beyond_list_cap_completes_only_what_is_missing(self):
+        holon = {"id": 77, "name": "x", "slug": "x", "info_fields": {"commitment": True},
+                 "lifecycle": {"step_slug": "to-do", "finished": False, "follow_up_after": "2026-12-04"}}
+        fake = FakeApi(http_error(409, b'{"existing_holon_ids":[77]}'), grouped(), grouped(), holon,
+                       {"created": 0, "errors": 0, "items": [{"person_id": 9, "outcome": "already_present"}]})
+        spec = {"name": "x", "commitment": True, "due": "2026-12-04", "note": "first time only",
+                "people": [{"person_id": 9, "step": "involved"}]}
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, spec)
+        self.assertEqual((out["status"], out["completed"], out["url"]),
+                         ("duplicate", [3], "https://app.the-gathering.earth/x/about/"))
+        self.assertEqual(fake.calls[-1][0], "/holons/77/memberships:bulk-add")
 
     def test_capture_bulk_add_item_errors_are_partial(self):
         fake = FakeApi({"id": 77, "slug": "x"},

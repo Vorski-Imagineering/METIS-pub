@@ -3,9 +3,9 @@ name: daybook-capture
 description: >
   Add one thing to Daybook as a METIS action: a spoken task, a pasted or selected email, a chat
   message, or a promise someone made. Links the right people and quest, marks commitments, and
-  never creates a duplicate. Use when the user says "add this as an action", "take this email and
-  add it", "remind me to…", "Mark said he'd send…", "I promised Ana…", "capture this", or
-  mentions a new task in passing during any Daybook skill.
+  finds an existing action instead of making a duplicate. Use when the user says "add this as an
+  action", "take this email and add it", "remind me to…", "Mark said he'd send…", "I promised
+  Ana…", "capture this", or mentions a new task in passing during any Daybook skill.
 ---
 
 # Daybook capture
@@ -40,8 +40,8 @@ Read `../daybook-setup/references/rules.md` first.
      `"allow_duplicate": true`), or reopen the old one (`record` with outcome `todo`).
    - `partial`: the action exists, but step `failed_step` did not apply. Say which, and retry.
 6. **If a call fails or times out, retry with the identical spec JSON.** Capture is safe to
-   repeat: it finds the action by name or source link and adds only what is missing. Don't
-   reword the name on a retry.
+   repeat: it finds the action by its source link in any quest, or by its name in the same
+   quest, and adds only what is missing. Don't reword the name on a retry.
 
 ## Several at once
 

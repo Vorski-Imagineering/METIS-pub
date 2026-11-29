@@ -4,7 +4,7 @@ Every function takes an authenticated token. IDs (holder, inbox, person, journey
 come from the Daybook config, never from this file.
 
 Capture is safe to retry with the identical spec: if the action already exists
-(same name in the same quest, or the same source link), the steps that did not
+(same name in the same quest, or the same source link in any quest), the steps that did not
 apply last time are completed, and nothing is created twice.
 """
 
@@ -98,12 +98,35 @@ def link_people(token: str, cfg: dict, action_id: int, people: list) -> dict:
     return _bulk_add(token, cfg, action_id, people)
 
 
+def _holon_as_action(token: str, holon_id: int) -> dict:
+    """One action read through GET /holons/{id}, in the shape of an /actions item.
+
+    It has no `people`: relinking someone who is already linked is harmless, because
+    bulk-add answers `already_present`.
+    """
+    h = call(f"/holons/{holon_id}", token)
+    life = h.get("lifecycle") or {}
+    return {"id": h.get("id", holon_id), "name": h.get("name"),
+            "url": f"{APP}/{h['slug']}/about/" if h.get("slug") else None,
+            "info_fields": h.get("info_fields") or {}, "step_slug": life.get("step_slug"),
+            "follow_up_after": life.get("follow_up_after"), "finished": life.get("finished") is True}
+
+
 def _find_existing(token: str, parent_id: int, name: str, ids: list):
-    found = _items(call(f"/actions?parent_id={parent_id}&finished=all&responsible=any", token))
-    for a in found:
-        if (ids and a["id"] in ids) or (not ids and (a.get("name") or "").lower() == name.lower()):
-            return a
-    return {"id": ids[0], "url": None} if ids else None
+    # /actions stops at 100 items, and a quest keeps every finished action, so look in
+    # the open ones first, then all, then read the conflicting holon itself.
+    for finished in ("open", "all"):
+        for a in _items(call(f"/actions?parent_id={parent_id}&finished={finished}&responsible=any", token)):
+            if (ids and a["id"] in ids) or (not ids and (a.get("name") or "").lower() == name.lower()):
+                return a
+    if not ids:
+        return None
+    try:
+        return _holon_as_action(token, ids[0])
+    except HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
 
 
 def _steps(action_id: int, spec: dict, existing=None) -> list:
@@ -150,13 +173,13 @@ def _apply(token: str, cfg: dict, action_id: int, steps: list):
 
 
 def _duplicate(token: str, cfg: dict, existing: dict, spec: dict) -> dict:
-    finished = bool(existing.get("finished_at")) or existing.get("step_slug") in FINISHED_STEPS
+    finished = (bool(existing.get("finished_at")) or existing.get("finished") is True
+                or existing.get("step_slug") in FINISHED_STEPS)
     out = {"status": "duplicate", "action_id": existing.get("id"), "url": existing.get("url"),
            "step_slug": existing.get("step_slug"), "finished": finished, "completed": []}
     if finished or existing.get("id") is None:
         return out
-    known = "info_fields" in existing
-    completed, failure = _apply(token, cfg, existing["id"], _steps(existing["id"], spec, existing if known else None))
+    completed, failure = _apply(token, cfg, existing["id"], _steps(existing["id"], spec, existing))
     out["completed"] = completed
     if failure:
         out.update(status="partial", **failure)
@@ -170,8 +193,9 @@ def capture(token: str, cfg: dict, spec: dict) -> dict:
     _check_people(spec.get("people") or [])
     parent = spec.get("parent_id") or cfg["inbox_quest_id"]
     if spec.get("source_link") and not spec.get("allow_duplicate"):
-        same = _items(call(f"/actions?parent_id={parent}&finished=all&responsible=any&"
-                           + _filter("source_link", spec["source_link"]), token))
+        # In every quest, not only `parent`: the action may have moved out of the Inbox since.
+        same = _items(call("/actions?finished=all&responsible=any&" + _filter("source_link", spec["source_link"]),
+                           token))
         if same:
             return _duplicate(token, cfg, same[0], spec)
     body = {"parent_id": parent, "type_slug": "action", "name": name}

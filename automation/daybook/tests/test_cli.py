@@ -121,7 +121,9 @@ class CliTests(unittest.TestCase):
         with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot(done=[1, 9])):
             status, out = self.run_cli("close")
         self.assertEqual(status, 0)
-        self.assertEqual(out["planned_not_done"], [2])
+        self.assertEqual([b["action_id"] for b in out["planned_not_done"]], [2])
+        self.assertEqual((out["planned_not_done"][0]["name"], out["planned_not_done"][0]["commitment"]),
+                         ("Other", False))
         self.assertEqual(out["metrics"]["planned_done"], 1)
         self.assertEqual(out["metrics"]["unplanned_done"], 1)
         self.assertEqual(out["malformed_log_lines"], 0)
@@ -200,6 +202,68 @@ class CliTests(unittest.TestCase):
         with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
             _, out = self.run_cli("close")
         self.assertFalse(out["truncated"])
+
+    def test_close_names_promises_and_chases_due(self):
+        self.init()
+        snap = self.snapshot()
+        snap["open"][0]["people"] = [{"id": 9, "name": "Ana", "step_slug": "promised-to-them"}]
+        snap["open"].append(action(4, "Mark: venue budget", step_slug="waiting", follow_up_after="2026-11-28",
+                                   people=[{"id": 8, "name": "Mark", "step_slug": "waiting-on-them"}]))
+        snap["open"].append(action(5, "Later chase", step_slug="waiting", follow_up_after="2026-12-09"))
+        self.run_cli("commit-plan", body=json.dumps({"today": [1]}))
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            _, out = self.run_cli("close")
+        promise = out["planned_not_done"][0]
+        self.assertEqual((promise["commitment"], promise["promised_to"]), (True, ["Ana"]))
+        self.assertEqual([(c["action_id"], c["waiting_on"]) for c in out["chase_due"]], [(4, ["Mark"])])
+
+    def test_replan_keeps_ticks_for_tricky_names_and_added_actions(self):
+        self.init()
+        snap = self.snapshot()
+        snap["open"][1]["name"] = "Reply on issue (#887)"
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            self.run_cli("propose", "--minutes", "90")
+        self.run_cli("commit-plan", body=json.dumps({"today": [2, 77], "names": {"77": "Call Ana"}}))
+        path = df.ensure_day(date(2026, 11, 30))
+        path.write_text(path.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+        self.run_cli("commit-plan", body=json.dumps({"today": [2, 77, 3]}))
+        plan = df.section_lines(date(2026, 11, 30), "Plan")
+        self.assertEqual(plan[:2], ["- [x] Reply on issue (#887) (#2) https://x/2", "- [x] action (#77)"])
+        self.assertTrue(plan[2].startswith("- [ ] Third (#3)"))
+
+    def test_replan_reports_calendar_events_it_replaced(self):
+        self.init()
+        first = {"today": [1, 2], "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [1], "event_id": "ev1"},
+                                             {"start": "11:00", "end": "12:00", "action_ids": [2], "event_id": "ev2"}]}
+        _, out = self.run_cli("commit-plan", body=json.dumps(first))
+        self.assertEqual(out["replaced_event_ids"], [])
+        self.assertIn("· event ev1", "\n".join(df.section_lines(date(2026, 11, 30), "Blocks")))
+        again = {"today": [1, 2], "blocks": [first["blocks"][0], {"start": "14:00", "end": "15:00", "action_ids": [2]}]}
+        _, out = self.run_cli("commit-plan", body=json.dumps(again))
+        self.assertEqual(out["replaced_event_ids"], ["ev2"])
+        status, _ = self.run_cli("commit-plan", body=json.dumps(
+            {"today": [1], "blocks": [{"start": "9", "end": "10", "event_id": "two words"}]}))
+        self.assertEqual(status, 1)
+
+    def test_note_and_event_refuse_bad_input_without_writing(self):
+        status, _ = self.run_cli("note", body=json.dumps({"section": "Diary", "lines": "ok day"}))
+        self.assertEqual(status, 1)
+        self.assertFalse((Path(self.tmp.name) / "days" / f"{DAY}.md").exists())
+        status, _ = self.run_cli("note", body=json.dumps({"section": "Energy", "lines": ["x"], "level": "high"}))
+        self.assertEqual(status, 1)
+        for body in ({"kind": "started"}, {"kind": "day_rating", "level": "4"}, {"kind": "learning", "day": 1}):
+            status, _ = self.run_cli("event", body=json.dumps(body))
+            self.assertEqual(status, 1, body)
+        self.assertEqual(df.read_events(date(2026, 11, 30)), ([], 0))
+
+    def test_rule_replaces_one_learned_file(self):
+        self.init()
+        status, out = self.run_cli("rule", body=json.dumps({"name": "energy", "text": "# Energy\n\nWork 9–17."}))
+        self.assertEqual(status, 0)
+        self.assertIn("No pattern recorded yet", out["previous"])
+        self.assertEqual(df.read_rules()["energy"], "# Energy\n\nWork 9–17.\n")
+        status, _ = self.run_cli("rule", body=json.dumps({"name": "../config", "text": "x"}))
+        self.assertEqual(status, 1)
 
     def test_bad_stdin_json_exits_1(self):
         self.init()

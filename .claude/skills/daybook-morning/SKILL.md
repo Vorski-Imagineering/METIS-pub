@@ -17,9 +17,10 @@ Read `../daybook-setup/references/rules.md` first.
    particular `Learnings` and any unchecked `Plan` items.
 2. **Free time.** Look for a calendar tool: in Claude, ToolSearch "calendar"; in Codex, any
    connected calendar tool. If there is one, read today's events and work out the free minutes
-   inside the working hours from `learned/energy.md`. If there isn't, ask the user for their
-   working window, and tell them this once: "Your calendar isn't connected, so the blocks
-   will go in today's Daybook file only."
+   inside the working hours from `learned/energy.md`. If that file has no working hours yet,
+   ask for them, and offer to save them with `rule` (see `rules.md`). If there is no calendar
+   tool, ask the user for their working window, and tell them this once: "Your calendar isn't
+   connected, so the blocks will go in today's Daybook file only."
 3. **Propose.** Run `propose --minutes <free minutes>`. Use `rules` from the output: if
    `how-i-choose` says something the default order doesn't, adjust the proposal and say why.
 4. **Show three short lists:**
@@ -30,19 +31,27 @@ Read `../daybook-setup/references/rules.md` first.
 
    Say so if `over_capacity` (the commitments alone overfill the day) or `truncated` is true.
 5. **Take comments.** The user may drop, add, reorder or reword. Ask for a reason when they
-   drop something, in a few words. That is what Daybook learns from.
+   drop something, in a few words. That is what Daybook learns from. An added item needs an
+   action id: capture it first (`daybook-capture`) if it isn't in METIS, and pass its name in
+   `names`, because only proposed items are named automatically.
 6. **Blocks.** Group today's actions into 60–120 minute blocks in free time, with deep work in
    high-energy hours, and show them. Agree them with the user before saving anything.
 7. **Save the plan and the blocks.** Run `commit-plan`:
    ```json
    {"today": [ids in order], "not_today": [ids], "reasons": {"<id>": "why it was dropped"},
-    "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [..]}]}
+    "names": {"<id>": "name of an added item"},
+    "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [..], "event_id": "<if it has one>"}]}
    ```
    This writes Plan, Not today and Blocks into the day file. Running it again (a replan)
-   replaces them and keeps ticked items ticked.
-8. **Calendar.** If a calendar tool is connected, create one event per agreed block:
+   replaces them and keeps ticked items ticked. Pass a block's `event_id` again when it is
+   unchanged, so its calendar event is kept.
+8. **Calendar.** If a calendar tool is connected, create one event per agreed block that has
+   no `event_id` yet:
    - title `Focus: <first action>`, plus `(+n)` when the block has more;
    - description: one line per action with its METIS url.
 
-   Never move, change or delete existing events.
+   Then run `commit-plan` again with the same plan and each new block's `event_id`, so a
+   replan knows which events are Daybook's. On a replan, `replaced_event_ids` lists the
+   Daybook events whose blocks are gone: ask, then delete those. Never move, change or delete
+   any other event.
 9. **Close the turn** with: "Say **start** when you're ready." That hands over to `daybook-focus`.

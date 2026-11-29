@@ -38,9 +38,10 @@ Read `references/rules.md` first. It holds the rules every Daybook skill follows
    Actions: `capture`, one call per action. Report every `duplicate` or `partial` result.
 6. **Reconcile.** Walk the user's existing notebooks and lists item by item. Each live item
    should exist exactly once. Capture what's missing and note what's dead.
-7. **Seed what you learned.** Write the working pattern into the day file with `note`
-   (section `Learnings`), and tell the user that `learned/energy.md` in their Daybook folder is
-   theirs to edit.
+7. **Seed what you learned.** Show the working pattern (hours, high- and low-energy times,
+   fixed meetings) as the new text of `learned/energy.md`, and on a yes save it with `rule`
+   `{"name": "energy", "text": "..."}`. The morning triage reads its working hours from there.
+   Tell the user the file in their Daybook folder is theirs to edit.
 
 ## Show the user
 

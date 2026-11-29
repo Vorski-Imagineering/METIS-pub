@@ -31,7 +31,9 @@ Never open `.env` or print credentials. The CLI logs in itself.
 - **Inbox:** loose items and early ideas go to the Inbox quest (`capture` does this by default).
   When an idea has a clear outcome or three or more actions, propose making it a quest:
   `POST /holons` with `{"metis_class": "quest", "parent_id": <holder_id>, "name": ...}`, then
-  `POST /holons/{action_id}/move` for each of its actions. Confirm before doing it.
+  `POST /holons/{action_id}/move` with `{"parent_id": <quest_id>, "note": "<why it moves>"}` for
+  each of its actions (`note` is required; `GET /holons/{action_id}/move-options` lists valid
+  parents). Confirm before doing it.
 - **People on an action:** link them with a step from the `action-people` journey:
   `involved`, `waiting-on-them` (they promised something), or `promised-to-them` (you promised them).
   The person does not need a METIS login.
@@ -42,10 +44,14 @@ Never open `.env` or print credentials. The CLI logs in itself.
   (`{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}`), never a raw
   bulk-add: the API ignores an unknown key and puts the person on the first step.
 - **Retries:** if `capture` fails or times out, run it again with the identical JSON. It is
-  safe to repeat and fills in whatever is missing.
+  safe to repeat and fills in whatever is missing. It finds the existing action by its
+  `source_link` in any quest, or by its name in the same quest, so give a `source_link`
+  whenever there is one.
 - **Real dates only:** set a due date only for an external deadline or a chase date. Deferring
   never sets or moves a date. Undated work cannot go overdue, and that is the point.
-- **Focus:** two or three quests carry `focus: true` for the week. Only the weekly review changes them.
+- **Focus:** two or three quests carry `focus: true` for the week. There is no weekly review
+  skill yet, so change them only when the user asks: show which quests gain or lose focus, then
+  on a yes `POST /holons/{quest_id}/update` with `{"info_fields": {"focus": true}}` (or `false`).
 
 ## Behaviour
 
@@ -54,8 +60,11 @@ Never open `.env` or print credentials. The CLI logs in itself.
   that specific text.
 - **Log as you go.** The CLI logs most events itself. Log the rest with `event`
   (`started`, `sweep_accepted`, `sweep_rejected`, `day_rating`, `learning`).
-- **The learned rules** in `learned/` are read at the start of planning skills. Only the weekly
-  review changes them, and only on the user's yes. Candidate learnings go in the day file.
+- **The learned rules** in `learned/` are read at the start of planning skills. Candidate
+  learnings go in the day file. There is no weekly review skill yet, so change a rule file only
+  when the user asks: show its full new text, and on a yes run `rule`
+  `{"name": "energy", "text": "# Energy\n\n..."}` (names: `how-i-choose`, `time`, `energy`,
+  `sweeps`, `promises`). It replaces the whole file and returns the old text.
 - **Keep personal data out of the repo.** Names, diary, energy, rules and judgements about
   people stay in the Daybook folder. What you learn about other people never goes into METIS.
 - Say when a list is partial: `truncated: true` means METIS returned only its first 100 actions.
