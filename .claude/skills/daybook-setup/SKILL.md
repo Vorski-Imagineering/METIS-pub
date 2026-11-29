@@ -12,6 +12,36 @@ description: >
 
 Read `references/rules.md` first. It holds the rules every Daybook skill follows.
 
+## Start with the welcome
+
+Before any question or command, show this banner and welcome. You can reword the welcome, but
+keep its promise: **we plan first, here in conversation, and nothing goes into METIS until the
+user says they're ready.** Then do the config check (step 1) and open the interview.
+
+```text
+─────────────────────────────────────────
+████   ███  █   █ ████   ███   ███  █   █
+█   █ █   █  █ █  █   █ █   █ █   █ █  █
+█   █ █████   █   ████  █   █ █   █ ███
+█   █ █   █   █   █   █ █   █ █   █ █  █
+████  █   █   █   ████   ███   ███  █   █
+─────────────────────────────────────────
+```
+
+> Welcome to Daybook. I'll walk you through your work one area at a time: your projects, the
+> people in them, the promises going both ways, the dates that matter, and how your days run.
+> I'll listen, ask follow-up questions, and play each part back so you can correct it.
+>
+> We'll build the whole plan here first. Nothing goes into METIS until you've seen all of it and
+> said you're ready. If you like, it can go in one project at a time. We can take more than one
+> sitting, and I can keep the draft in your private Daybook folder between sessions.
+
+**Plan first, always.** Don't move to the next area while the current one is still unclear,
+and let the user go back to any area. Until the user approves the proposal, only look things
+up in METIS: write nothing, and don't add people. Expect complex, overlapping projects. If the
+interview spans sessions, offer to save the draft plan as `setup-draft.md` in the Daybook
+folder, never in this repository.
+
 ## Steps
 
 1. **Config.** Run `python3 automation/daybook/daybook.py close`. If it exits 2, there is no
