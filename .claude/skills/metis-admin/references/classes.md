@@ -18,6 +18,10 @@ the "what"; this file is the "where and how".
 
 ### Classes browser: `https://app.the-gathering.earth/classes/`
 
+- **On 2026-11-29 this address answered Not Found** (after the navigation refactor). If it
+  does, go straight to Django admin: `/admin/core/metisclass/?q=<label or slug>` lists matching
+  classes, and each row's link holds the class id (`/admin/core/metisclass/<id>/change/`).
+
 - Staff only. Left column lists classes grouped by app (Coherence, Gathering, …), each with its
   kind pill (`holon`, `journey`, `space`, `step`, `agent`, `person`) and `↑ <parent class>`.
 - **Deep link:** `/classes/?kind=<kind>&slug=<slug>` (e.g. `?kind=holon&slug=camp`) opens the
@@ -88,7 +92,13 @@ the "reviewed data edit" route: always do the full read → confirm → save →
    unless you copy them in too. Check where the current value comes from (the panel says
    "fields from this class" or names the ancestor) before deciding which class to edit.
 3. Write the textarea value with `javascript_tool` (`JSON.stringify(obj, null, 2)`), not by
-   typing: typing long JSON is slow and error-prone.
+   typing: typing long JSON is slow and error-prone. The `config` field is shown as a JSON editor widget over
+   a hidden `textarea[name=config]`. The widget writes to the textarea only when it is edited
+   and has no submit hook, so setting the textarea's value directly is what gets saved. Don't
+   touch the widget afterwards. The journeys box (`select#id_journeys_to`) lists the chosen
+   journeys as unselected options, and Django selects them all on submit, so leave it alone.
+   Before saving, back up the original JSON to a scratchpad file: `javascript_tool` cuts its
+   output at 1000 characters, so read a long config in slices.
 4. Confirm with the user (class, before/after diff, number of members affected), then
    **Save and continue editing**. Read any error banner: unknown info-field `type`s and bad
    JSON are refused on save.

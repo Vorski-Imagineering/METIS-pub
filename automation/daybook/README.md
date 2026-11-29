@@ -46,7 +46,7 @@ The METIS side was set up on 28 Nov 2026 and needs nothing more:
 
 - the `action-people` journey, offered on the Action class;
 - the `source_link` info field on the Action class (the `commitment` and `focus` fields set up
-  on 28 Nov are no longer used and can be removed);
+  on 28 Nov were removed on 29 Nov, when those markers moved to the private folder);
 - the `GET /actions` filters `person`, `step`, `info_field` and `finished_since`
   ([#887](https://github.com/Vorski-Imagineering/METIS-pub/issues/887)).
 
