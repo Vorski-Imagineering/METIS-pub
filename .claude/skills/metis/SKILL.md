@@ -77,6 +77,10 @@ that apply to *every* METIS call belong in this file.
   refused with `invalid_step` ("not an active step on this Journey"). Also read each step's
   `config_flags` before choosing it: a step may grant permissions (e.g. Team → Member gives
   `team-member` edit rights), so it isn't a neutral "candidate" placeholder.
+- **Changing someone's journey: move, don't add.** METIS allows one person on several journeys
+  in the same holon; it only refuses the same journey twice. To switch journeys, use
+  `POST /memberships/{id}/update` with `journey_slug`, which keeps the history. A second
+  membership can't be removed through the API.
 - **`curl` vs Python for these calls:** use `curl`, not Python's `urllib`/`requests` with default
   headers — the site's Cloudflare WAF blocks the default Python User-Agent with a `403` whose
   body is an HTML/Cloudflare "error code: 1010" page, not a JSON API error. That 403 looks like
