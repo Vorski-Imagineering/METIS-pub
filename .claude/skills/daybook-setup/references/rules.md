@@ -27,7 +27,12 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 ## Modelling
 
-- **An action's name is its next step:** "Send the venue budget to Ana", not "Budget".
+- **One action, one outcome.** Name the next step in concrete terms. If two outcomes can be
+  completed independently, capture two actions. Steps that produce one outcome can stay together.
+- **Every new Daybook action has a definition of done.** Put a short `Done when` statement in
+  the action description that names an observable result. If the intended result is clear, draft
+  it from context. If a reasonable interpretation would change what counts as complete, ask a
+  focused question about that point before saving the affected action.
 - **Inbox:** loose items and early ideas go to the Inbox quest (`capture` does this by default).
   When an idea has a clear outcome or three or more actions, propose making it a quest:
   `POST /holons` with `{"metis_class": "quest", "parent_id": <holder_id>, "name": ...}`, then

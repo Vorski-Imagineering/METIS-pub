@@ -84,17 +84,17 @@ open the next quest in file order.
    complete.
 2. **Clarify each holon**, one quest at a time, top to bottom. For each quest:
    - **Outcome:** one line. The user may decline; then the quest name stands.
-   - **Actions:** each named as its next step. If the user folds several items into one
-     action, keep one action.
+   - **Actions:** apply the shared rules for one outcome and a definition of done. Include
+     each action's definition of done in the proposal.
    - **Dates:** ask whether a date is a real deadline or a chase date. A date the user only
      wants to work on gets no date.
    - **Promises:** what the user promised (🤝, person at `promised-to-them`) and what they're
      waiting on (⏳, person at `waiting-on-them`, date = when to chase).
    - **Someone else's work:** an action someone else does is assigned to them
      (`responsible_person_id`), not to the user.
-   - **Not sure yet:** when the user can't give a quest's next step or details, offer the
-     default: create the quest with one action, *Fill in the <quest> quest: <what's missing>*,
-     dated for when the user says they'll do it. Ask when; don't assume today.
+   - **Not sure yet:** when the user can't give a quest's next step, propose a planning action
+     only if you can agree on what it will produce, such as a saved list of the quest's next
+     actions. Ask when they want to do it if timing matters.
    - **Work tracked elsewhere** (a code repo, another process): one action or none here, with
      a note saying where it lives.
 3. **People**, in one pass over the People table: the name lookup first, then
@@ -106,7 +106,8 @@ open the next quest in file order.
    goes on stdin; there is no `--data` flag.)
    - Quests: `POST /holons` with `metis_class: "quest"` and `parent_id` = the organisation.
    - Missions: `POST /holons` with `metis_class: "mission"` and `parent_id` = the quest.
-   - Actions: `capture`, one call per action, with `parent_id` = the quest or mission.
+   - Actions: `capture`, one call per action, with `parent_id` = the quest or mission and
+     the definition of done in `description_html`.
    Report every `duplicate` or `partial` result. Then mark the file as written.
 5. **Optional, afterwards.**
    - **Reconcile:** walk the user's existing notebooks and lists item by item. Each live item

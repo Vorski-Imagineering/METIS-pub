@@ -16,15 +16,15 @@ Read `../daybook-setup/references/rules.md` first.
    waiting, deferred or dropped today) with `done`, `left` and `planned`. If `planned` is 0,
    there is no plan yet: offer `daybook-morning`. If `next` is null, everything is settled:
    say so with the progress line.
-2. **Show one action:** its name, quest, people and their steps, and METIS url (from `next`; for
-   people and source, `GET /holons/{action_id}` if needed). Open the url in the browser if one
-   is available. Keep it short, then ask what's happening.
+2. **Show one action:** its name, definition of done, quest, people and their steps, and METIS
+   URL. Read `GET /holons/{action_id}` for the description when `next` does not include it. Open
+   the URL in the browser if available. Keep it short, then ask what's happening.
 3. **Log the start:** `event` `{"kind": "started", "action_id": <id>}`. Note the time.
 4. **Map what the user says** to `record`:
 
    | They say | outcome | also |
    |---|---|---|
-   | "done", "sent it" | `done` | `actual_min` = minutes since started |
+   | "done", "sent it" | `done` | `actual_min` = minutes since started. Ask a focused question if what the user reports leaves a material part of the agreed outcome unclear. |
    | "waiting on Ana", "asked Mark" | `waiting` | `due` = when to chase. If the person isn't linked yet, run `link` `{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}` |
    | "not today", "later" | `todo` | no date |
    | "drop it", "not doing this" | `retired` | |

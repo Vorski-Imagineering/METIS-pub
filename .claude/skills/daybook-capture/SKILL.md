@@ -16,7 +16,9 @@ Read `../daybook-setup/references/rules.md` first.
 
 1. **Understand the input.** For an email, use the Gmail connector if it's connected (find it
    with ToolSearch "gmail"). Otherwise ask the user to paste it. Keep its link as `source_link`.
-2. **Write the action's name as its next step.** Decide:
+2. **Draft each action.** Apply the shared rules for one outcome and a definition of done.
+   Turn vague wording such as “plan outreach” into the intended result. If it could mean a
+   written plan or tasks entered in METIS, ask which result the user wants. Decide:
    - the quest: Inbox if unsure (omit `parent_id`). Find quests with `GET /quests`.
    - the people: from the name lookup first, else `GET /search?q=<name>&types=person` (see
      `AGENTS.md` → Finding a person), each with a step.
@@ -27,17 +29,17 @@ Read `../daybook-setup/references/rules.md` first.
    - `responsible_person_id`, if it is someone else's work, not the user's (see the rules:
      "Work that belongs to someone else"). Show the owner in the one-line summary.
    - `due`, only if there's a real deadline.
-3. **Show it in one line** and wait for a yes, for example:
-   `Waiting on Mark Bates: "Mark: send the venue budget" · Inbox · chase Fri 4 Dec · source: email`
+3. **Show the action and its definition of done** for confirmation, for example:
+   `Send the venue budget to Ana · Done when Ana has been sent the venue budget.`
 4. **Run `capture`** with the spec:
    ```json
-   {"name": "...", "parent_id": 123, "commitment": true, "promised_to": "Ana Silva",
+   {"name": "Send the venue budget to Ana", "parent_id": 123, "commitment": true, "promised_to": "Ana Silva",
+    "description_html": "<p><strong>Done when</strong> Ana has been sent the venue budget.</p>",
     "source_link": "https://...",
-    "people": [{"person_id": 9, "step": "waiting-on-them"}],
-    "due": "2026-12-04", "waiting": true, "note": "From Mark's email of 28 Nov"}
+    "people": [{"person_id": 9, "step": "promised-to-them"}],
+    "due": "2026-12-04", "note": "From the email of 28 Nov"}
    ```
-   For a teammate's action: `{"name": "Do the year-close accounting", "parent_id": 123,
-    "responsible_person_id": 773}`.
+   For a teammate's action, include their `responsible_person_id` in the same spec.
 5. **Report the result:**
    - `created`: give the link.
    - `duplicate` with `finished: false`: "That's already in METIS", with the link. Any details
