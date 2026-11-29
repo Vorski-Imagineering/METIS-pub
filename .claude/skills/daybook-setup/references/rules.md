@@ -29,10 +29,11 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 - **One action, one outcome.** Name the next step in concrete terms. If two outcomes can be
   completed independently, capture two actions. Steps that produce one outcome can stay together.
-- **Every new Daybook action has a definition of done.** Put a short `Done when` statement in
-  the action description that names an observable result. If the intended result is clear, draft
-  it from context. If a reasonable interpretation would change what counts as complete, ask a
-  focused question about that point before saving the affected action.
+- **Check what done means for every action.** Ask yourself whether the user and Daybook could
+  tell from the title alone whether the outcome has happened. If essential completion detail
+  belongs outside the title, put it in a short `Done when` statement in the description. If the
+  title already specifies an observable outcome, it is sufficient. If the request and context
+  leave the outcome unclear, ask one focused question before saving the affected action.
 - **Inbox:** loose items and early ideas go to the Inbox quest (`capture` does this by default).
   When an idea has a clear outcome or three or more actions, propose making it a quest:
   `POST /holons` with `{"metis_class": "quest", "parent_id": <holder_id>, "name": ...}`, then
@@ -75,9 +76,9 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 ## Behaviour
 
-- **Draft, then confirm.** Show exactly what you will create or change (one line per item)
-  and wait for the user's yes in this turn. Never send an email or message without a yes for
-  that specific text.
+- **Draft, then confirm.** For action capture, follow the preview rule in `daybook-capture`.
+  For other changes, show exactly what you will create or change and wait for the user's yes
+  in this turn. Never send an email or message without a yes for that specific text.
 - **Log as you go.** The CLI logs most events itself. Log the rest with `event`
   (`started`, `sweep_accepted`, `sweep_rejected`, `day_rating`, `learning`).
 - **The learned rules** in `learned/` are read at the start of planning skills. Candidate

@@ -16,9 +16,10 @@ Read `../daybook-setup/references/rules.md` first.
    waiting, deferred or dropped today) with `done`, `left` and `planned`. If `planned` is 0,
    there is no plan yet: offer `daybook-morning`. If `next` is null, everything is settled:
    say so with the progress line.
-2. **Show one action:** its name, definition of done, quest, people and their steps, and METIS
-   URL. Read `GET /holons/{action_id}` for the description when `next` does not include it. Open
-   the URL in the browser if available. Keep it short, then ask what's happening.
+2. **Show one action:** its name, any completion criteria beyond the title, quest, people and
+   their steps, and METIS URL. Read `GET /holons/{action_id}` for the description when `next`
+   does not include it. Open the URL in the browser if available. Keep it short, then ask what's
+   happening.
 3. **Log the start:** `event` `{"kind": "started", "action_id": <id>}`. Note the time.
 4. **Map what the user says** to `record`:
 

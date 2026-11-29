@@ -84,8 +84,8 @@ open the next quest in file order.
    complete.
 2. **Clarify each holon**, one quest at a time, top to bottom. For each quest:
    - **Outcome:** one line. The user may decline; then the quest name stands.
-   - **Actions:** apply the shared rules for one outcome and a definition of done. Include
-     each action's definition of done in the proposal.
+   - **Actions:** apply the shared completion check to each action. Include the title and
+     any completion criteria the title does not convey in the proposal.
    - **Dates:** ask whether a date is a real deadline or a chase date. A date the user only
      wants to work on gets no date.
    - **Promises:** what the user promised (🤝, person at `promised-to-them`) and what they're
@@ -106,8 +106,8 @@ open the next quest in file order.
    goes on stdin; there is no `--data` flag.)
    - Quests: `POST /holons` with `metis_class: "quest"` and `parent_id` = the organisation.
    - Missions: `POST /holons` with `metis_class: "mission"` and `parent_id` = the quest.
-   - Actions: `capture`, one call per action, with `parent_id` = the quest or mission and
-     the definition of done in `description_html`.
+   - Actions: `capture`, one call per action, with `parent_id` = the quest or mission. Put
+     any completion criteria the title does not convey in `description_html`.
    Report every `duplicate` or `partial` result. Then mark the file as written.
 5. **Optional, afterwards.**
    - **Reconcile:** walk the user's existing notebooks and lists item by item. Each live item

@@ -29,16 +29,19 @@ Read `../daybook-setup/references/rules.md` first.
    - `responsible_person_id`, if it is someone else's work, not the user's (see the rules:
      "Work that belongs to someone else"). Show the owner in the one-line summary.
    - `due`, only if there's a real deadline.
-3. **Show the action and its definition of done** for confirmation, for example:
-   `Send the venue budget to Ana · Done when Ana has been sent the venue budget.`
+3. **Preview when the request goes beyond one clear, direct action.** If the user directly asks
+   to capture one action and the intended outcome is clear, save it and report the result.
+   Otherwise, show the proposed action or split first, with each title and any completion
+   criteria needed to understand it. Ask about any outcome that is still unclear and wait for
+   the user to approve the proposed capture before saving it.
 4. **Run `capture`** with the spec:
    ```json
-   {"name": "Send the venue budget to Ana", "parent_id": 123, "commitment": true, "promised_to": "Ana Silva",
-    "description_html": "<p><strong>Done when</strong> Ana has been sent the venue budget.</p>",
-    "source_link": "https://...",
-    "people": [{"person_id": 9, "step": "promised-to-them"}],
-    "due": "2026-12-04", "note": "From the email of 28 Nov"}
+   {"name": "Review the venue budget with Ana", "parent_id": 123,
+    "description_html": "<p><strong>Done when</strong> Ana and I have agreed the spending cap and recorded it in the budget sheet.</p>",
+    "people": [{"person_id": 9, "step": "involved"}]}
    ```
+   For a title such as `Send the signed venue contract to Ana`, the title already says what
+   counts as done. Omit a redundant `Done when` statement.
    For a teammate's action, include their `responsible_person_id` in the same spec.
 5. **Report the result:**
    - `created`: give the link.
