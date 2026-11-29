@@ -17,10 +17,11 @@ Read `../daybook-setup/references/rules.md` first.
    particular `Learnings` and any unchecked `Plan` items.
 2. **Free time.** Look for a calendar tool: in Claude, ToolSearch "calendar"; in Codex, any
    connected calendar tool. If there is one, read today's events and work out the free minutes
-   inside the working hours from `learned/energy.md`. If that file has no working hours yet,
-   ask for them, and offer to save them with `rule` (see `rules.md`). If there is no calendar
-   tool, ask the user for their working window, and tell them this once: "Your calendar isn't
-   connected, so the blocks will go in today's Daybook file only."
+   inside the working hours from `learned/energy.md`. If there is no calendar tool, tell the
+   user once: "Your calendar isn't connected, so the blocks will go in today's Daybook file
+   only." **Don't ask for a working window.** Talking to an agent counts as working: plan from
+   now, and take the usual day length from past `activity --date <day>` results (`first`,
+   `last`) or `learned/energy.md`. Ask only if neither has anything yet.
 3. **Propose.** Run `propose --minutes <free minutes>`. Use `rules` from the output: if
    `how-i-choose` says something the default order doesn't, adjust the proposal and say why.
    When reading the CLI through a tool with an output limit, parse its JSON before printing it.

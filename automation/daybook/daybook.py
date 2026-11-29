@@ -19,6 +19,7 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   focus         (stdin) set or clear the week's focus quests (local week file), on the user's yes
   commitment    (stdin) add or clear commitments (local commitments file)
   estimate      (stdin) set or clear an action's own time estimate (local estimates file)
+  activity      when you worked on --date: spans of talking to agents (local activity log)
 """
 
 import argparse
@@ -380,6 +381,7 @@ def cmd_close(args, day):
             chosen.remove(e["action_id"])
     return {
         "metrics": day_metrics(events, done),
+        "activity": df.activity_spans(df.read_activity(day)),
         "done_today_ids": sorted(done, key=_action_order),
         "outreach_done_today": [_ref(a) for a in snap.get("outreach_done_today", [])],
         "outreach_error": snap.get("outreach_error"),
@@ -572,6 +574,11 @@ def cmd_commitment(args, day):
     return result
 
 
+def cmd_activity(args, day):
+    """Working spans for --date from the activity log the prompt hook writes. Reads only."""
+    return {"date": day.isoformat(), **df.activity_spans(df.read_activity(day))}
+
+
 def cmd_estimate(args, day):
     """Set ({action_id, minutes, name}) or clear (action ids) an action's own estimate."""
     body = _stdin()
@@ -601,7 +608,7 @@ COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
-    "commitment": cmd_commitment, "estimate": cmd_estimate,
+    "commitment": cmd_commitment, "estimate": cmd_estimate, "activity": cmd_activity,
 }
 
 

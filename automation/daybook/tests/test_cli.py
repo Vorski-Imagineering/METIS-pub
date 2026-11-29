@@ -520,6 +520,21 @@ class CliTests(unittest.TestCase):
             status, _ = self.run_cli("estimate", body=json.dumps(body))
             self.assertEqual(status, 1, body)
 
+    def test_activity_spans_from_prompt_log(self):
+        self.init()
+        folder = Path(self.tmp.name) / "activity"
+        folder.mkdir()
+        stamps = ["09:00", "09:20", "09:45", "13:00", "13:10"]
+        lines = [json.dumps({"ts": f"{DAY}T{t}:00+00:00", "agent": "claude"}) for t in stamps]
+        (folder / f"{DAY}.jsonl").write_text("\n".join(lines + ["not json"]) + "\n")
+        status, out = self.run_cli("activity")
+        self.assertEqual((status, out["prompts"], out["first"], out["last"]), (0, 5, "09:00", "13:10"))
+        self.assertEqual([(s["start"], s["end"], s["minutes"]) for s in out["spans"]],
+                         [("09:00", "09:50", 50), ("13:00", "13:15", 15)])
+        self.assertEqual(out["working_min"], 65)
+        empty = df.activity_spans(df.read_activity(date(2026, 12, 1)))
+        self.assertEqual((empty["prompts"], empty["spans"], empty["first"]), (0, [], None))
+
     def test_bad_stdin_json_exits_1(self):
         self.init()
         status, out = self.run_cli("capture", body="{not json")

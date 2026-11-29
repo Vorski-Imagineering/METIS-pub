@@ -70,6 +70,7 @@ Personal material never goes in this repository. It lives in `$DAYBOOK_DIR`, whi
 | `weeks/YYYY-Www.md` | The week's focus quests, one `- Name (#quest id)` line each. A week with no file uses the latest earlier one. |
 | `commitments.md` | Your open promises, one `- Name (#action id): to Ana, since …` line each. Edit freely; keep the `(#id)` tag. |
 | `estimates.md` | Your own time estimates, one `- Name (#action id): 120 min` line each. The day plan uses them instead of the default in `learned/time.md`. Edit freely; keep the `(#id)` tag and the minutes. |
+| `activity/YYYY-MM-DD.jsonl` | One line per prompt you send to an agent (time, agent, session, project folder; never the text), written by `activity_hook.py`. Talking to an agent counts as working. |
 
 What it learns about other people stays here and never goes into METIS.
 
@@ -82,7 +83,8 @@ What it learns about other people stays here and never goes into METIS.
    {"holder_id": 123, "inbox_quest_id": 124, "person_id": 52, "people_journey": "action-people"}
    JSON
    ```
-3. Optional: connect Google Calendar (for focus blocks) and Gmail (for capture from email) as
+3. Activity hook: add `python3 <repo>/automation/daybook/activity_hook.py claude` as a `UserPromptSubmit` hook in `~/.claude/settings.json` (and `... codex` in `~/.codex/hooks.json`). Each prompt you send is logged as working time; nothing you type is stored.
+4. Optional: connect Google Calendar (for focus blocks) and Gmail (for capture from email) as
    connectors in Claude. Without Calendar, the blocks go in the day file.
 
 ## The CLI
@@ -114,5 +116,6 @@ respectively. The reviews include `outreach_error` if the account lacks Outreach
 | `focus --date 2026-12-07` | `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}` (sets the focus quests of the week of `--date` in `weeks/`, starting from the focus in force, on the user's yes; returns `week`, `quests`, `added` and `cleared`) |
 | `commitment` | `{"set": [{"action_id": 12, "name": "Send Ana the contract", "to": "Ana"}], "clear": [15]}` (adds or clears commitments in `commitments.md`; `record` with `done` or `retired` clears one by itself) |
 | `estimate` | `{"set": [{"action_id": 12, "minutes": 120, "name": "Build the Salon app"}], "clear": [15]}` (sets or clears an action's own estimate in `estimates.md`; `record` with `done` or `retired` clears it, and the log keeps the number) |
+| `activity --date 2026-11-29` | (none). When you worked: `first`, `last`, `prompts`, `spans` (a silence over 30 minutes ends one) and `working_min`. `close` includes the same as `activity`. |
 
 Run the tests with `python3 -m unittest discover -s automation/daybook/tests`.

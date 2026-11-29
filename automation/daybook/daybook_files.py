@@ -422,3 +422,38 @@ def set_estimates(add: list, clear: list) -> dict:
     _write_file_section(_estimates_file(), ESTIMATES_HEADER, "Actions",
                         [f"- {n} (#{aid}): {m} min" for aid, (n, m) in rows.items()])
     return {"set": changed, "cleared": cleared, "estimates": {aid: m for aid, (_, m) in rows.items()}}
+
+
+# Talking to an agent counts as working. activity_hook.py writes one line per prompt.
+ACTIVITY_GAP_MIN = 30   # a silence longer than this ends a working span
+ACTIVITY_TAIL_MIN = 5   # a span lasts this long after its last prompt
+
+
+def read_activity(day: date) -> list:
+    """The day's prompt times, sorted, as aware datetimes. Bad lines are skipped."""
+    path = daybook_dir() / "activity" / f"{day.isoformat()}.jsonl"
+    out = []
+    if path.exists():
+        for row in path.read_text(encoding="utf-8").splitlines():
+            try:
+                out.append(datetime.fromisoformat(json.loads(row)["ts"]))
+            except (ValueError, KeyError, TypeError):
+                continue
+    return sorted(out)
+
+
+def activity_spans(times: list) -> dict:
+    """Working spans from prompt times: a gap over ACTIVITY_GAP_MIN starts a new span."""
+    from datetime import timedelta
+    spans = []
+    for t in times:
+        if spans and (t - spans[-1][1]).total_seconds() <= ACTIVITY_GAP_MIN * 60:
+            spans[-1][1] = t
+        else:
+            spans.append([t, t])
+    tail = timedelta(minutes=ACTIVITY_TAIL_MIN)
+    out = [{"start": a.strftime("%H:%M"), "end": (b + tail).strftime("%H:%M"),
+            "minutes": int((b + tail - a).total_seconds() // 60)} for a, b in spans]
+    return {"prompts": len(times), "first": out[0]["start"] if out else None,
+            "last": times[-1].strftime("%H:%M") if times else None,
+            "spans": out, "working_min": sum(s["minutes"] for s in out)}
