@@ -1,6 +1,6 @@
-# Daybook setup plan (draft)
+# <Plan name> (draft)
 
-Working draft from the setup interview. **Nothing here is in METIS yet.** It gets written only
+Working draft from the planning workshop. **Nothing here is in METIS yet.** It gets written only
 after the full plan is approved.
 
 Last updated: YYYY-MM-DD

@@ -17,7 +17,7 @@ For a plain-language guide to using it, see the [Daybook manual](manual/README.m
 
 | Skill | Say | What happens |
 |---|---|---|
-| `daybook-setup` | "set me up" | An interview about your projects, people and promises. It creates them in METIS and reconciles them with your notebooks. |
+| `daybook-setup` | "set me up" | Sets up Daybook, then runs the `metis-plan` workshop over all your work: overview, one quest at a time, then people, in a live plan file. It writes the plan to METIS on your yes. |
 | `daybook-capture` | "add this as an action" | One task, email or promise becomes an action linked to the right quest and people. An existing action is found instead of duplicated. |
 | `daybook-morning` | "plan my day" | Proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. |
 | `daybook-focus` | "start" | One action at a time. Say what happened and it records it, then moves on. |

@@ -98,6 +98,7 @@ Plain language works. These are the kinds of phrases each skill listens for.
 | To do this | Say something like | Skill |
 |---|---|---|
 | Get set up | "Set me up", "interview me about my projects" | `daybook-setup` |
+| Plan a new project | "Let's make a plan for…", "map out this project", "turn this into quests and actions" | `metis-plan` |
 | Add one thing | "Add this as an action", "remind me to…", "I promised Ana…", "Mark said he'd…" | `daybook-capture` |
 | Plan the day | "Plan my day", "morning triage", "what should I work on" | `daybook-morning` |
 | Work the list | "Start", "next", "what's next" | `daybook-focus` |
