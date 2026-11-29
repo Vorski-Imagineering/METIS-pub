@@ -218,10 +218,11 @@ its stage as a chip too. Above the name, the header names what the holon sits in
 gathering or organisation down to its parent ("2027 Pakistan › Meet Organization Leaders"),
 each name a link to that holon's page. Holons you can't see are left out.
 
-To open configuration, click the small grey tab with the gear that hangs from the top of the
-holon's page. It appears only if you can edit the holon's content or manage its team (see
+To open configuration, click the holon's **Settings** tab, the last tab in the band. It
+appears only if you can edit the holon's content or manage its team (see
 [Permissions](../../core/PERMISSIONS.md)). Each section inside keeps its own rule, so you may see
-only some of them. Close it with the round X in the frame's top border, or press Esc.
+only some of them. Configuration is a page under the Settings tab: leave it by clicking
+another tab.
 
 ---
 

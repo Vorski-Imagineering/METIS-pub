@@ -202,7 +202,7 @@ acting on it.
 |---|---|
 | View a holon's notes / activity | Anyone who can edit that holon |
 | View a holon's change history | Anyone who can edit that holon |
-| Open a holon's **configuration** page (the gear tab on its page) | Any Team member of the holon or an ancestor. Each section inside keeps its own rule: Telegram and change history need edit rights, Journeys needs global edit rights, Import CSV needs the CSV importers group; the section only says where an import starts: the place's Connections, **⋮ More › Import people**, shown to the CSV importers group on any place whose Connections they can open |
+| Open a holon's **configuration** page (its **Settings** tab) | Any Team member of the holon or an ancestor. Each section inside keeps its own rule: Telegram and change history need edit rights, Journeys needs global edit rights, Import CSV needs the CSV importers group; the section only says where an import starts: the place's Connections, **⋮ More › Import people**, shown to the CSV importers group on any place whose Connections they can open |
 | See a holon's **Access** section (who holds which capability) | Anyone who can open that holon's configuration page |
 | Edit a holon's fields, logo, and configuration | Anyone who can edit the holon's content |
 | Manage a holon's team (add/remove members, edit or move a membership's journey step) | Any **Team member** of the holon or an ancestor |
@@ -313,7 +313,8 @@ in as a third person: those are refused with *"Not while signed in as someone el
 
 Coherence access is a deliberate opt-in: it does **not** follow from being a superuser,
 `is_staff` or `trusted_editors`. The Coherence navigation item and all Coherence-related sections
-(profile, person detail, holon detail, note links) appear only for users with Coherence
+(Home's Conversations tab and the webhooks on Home › Settings, person detail, holon detail,
+note links) appear only for users with Coherence
 access.
 
 Coherence access is a **door, not a permission**. Being in `coherence_users` lets you

@@ -107,6 +107,28 @@ the person or holon mentioned.
 A comment on a holon's page is about that holon. Name people in it with `@`, and write a note
 about one person's journey from their row or the **Outreach** tab.
 
+## Outreach
+
+**Outreach** lists the people and organisations being followed up: on Home, the ones you are
+responsible for, from every place; on a place, everyone on its lists. They come soonest date
+first, under Overdue, Today, Coming up and No follow-up date. Each row reads like a row on Home › Today: the face (a person's round picture, an organisation's logo whole
+in a tile), the name, an **Outreach** chip, the journey and its step in the journey's colour,
+who is responsible, and the date (red when overdue). A row whose person or organisation is
+followed up in several journeys shows the one with the soonest date. When someone wrote a
+note there, the row has one more line, **Last note:** with its first words and how long ago;
+METIS's own records (a step moved, a new responsible) never show on a row.
+
+Click a row to open them beside the list. The panel leads with the one journey that put them
+in your list: its step, next date and who is responsible, with the pencil to change them.
+Under it, **N other relationships** counts all the others you may see, whatever the list
+was filtered to, and names up to three (journey · step · place),
+and **See all** opens their About page, which lists every one. The notes under it are that
+journey's (an organisation's own notes show with them); the switch above them,
+**<journey> | Everywhere**, shows every note about them, wherever it was written, whatever
+the list was filtered to. A note you write goes to that journey unless you pick another in
+**posting to**; one sent to another journey switches the notes to **Everywhere**, so you
+see it.
+
 ## Relationships between holons
 
 Organisations can be related to other holons (org-to-org, org-to-event, …), and, like

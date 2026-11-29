@@ -147,8 +147,8 @@ The same actions are on the API: `GET`, `POST` and `DELETE`
 Each person in METIS has a personal cal.com webhook URL. Wiring it up is a one-time step per
 person who takes bookings:
 
-1. Open your **profile**, find the **Your Webhooks** section, and copy the **Coherence
-   Conversation cal.com** URL shown there.
+1. Open **Home › Settings** (`/settings/`), find the **Your Webhooks** section, and copy
+   the **Coherence Conversation cal.com** URL shown there.
 2. In your cal.com account, add that URL as a webhook destination (cal.com will send a test
    request to confirm it's reachable before saving).
 
@@ -163,8 +163,11 @@ automatically — no manual entry:
 
 The booking's video-call link determines which conversation **Journey** the new conversation
 is placed on — cal.com event types are matched to Journeys by that link's slug. If a booking
-doesn't match a known journey, no conversation is created; instead an error note is attached
-to your profile so you can see what needs fixing. Any booking attendee METIS can't match to an
+doesn't match a known journey, no conversation is created; instead an error note is recorded
+on your own person record, so you can see what needs fixing. It shows in the **Notes** panel
+of your person page (`/person/<your number>/`), which appears when you may read notes in one
+of the places you belong to; otherwise an editor of one of those places sees it there. Home ›
+About does not show notes. Any booking attendee METIS can't match to an
 existing Person is also flagged with an error note rather than silently dropped.
 
 ---
@@ -173,7 +176,8 @@ existing Person is also flagged with an error note rather than silently dropped.
 
 - **"I don't see a create-conversation button"** — expected; see §2. Book the meeting via
   cal.com instead.
-- **A booking didn't create a conversation** — check your profile for an error note; it's
+- **A booking didn't create a conversation** — check the Notes panel of your person page
+  (`/person/<your number>/`) for an error note; it's
   almost always an unmatched Journey (video-call link slug doesn't map to a configured
   Journey) or an unmatched attendee.
 - **"Why can't I see this Event/Conversation?"** — a Focus or permissions matter, not a bug;

@@ -39,7 +39,7 @@ is not in the group for that app.
 Nobody gets an app automatically, administrators included. Being able to open an app is a
 door, not a permission: what you can change inside it still depends on your team rights.
 
-Your profile page has an **App Access** panel showing which apps you have.
+**Home › Settings** has an **App access** section showing which apps you have.
 
 ### 2. Which holons you are on the team of
 
@@ -148,5 +148,5 @@ Ask an administrator, and say which of these you need:
   already on that team, can add you; the step you are placed at decides your rights.
 - **Wider editing rights**, if your work spans many holons that are not inside one another.
 
-Anyone on a holon's team can open its configuration page (the gear tab) and look at the
+Anyone on a holon's team can open its configuration page (its **Settings** tab) and look at the
 **Access** section, which lists who holds which right on that holon and where it comes from.

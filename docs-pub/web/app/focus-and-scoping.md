@@ -16,54 +16,58 @@ Your **Focus** is the holon (an organisation, camp, event, …) you're currently
 your "I'm working within this" setting, which the screen calls your **place**. Besides a
 holon, there are two places that are not a holon:
 
-- **You** — your own pages: Start, My actions and Outreach.
+- **Home** — your own pages: Today, Actions, Outreach, About, Conversations and Settings.
 - **All** — everything you have access to, across all holons.
 
 Both mean "no Focus". Which of the two you see depends on the page: your own pages show
-You, every other page with no Focus shows All.
+Home, every other page with no Focus shows All.
 
 The place switcher sits at the left of the dark strip at the top of every page. It names
-your place, with its picture (your own for You, a **globe** for All). Under the strip, the
-band repeats the place's picture, kind and name, with the place's tabs.
+your place, with its picture (a **house** for Home, a **globe** for All). Under the strip,
+the band's header shows what the page is about, its picture, name and kind, with the tabs
+under it.
 
 ## How to switch Focus
 
-Open the place switcher. It lists **You** first, then **your places** (the holons you're a
-member of), then **All** (the globe). Pick a holon to focus on it. Pick **All** to clear
-Focus. Pick **You** to clear Focus and open your Start page.
+Open the place switcher. Under its **Focus on…** box it lists **Here** first when a holon
+is on screen, then **Home** (your own place), then **your places** (the holons you're a
+member of), and **All** (the globe) last. Type in the box to narrow the list; from two
+letters it also finds places beyond your own. Pick a holon to focus on it. Pick **All** to
+clear Focus and open All's first tab. Pick **Home** to clear Focus and open Home › Today.
 
-From inside a place you can also go one level down: a record that is itself a holon (a
-quest, a camp) opens as a card whose top row has a **Go in →** button. It makes that holon
-your Focus and opens its Overview.
+From inside a place you can also go one level down. Open a holon that sits in the place
+(a quest, a camp) on its full page: the switcher then reads "<place> › <holon>", and
+**Here** lists that holon. Choose it under **Here** to make it your Focus; you land on its
+Overview.
 
-## METIS remembers your Focus
+## Where you start
 
-The Focus you choose in the switcher (or with **Go in →**) is remembered on your account,
-not just in one browser: sign in on another device, or after a long time away, and you
-start where you left off. Choosing **All** or **You** is remembered too, as no Focus.
+Signing in opens **Home › Today** (`/me/`), whatever place you were in last. If you
+opened a page while signed out, signing in takes you back to that page instead. To go
+back to a place, open the switcher: your places are listed **Active** before **Past**,
+the ones you opened most recently first, then the ones you are on the team of.
 
-Only the switcher and **Go in →** change what is remembered. Following someone's link to a focused page
-shows you that page, but your next sign-in still starts on the Focus you chose yourself.
-
-When you have never chosen a Focus, METIS picks a starting Focus for you when you sign in:
-the gathering whose team you are on, if there is exactly one that is not over (marked
-**Past**), or otherwise the one holon whose team you are on. If you are on several teams and
-none of these settles it, you start on **All**. Either way it is only a start: choose
-another Focus and that is what is remembered. With no Focus, you land on You › Start.
+Following someone's link to a place's page shows you that page in that place: the address
+always says whose page it is (see below).
 
 ## What changes when you switch
 
 Switching Focus re-scopes the app to that holon, and the band's tabs follow it:
 
-- **Overview** is the holon's own page.
-- **Feed** and **Calendar** show that holon's items.
-- **People** and **Organisations** list the people and organisations under that Focus — and
-  these tabs only appear when the Focus actually has people/holons.
+- **Overview** is what is going on in the holon: its to-do list and its feed. **About** is
+  the holon's own page.
+- **Outreach** and **Calendar** show that holon's items.
+- **Connections** lists the people and organisations under that Focus — and the tab only
+  appears when the Focus actually has people. A Focus with no people but other holons
+  under it or linked to it shows an **Organisations** tab instead.
 - **App sections** (Camps, Gatherings, Quests, Conversations, …) list records under that
   Focus, and each tab only shows when the Focus has those records.
+- **History** and **Settings** come last, for the people who may open them.
 
-In **All** you see everything you have access to, unscoped, with the same tabs except
-Overview. **You** has its own tabs: Start, My actions and Outreach. Outreach lists the
+In **All** you see everything you have access to, unscoped, with the same section tabs but
+no Overview or About. **Home** has its own tabs: Today, Actions (if you use Audax's My
+actions), Outreach (for people with broad edit rights), About (when your account has a
+person), Conversations (if you use Coherence) and Settings. Home's Outreach lists the
 people and organisations you are responsible for, from every place.
 
 ## Why the Focus lives in the URL
@@ -72,7 +76,7 @@ Every page address says **whose page it is, then the tab**:
 
 | Address | Whose page |
 |---|---|
-| `/me/`, `/me/actions/`, `/me/outreach/`, `/me/profile/` | Home: your own |
+| `/me/`, `/me/actions/`, `/me/outreach/`, `/me/profile/`, `/me/my-conversations/` | Home: your own |
 | `/all/connections/`, `/all/outreach/`, … | All: no place, everything you may see |
 | `/<place>/`, `/<place>/about/`, `/<place>/connections/`, `/<place>/calendar/`, … | A place, by its readable name (its slug) |
 | `/<place>/<holon>/`, `/<place>/<holon>/about/` | A holon opened inside a place (a quest in its organisation) |
@@ -117,6 +121,6 @@ your current Focus has none of those records (scope). See
   switcher at the top left; switch to the right holon or to **All**.
 - **"Why can't I create this?"** — often no Focus is set when the flow needs a parent holon.
   Set a Focus and try again.
-- **A different scope after signing in** — you start on the Focus you last chose in the
-  switcher, even if you were browsing another holon through a link before you signed out.
-  The place switcher and the band tell you your current Focus at a glance.
+- **A different scope after signing in** — signing in opens **Home**, whatever place you
+  were in before you signed out (unless you opened a page while signed out: then you go
+  back to that page). Open the place switcher to go back to a place.

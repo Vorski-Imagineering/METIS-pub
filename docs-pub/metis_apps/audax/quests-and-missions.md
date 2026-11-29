@@ -144,9 +144,9 @@ Connections tab. Under the header are four tabs:
   outreach with under Outreach and Org Outreach. **Kind** shows people,
   organisations or both; **Group by** groups by journey, location or sphere;
   a row opens in the side panel. **Add existing person** and **Add
-  organisation** add someone already in METIS on a journey and step. The
-  number on the tab counts each person and organisation once. Connections
-  replaced the quest's Team tab, and an old link to the Team tab opens it.
+  organisation** add someone already in METIS on a journey and step.
+  Connections replaced the quest's Team tab, and an old link to the Team tab
+  opens it.
 
 A mission's page is the same, with its own Connections tab and no team in
 its header. A quest's Connections shows its own people and organisations,
@@ -222,7 +222,7 @@ sits under the list). It shows **In
 quest's missions are listed first, then each other quest you may add actions to (under its
 name) with its missions; its name, stage, **Responsible**, **Due date** and **Description**;
 and the action's feed with its comment box.
-**Open full page** opens the action's own page. The open action is in the
+Click the action's name at the top of the panel to open its own page. The open action is in the
 page's address too, so a link to it opens the panel.
 
 **Deleting.** A full administrator also finds **…** in the panel's top row,
@@ -262,53 +262,46 @@ the same `stage`, `filter` (`all` or `mine`, the page's Only mine) and
 
 ## My actions
 
-**My actions**, first in the Audax menu, lists all of your work: the open
-actions you are responsible for, the outreach follow-ups you are responsible
-for (those with a follow-up date, any date ahead, one row per person or
-organisation at its earliest date), the next chapter to fill in on each
-camp whose team you are on, and, with Coherence access, the conversations
-whose publishing stopped for a person (an error, or speakers nobody has
-matched to people) that you are responsible for, or whose event you are
-responsible for when the conversation has nobody. An action is open until it reaches a stage marked
-finished (such as Done or Retired). It lists only what you can see. Home ›
-Today reads the same list, but only up to a week ahead.
+**My actions**, first in the Audax menu, lists your open actions, and only
+actions: the open actions you are responsible for that you can see. An
+action is open until it reaches a stage marked finished (such as Done or
+Retired). Your other work (outreach follow-ups, camp chapters, conversations
+that stopped for a person) is on Home › Today, every kind together: what is
+due up to 7 days ahead, plus what has no date. Follow-ups further ahead are
+on Home › Outreach.
 
-Actions are drawn as on a quest's page; follow-ups and camp chapters as on
-Home › Today, with a chip naming their kind, below the actions of the same
-group. A follow-up opens its person's Outreach pane in the side panel. The
-count at the top counts every row ("12 to do"). Each action's **Where**
-column names what it sits in, the gathering (or organisation) before the
-quest and mission ("2027 Pakistan › Meet Organization Leaders"), as the
-action's own page header does, and its picture is the gathering's.
+The list runs the full width of the page. Every action is the row of Home ›
+Today, and the rows share one set of columns, named once above the list; a
+column no row fills has no name over it. An action's name opens it in the
+side panel. The count at the top counts the actions ("12 actions"). An
+action's where names what it sits in, the gathering (or organisation) before
+the quest and mission ("2027 Pakistan › Meet Organization Leaders"), as the
+action's own page header does. Grouped by gathering it names only the quest
+and mission, and grouped by quest it is left out, because the group's heading
+already says it.
 
-The **Group by** control groups the list:
+The **Group by** control (it reads "Group by Calendar", with an arrow: click
+it to pick another grouping) groups the list:
 
 - **By calendar** (the default), by due date: **Overdue** (due before today),
   **Today**, **Next 7 days** (tomorrow to a week from today), **Later**, and
   **No date**. "Today" is the date in UTC.
-- **By kind**: **Actions**, **Outreach**, **Camps** and **Conversations**, each with its count.
 - **By gathering**: under the gathering or organisation each action's quest
   sits in, headed by its picture and name; each row then names only its quest
   and mission. Actions whose gathering you cannot see are under **Without a
-  visible gathering**, last. Follow-ups, camp chapters and conversations come
-  after the actions, under **Outreach**, **Camps** and **Conversations**.
+  visible gathering**, last.
 - **By quest**: under the quest, or "Quest › Mission" for an action in a
   mission. Actions in a quest or mission you cannot see are under **Without a
-  visible quest**. Follow-ups, camp chapters and conversations have no quest:
-  they come after the actions, under **Outreach**, **Camps** and
-  **Conversations**.
-- **By journey**: under the name of the journey each action runs, then
-  **Outreach**, **Camps** and **Conversations** as by quest.
+  visible quest**.
+- **By journey**: under the name of the journey each action runs.
 
 Within a group, the earliest due date comes first and actions with no date
-last, then high priority before normal and low, then by name. Follow-ups,
-camp chapters and conversations follow the group's actions, earliest date
-first, no date last, then by kind, then by name. The grouping is kept in the
+last, then high priority before normal and low, then by name. The grouping is kept in the
 page address (`?group=quest`), so a reload or a shared link shows the same
 view.
 
 The API returns the list's actions, grouped as the page groups them by
-calendar, gathering, quest or journey (not by kind): `GET /api/v1/actions`, with `group`
+calendar, gathering, quest or journey: `GET /api/v1/actions`, with `group`
 (`calendar`, `gathering`, `quest` or `journey`),
 `responsible` (`me`, a Person id, or `any`) and `parent_id` (one quest or
 mission). It returns at most 100 actions and says when there are more. It lists

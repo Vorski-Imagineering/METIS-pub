@@ -21,52 +21,70 @@ Every page has the same two rows at the top.
 **The strip** is the dark row across the very top:
 
 - **The place switcher**, on the left, names the place you are in. Open it to go
-  somewhere else. It lists **You** first, then **your places** (the holons you are a
-  member of), then **All** (the globe). Places are important enough to have
-  [their own guide](focus-and-scoping.md).
+  somewhere else. Its box, **Focus on…**, narrows the list as you type. The list shows
+  **Here** first (the holon on screen, when there is one), then **Home** (your own place),
+  then **your places** (the holons you are a member of, **Active** ones before **Past** ones,
+  the ones you opened most recently first), and **All** (the globe) last. Places are
+  important enough to have [their own guide](focus-and-scoping.md).
 - **Search**, on the right, finds people and holons across everything you can see (see
   below).
 - **The bug icon** opens the form for reporting a bug or asking for a feature, in a new
   tab.
-- **Your picture** opens your menu: your own profile, **Settings**, **Admin** (staff
-  only) and **Log out**.
+- **Admin** (staff only) opens the admin site.
+- **Your picture**, at the right end, takes you Home. There is no menu under it: your
+  profile and your settings are tabs of Home, and **Log out** is on Home.
 
-**The band** sits under the strip. It shows the place's picture, what kind of place it
-is ("Organisation", "Local Gathering", "You", "All"), its name, and its **tabs**. The tab
-you are on is underlined.
+**The band** sits under the strip. On top it has a header: a picture, the name, and
+under the name what kind of thing it is ("Organisation", "Local Gathering",
+"Everything you can see"); on Home, "Home" is above your name. Under the header are the **tabs**. The tab you are on is
+underlined.
 
-- **In a holon** the tabs start with **Overview**, the holon's own page. Then come
-  **Feed** and **Calendar** (for people with broad edit rights), **People** and
-  **Organisations** when the place has any, and one tab per app section the place holds,
-  such as Camps, Quests or Conversations. A section with nothing in this place has no
-  tab, and an app you have no access to has none either.
-- **In You** the tabs are **Start** (your own page), **My actions** (if you use Audax)
-  and **Outreach** (for people with broad edit rights).
-- **In All** the tabs are the same as a holon's, without Overview, and each list shows
-  everything you may see, in every place.
+- **In a holon** the tabs start with **Overview** (what is going on there) and **About**
+  (the holon's own page; some kinds of holon have tabs of their own here instead). Then come
+  **Outreach** and **Calendar** (for people with broad edit rights), **Connections** when
+  the place has people (**Organisations** instead when it has no people but other
+  holons under it or linked to it), and one tab per app section the place holds, such
+  as Camps, Quests or Conversations. A section with nothing in this place has no tab, and
+  an app you have no access to has none either. The last tabs are **History** (for people
+  who may edit the holon) and **Settings** (for people who may open its settings).
+- **On Home** the header says **Home** above your name, and the tabs are **Today**,
+  **Actions** (if you use Audax), **Outreach** (for people with broad edit rights),
+  **About** (who you are), **Conversations** (if you use Coherence: your Coherence
+  conversations) and **Settings**.
+- **In All** the tabs are a holon's section tabs, without Overview and About, and each list
+  shows everything you may see, in every place. Then come **Search**, **Invitations** (if
+  you have the Invitations app) and **Settings** (if any of the system's settings are
+  yours to open).
 
 On a phone the tabs scroll sideways.
 
 ## Pages inside a place
 
-Opening something from a tab, such as a quest from the Quests tab or a person from the
-People tab, shows it as a **card** under the band. The band stays, and the tab the
-record belongs to stays underlined. The card's top row says what it is and where, for
-example "Quest in The Coherence Company › Quests". For a holon it also has:
+Clicking a name in a list, such as a quest on the Quests tab or a person on Connections,
+opens it in the **side panel** on the right, with your list still beside it. The panel
+shows its picture and name at the top: click either to open its full page. Close the
+panel with its ✕.
 
-- **History**, every change made to the record;
-- **Go in →**, which makes that holon your place. The band becomes the holon's, on its
-  Overview.
+A full page keeps you in the place. For a holon (a quest, a camp), the band takes that
+holon's header and its own tabs, and the switcher reads "<place> › <holon>". To make that
+holon your place, open the switcher and choose it under **Here**: you land on its
+Overview. A person's page works the same way, with their own tabs (Overview, About and,
+if you may edit them, History). Any other record, such as a conversation, opens as a card
+under the place's band, whose top row says what it is and where, for example
+"Conversation in The Coherence Company › Conversations".
 
-On a place's **Overview**, a gear at the band's top right opens the holon's
-Configuration, and if you may edit the holon you can rename it in its name box (see
+A holon's **Settings** tab opens its Configuration, and from there its other settings
+pages, such as Publishing. If you may edit the holon, click its name, on any tab, to change
+it, or its picture to choose a new one (an event's or a domain's name is set for you, so it
+is plain text); the box closes again when you click away, unless it says **Not saved** (see
 [Editing](#editing-fields-save-as-they-change)).
 
 ## Editing: fields save as they change
 
 On a holon's page, a person's page, and the other edit screens (journeys and their steps,
 classes, agents, a conversation's own page, an invitation page's settings), each field
-you may edit is already open. There is no Save button: a field saves when you change it
+you may edit is already open; a holon's name and picture at the top of the page open
+when you click them. There is no Save button: a field saves when you change it
 or leave it (a text box when you click out of it or press Enter, a choice as soon as you
 pick it, a picture as soon as you choose the file). Beside the field's name you then see
 **Saved**, or **Not saved** with the reason under the field, for example "A name cannot
@@ -114,8 +132,8 @@ Connections, with a bar across the top showing where you are: **Upload › Match
 Preview › Results**. Upload (the first step) starts again. Importing needs the CSV
 importers group.
 
-**Importing your LinkedIn connections** is yours, not a place's: **You › Outreach ›
-Imports**, with the same bar: **Upload › Preview › Results**.
+**Importing your LinkedIn connections** is yours, not a place's: it opens under
+**Home › Outreach** (`/me/imports/`), with the same bar: **Upload › Preview › Results**.
 
 ## Search
 
@@ -159,11 +177,15 @@ Home again within six hours is the same visit; after that, the next visit counts
 last look. On your first visit it says it will start counting from then. When an
 administrator views Home as you, your place is left as it was.
 
-## You › Start and You › Outreach
+## Home › Today and Home › Outreach
 
-**Start** is your own page: your follow-ups, your runs through them, your camp's chapters
-and, last, the events and organisations you are part of. With no place chosen, this is
-where you land when you sign in.
+**Today** (`/me/`) is your own page, and where you land every time you sign in. It is
+your to-do list, from every place: **Today**, **Overdue** and **No date**, then **Coming
+up** (the next seven days). Each row says what kind of to-do it is (an action, an
+Outreach follow-up, a camp, a conversation), and the filter above the list keeps one
+kind. A row opens in the side panel. With nothing due, Today lists the places you are on
+the team of. Beside the list, the panel shows your **Updates**: Since you were here, the
+published videos and, if you organise a gathering, its team's week.
 
 **Outreach** is the people and organisations you are responsible for, from every place,
 in one list. It is grouped by follow-up date under the headings **Overdue**, **Today**,
@@ -174,15 +196,13 @@ in one list. It is grouped by follow-up date under the headings **Overdue**, **T
 If you are on the team of a Local Gathering that is not marked **Past**, METIS shows
 blocks for organising it in two places:
 
-- **The gathering's Overview** has the blocks about the gathering and its team, on top
-  of the gathering's own sections (description, stage, people, camps). Its address is
-  `/<gathering>/`.
-- **You › Start** has the blocks about your own people: your follow-ups due and your runs
-  through them.
+- **The gathering's Overview** has the blocks about the gathering and its team, around
+  the gathering's to-do list. Its address is `/<gathering>/`. Your follow-ups due are
+  rows of that list (and of your own list on **Home › Today**).
+- **Home › Today** shows the team's week among its Updates, for your one active
+  gathering. If you are on the team of several, open the one you want with the switcher.
 
-**Which gathering** You › Start is about: your one active gathering. If you are on the team
-of several, it asks you to **Pick a gathering**. A gathering's Overview shows these blocks
-only to its own team.
+A gathering's Overview shows these blocks only to its own team.
 
 On the gathering's Overview, from the top:
 
@@ -221,11 +241,8 @@ On the gathering's Overview, from the top:
 
 The part METIS cannot show yet (tickets) shows in its place as **Coming soon**.
 
-On You › Start:
+Also on the gathering's Overview, beside its to-do list:
 
-- **Your follow-ups due** — up to five people on the gathering you are responsible for
-  whose follow-up date has come, oldest first, as the same rows as the gathering's People
-  list. Edit one in place; when its date moves on, it leaves the list without a reload.
 - **One person at a time** — short runs through the same people, one card each. A run is
   offered only when it has someone in it:
   - **Due** — your follow-ups due today or earlier, oldest first (up to 10);
@@ -241,7 +258,7 @@ On You › Start:
   people are fixed when it starts, and its place is kept in the address, so a reload
   shows the same card. Someone a teammate moved meanwhile is passed over. At the end a
   recap says who moved on and to which step, who has a next date, how many you skipped
-  and how many changed meanwhile; **Finish** returns to this page.
+  and how many changed meanwhile; **Finish** returns to the gathering's Overview.
 
 ## Calendar
 
@@ -252,15 +269,25 @@ view and a calendar view; what it shows depends on your place.
 
 There are two Settings pages: one for your own account, one for the system.
 
-**Home › Settings** (`/settings/`, also in your picture's menu) is your own account: the
+**Home › Settings** (`/settings/`, Home's last tab) is your own account: the
 email you sign in with (and a box to change it), your password, your Telegram
-connections, **Memory consent** (if you have Coherence) and the Chrome extension
-download. Who you are — your name, contact details, the QR code to share them and which
-apps you can use — is on **Profile**.
+connections and the Chrome extension download, then **App access** (each app and
+whether you have it) and, if you use Coherence, **Your webhooks** (the cal.com link)
+with your conversation journeys' room links. The version of METIS that is running is in
+small text at the bottom.
 
-**All › Settings** (`/all/settings/`) is the system's settings, one section per app:
-**Journeys**, **Classes**, **Apps directory**, **Podcasts**, **IRIS card gallery** and
-**Agents** (each agent's configuration). Its tab shows at the end of All's row only for
+Who you are — your email addresses (first on the page, with **Add another email
+address**), your name and contact details — is on **Home › About** (`/me/profile/`). Its
+right-hand panel, **Share**, holds the links to hand out: **Your public page** (only
+when your page is published) and **Your contacts card**, each with its QR code, the
+address and a **Copy link** button. Your own person page — the Overview, as the title of
+your side panel opens it — takes you to Home › About; a list row with your name still
+opens your side panel.
+
+**All › Settings** (`/all/settings/`) is the system's settings. One **Journeys** card opens
+the journey editor, where you pick the app. Then come the apps' own cards: **Classes**,
+**Apps directory**, **Podcasts**, **IRIS card gallery** and **Agents** (each agent's
+configuration). Its tab shows at the end of All's row only for
 someone it has a card for — the journey and class cards for people with broad edit
 rights, Podcasts, the card gallery and Apps for staff, Agents for agent editors. Every
 page a card opens keeps **Settings** underlined, so you always know where you are.
