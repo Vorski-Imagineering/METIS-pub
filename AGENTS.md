@@ -58,6 +58,21 @@ Use it in every skill and task that finds a person (METIS, Daybook, outreach, Li
 It is the user's file, and theirs to edit. Keep notes factual (who they are, which record,
 known duplicates), never judgements about the person, and never copy it into the repo or METIS.
 
+## Showing a METIS page: link the app, never the Django admin
+
+When you show the user a METIS page or guide someone to one, use the app page anyone with
+access can open, not `/admin/`. The Django admin is staff-only. Most users can't open it, and
+a guide that sends them there is useless. App pages:
+
+| What | App page |
+|---|---|
+| A holon (organisation, quest, camp…) | `https://app.the-gathering.earth/{slug}/` (`slug` from `GET /holons/{id}`) |
+| Its journeys and settings | `https://app.the-gathering.earth/{slug}/settings/`, Journeys section |
+| One journey: steps, flags, who is on it | `https://app.the-gathering.earth/all/journeys/{id}/` (the id is in the holon settings' Journeys links) |
+| Classes | `https://app.the-gathering.earth/all/settings/classes/` |
+
+Use the admin only for a change the app and API can't make, and say it is staff-only.
+
 ## Before saying METIS can't do something, read the whole answer
 
 Statements like "the API can't do X", "field Y is missing" or "that filter is broken" have

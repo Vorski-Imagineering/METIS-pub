@@ -35,6 +35,10 @@ Add a row and a new `references/<area>.md` as further admin areas are covered.
 
 ## Rules for every admin change
 
+0. **Show the user app pages, not the Django admin.** Point people to the journey or class page
+   in the app (`AGENTS.md` → Showing a METIS page). The admin is staff-only: use it yourself only
+   for a change the app and API can't make.
+
 1. **Read before you write.** Capture the current value (label, selected journeys, or the full
    `config` JSON) and show it to the user before changing it, so the change can be reverted.
 2. **Confirm the exact change with the user before saving**, naming the class and how many
