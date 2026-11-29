@@ -300,7 +300,7 @@ class CliTests(unittest.TestCase):
         snap["open"].append(action(4, "Chase Mark", step_slug="waiting", follow_up_after=DAY))
         with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
             _, out = self.run_cli("propose", "--minutes", "300")
-        self.assertEqual(out["estimates"], {"action_min": 30, "chase_min": 5, "defaulted": []})
+        self.assertEqual(out["estimates"], {"action_min": 30, "chase_min": 5, "defaulted": [], "per_action": 0})
         est = {i["action_id"]: i["estimate_min"] for i in out["today"]}
         self.assertEqual((est[1], est[4]), (30, 5))
 
@@ -466,6 +466,25 @@ class CliTests(unittest.TestCase):
         self.assertEqual(sorted(df.read_commitments()), [2])
         for body in ({}, {"set": [{"name": "no id"}]}, {"set": [2]}):
             status, _ = self.run_cli("commitment", body=json.dumps(body))
+            self.assertEqual(status, 1, body)
+
+    def test_estimate_command_feeds_propose_and_done_clears_it(self):
+        self.init()
+        status, out = self.run_cli("estimate", body=json.dumps(
+            {"set": [{"action_id": 1, "minutes": 120, "name": "Build the app"}]}))
+        self.assertEqual((status, out["set"], out["estimates"]), (0, [1], {"1": 120}))
+        self.assertIn("- Build the app (#1): 120 min", (Path(self.tmp.name) / "estimates.md").read_text())
+        snap = {"open": [action(1, "Build the app"), action(2, "Other")], "truncated": False}
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            _, prop = self.run_cli("propose", "--minutes", "600")
+        mins = {i["action_id"]: i["estimate_min"] for i in prop["today"]}
+        self.assertEqual((mins[1], mins[2], prop["estimates"]["per_action"]), (120, 45, 1))
+        with patch.object(daybook.metis_ops, "record", return_value={}):
+            self.run_cli("record", body=json.dumps({"action_id": 1, "outcome": "done", "note": "built"}))
+        self.assertEqual(df.read_estimates(), {})
+        for body in ({}, {"set": [{"action_id": 1}]}, {"set": [{"action_id": 1, "minutes": 0}]},
+                     {"set": [{"action_id": True, "minutes": 5}]}):
+            status, _ = self.run_cli("estimate", body=json.dumps(body))
             self.assertEqual(status, 1, body)
 
     def test_bad_stdin_json_exits_1(self):

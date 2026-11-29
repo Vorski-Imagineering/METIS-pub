@@ -18,6 +18,7 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   week          the weekly review: the 7 days to --date, quests to review, collaborators
   focus         (stdin) set or clear the week's focus quests (local week file), on the user's yes
   commitment    (stdin) add or clear commitments (local commitments file)
+  estimate      (stdin) set or clear an action's own time estimate (local estimates file)
 """
 
 import argparse
@@ -117,7 +118,10 @@ def cmd_propose(args, day):
     focus = {q["quest_id"] for q in focus_week["quests"]}
     rules = df.read_rules()
     est = df.estimates(rules)
-    plan = triage.plan_day([triage.from_action(a, focus, est["action_min"], est["chase_min"], set(commitments))
+    own = {aid: e["minutes"] for aid, e in df.read_estimates().items()}
+    est["per_action"] = len(own)
+    plan = triage.plan_day([triage.from_action(a, focus, est["action_min"], est["chase_min"], set(commitments),
+                                               estimates=own)
                             for a in snap["open"]], day, args.minutes)
     out = {
         "today": [i.to_dict(day) for i in plan.today],
@@ -252,6 +256,9 @@ def cmd_record(args, day):
     kept = outcome in ("done", "retired") and bool(df.set_commitments(day, [], [aid])["cleared"])
     if kept:
         df.log_event(day, "commitment_changed", action_id=aid, commitment=False)
+    # A finished action's estimate has done its job; the log keeps it.
+    if outcome in ("done", "retired") and aid in df.read_estimates() and df.set_estimates([], [aid])["cleared"]:
+        df.log_event(day, "estimate_changed", action_id=aid, minutes=None)
     return {"action_id": aid, "outcome": outcome, "ticked": ticked, "commitment_cleared": kept, "metis": result}
 
 
@@ -551,11 +558,35 @@ def cmd_commitment(args, day):
     return result
 
 
+def cmd_estimate(args, day):
+    """Set ({action_id, minutes, name}) or clear (action ids) an action's own estimate."""
+    body = _stdin()
+    df.read_config()
+    add = body.get("set") or []
+    if not isinstance(add, list) or not all(isinstance(e, dict) for e in add):
+        raise UsageError("set must be a list of {action_id, minutes, name}")
+    for e in add:
+        for key in ("action_id", "minutes"):
+            v = e.get(key)
+            if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
+                raise UsageError(f"each estimate needs a positive integer {key}")
+    off = [a for a, _ in _named(body.get("clear"), "action_id", "clear")]
+    if not add and not off:
+        raise UsageError("estimate needs set or clear")
+    result = df.set_estimates(add, off)
+    minutes = {e["action_id"]: e["minutes"] for e in add}
+    for aid in result["set"]:
+        df.log_event(day, "estimate_changed", action_id=aid, minutes=minutes[aid])
+    for aid in result["cleared"]:
+        df.log_event(day, "estimate_changed", action_id=aid, minutes=None)
+    return result
+
+
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
-    "commitment": cmd_commitment,
+    "commitment": cmd_commitment, "estimate": cmd_estimate,
 }
 
 

@@ -64,6 +64,7 @@ Personal material never goes in this repository. It lives in `$DAYBOOK_DIR`, whi
 | `learned/*.md` | The rules Daybook has learned about how you work. Edit them freely. |
 | `weeks/YYYY-Www.md` | The week's focus quests, one `- Name (#quest id)` line each. A week with no file uses the latest earlier one. |
 | `commitments.md` | Your open promises, one `- Name (#action id): to Ana, since …` line each. Edit freely; keep the `(#id)` tag. |
+| `estimates.md` | Your own time estimates, one `- Name (#action id): 120 min` line each. The day plan uses them instead of the default in `learned/time.md`. Edit freely; keep the `(#id)` tag and the minutes. |
 
 What it learns about other people stays here and never goes into METIS.
 
@@ -89,7 +90,7 @@ missing.
 
 | Command | stdin example |
 |---|---|
-| `propose --minutes 300` | (none). Estimates come from the "N minutes per action, M minutes per chase" line in `learned/time.md`. |
+| `propose --minutes 300` | (none). An action listed in `estimates.md` uses its own minutes; the rest use the "N minutes per action, M minutes per chase" line in `learned/time.md`. `estimates.per_action` counts the own estimates. |
 | `commit-plan` | `{"today": [12, 15], "not_today": [9], "reasons": {"9": "blocked"}, "names": {"15": "Call Ana"}, "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [12], "event_id": "abc123"}]}`. Returns `replaced_event_ids`: calendar events of blocks a replan removed. |
 | `capture` | `{"name": "Mark: send the venue budget", "people": [{"person_id": 9, "step": "waiting-on-them"}], "waiting": true, "due": "2026-12-04"}`. With `"commitment": true, "promised_to": "Ana"` the action is also added to `commitments.md`. With `"responsible_person_id": 773` it is that person's action (they need a METIS login), not the user's. |
 | `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `retired`, `note`). Writes `- done (#12): name, note` to Log and, for `done`, ticks the plan line. |
@@ -102,5 +103,6 @@ missing.
 | `week` | (none). The seven days ending `--date` (default today): `week` totals and per-day `days` metrics, `dropped` with reasons, `replanned`, `learnings`, `done`, `quests` (focus, Inbox, done this week, open), `collaborators` (done together, promised, waiting on), and the current `rules`. Reads only. |
 | `focus --date 2026-12-07` | `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}` (sets the focus quests of the week of `--date` in `weeks/`, starting from the focus in force, on the user's yes; returns `week`, `quests`, `added` and `cleared`) |
 | `commitment` | `{"set": [{"action_id": 12, "name": "Send Ana the contract", "to": "Ana"}], "clear": [15]}` (adds or clears commitments in `commitments.md`; `record` with `done` or `retired` clears one by itself) |
+| `estimate` | `{"set": [{"action_id": 12, "minutes": 120, "name": "Build the Salon app"}], "clear": [15]}` (sets or clears an action's own estimate in `estimates.md`; `record` with `done` or `retired` clears it, and the log keeps the number) |
 
 Run the tests with `python3 -m unittest discover -s automation/daybook/tests`.

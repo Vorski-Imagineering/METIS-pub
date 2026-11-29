@@ -15,7 +15,7 @@ SECTIONS = ("Plan", "Not today", "Blocks", "Log", "Energy", "Review", "Diary", "
 EVENT_KINDS = {
     "proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred",
     "waiting", "energy", "captured", "sweep_accepted", "sweep_rejected", "day_rating",
-    "learning", "focus_changed", "commitment_changed",
+    "learning", "focus_changed", "commitment_changed", "estimate_changed",
 }
 
 DEFAULT_RULES = {
@@ -359,3 +359,46 @@ def set_commitments(day: date, add: list, clear: list) -> dict:
     cleared = [aid for aid in clear if lines.pop(aid, None) is not None]
     _write_file_section(_commitments_file(), COMMITMENTS_HEADER, "Open", list(lines.values()))
     return {"added": added, "cleared": cleared, "open": sorted(lines)}
+
+
+ESTIMATES_HEADER = (
+    "# Estimates\n\n"
+    "How long you expect an action to take, one METIS action per line. The day plan uses these\n"
+    "instead of the default in learned/time.md. Edit freely, but keep each line's (#id) tag and\n"
+    "its minutes (\"120 min\").\n"
+)
+MINUTES = re.compile(r"(\d+)\s*min", re.IGNORECASE)
+
+
+def _estimates_file() -> Path:
+    return daybook_dir() / "estimates.md"
+
+
+def read_estimates() -> dict:
+    """Per-action estimates by action id: {id: {"name", "minutes"}}. Lines without minutes are skipped."""
+    out = {}
+    for line in _file_section(_estimates_file(), "Actions"):
+        aid = _line_id(line)
+        tail = line.rpartition(f"(#{aid})")[2] if aid is not None else ""
+        m = MINUTES.search(tail)
+        if aid is not None and m and int(m.group(1)) > 0:
+            name = line.lstrip("-* ").rpartition(f"(#{aid})")[0].strip()
+            out[aid] = {"name": name, "minutes": int(m.group(1))}
+    return out
+
+
+def set_estimates(add: list, clear: list) -> dict:
+    """Set estimates as dicts {action_id, minutes, name} and clear action ids. Returns what changed."""
+    current = read_estimates()
+    rows = {aid: (e["name"], e["minutes"]) for aid, e in current.items()}
+    changed = []
+    for e in add:
+        aid, minutes = e["action_id"], e["minutes"]
+        name = e.get("name") or (rows.get(aid) or ("action",))[0]
+        if rows.get(aid) != (name, minutes):
+            changed.append(aid)
+        rows[aid] = (name, minutes)
+    cleared = [aid for aid in clear if rows.pop(aid, None) is not None]
+    _write_file_section(_estimates_file(), ESTIMATES_HEADER, "Actions",
+                        [f"- {n} (#{aid}): {m} min" for aid, (n, m) in rows.items()])
+    return {"set": changed, "cleared": cleared, "estimates": {aid: m for aid, (_, m) in rows.items()}}

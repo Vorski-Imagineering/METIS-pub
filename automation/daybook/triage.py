@@ -54,9 +54,11 @@ class DayPlan:
 
 
 def from_action(a: dict, focus_quest_ids: set, default_estimate: int = 45,
-                chase_estimate: int = CHASE_MINUTES, commitment_ids=frozenset()) -> Item:
+                chase_estimate: int = CHASE_MINUTES, commitment_ids=frozenset(),
+                estimates=None) -> Item:
     """One open action as a plan item. Focus quests and commitments are the user's own markers,
-    read from the local week and commitments files and passed in as ids."""
+    read from the local week and commitments files and passed in as ids. `estimates` maps
+    action ids to the user's own minutes (the local estimates file); it beats the defaults."""
     due = a.get("follow_up_after")
     step = a.get("step_slug") or ""
     return Item(
@@ -70,7 +72,7 @@ def from_action(a: dict, focus_quest_ids: set, default_estimate: int = 45,
         commitment=a["id"] in commitment_ids,
         waiting_on=[p.get("name") for p in a.get("people") or [] if p.get("step_slug") == "waiting-on-them"],
         focus=a.get("quest_id") in focus_quest_ids,
-        estimate_min=chase_estimate if step == "waiting" else default_estimate,
+        estimate_min=(estimates or {}).get(a["id"]) or (chase_estimate if step == "waiting" else default_estimate),
     )
 
 
