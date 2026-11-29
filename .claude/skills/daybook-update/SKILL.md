@@ -40,8 +40,25 @@ missions. Report `created` and `already_present`. To see who is on one, read
 `GET /holons/{id}/memberships?journey=collaborators` with `scripts/metis_api.py`.
 There is no API to remove a link: send the user to the quest's app page to remove it.
 
+## Collaborator profiles
+
+Each person can have a private profile in the Daybook folder:
+`$DAYBOOK_DIR/collaborators/<first-name>-<person id>.md` (default `~/Documents/Daybook`).
+It says how to write to them: **Tone**, **Opening**, **Sign-off** and **Notes** (things to
+say or not say, such as "name later phases only by title until he has paid"). It is the
+user's file and theirs to edit. Keep it to how the user wants to write and the facts they
+gave; never judgements about the person. Never copy it into the repo or METIS.
+
+- **Before drafting**, read the profile (`ls` the folder; match the `-<id>.md` suffix).
+- **No profile yet:** before drafting, ask the user in one message how to open and sign off
+  with this person and what tone to take (propose something warm and polite as a default).
+  Save their answer as the profile, and say you did.
+- **When the user corrects a draft** in a way that will hold next time (tone, what to leave
+  out), add it to the profile and say so.
+
 ## Drafting an update
 
+0. **Read the profile** (above).
 1. **Read.** Run `update` with `{"person_id": 640}`. Add `"since": "YYYY-MM-DD"` only when
    the user names a different starting point. It returns:
    - `person` (`name`, `email`), `since`, `last_update`, `first_update`;
@@ -61,7 +78,7 @@ There is no API to remove a link: send the user to the quest's app page to remov
    not prose. Subject: `Update: <quest names>` (or the one quest). Body:
 
    ```
-   Hi <first name>,
+   <greeting and opening from the profile: a short, warm, personal introduction>
 
    Here's where we are.
 
@@ -70,8 +87,7 @@ There is no API to remove a link: send the user to the quest's app page to remov
    **Waiting on you**            ← waiting_on_them
    **Further ahead**             ← later dated items, then "Not yet scheduled: …" in one line
 
-   Best,
-   <user's first name>
+   <sign-off from the profile>
 
    *This update comes from my work system. If anything is unclear or doesn't match what you
    expect, please reply and tell me.*
@@ -105,6 +121,7 @@ There is no API to remove a link: send the user to the quest's app page to remov
 |---|---|
 | Listing all 16 open actions of a busy quest | Pick what this person cares about; summarise the rest |
 | Writing paragraphs | One line per item with its date, under the four headings |
+| Opening cold with "Here's where we are" | Start with the profile's warm, personal opening |
 | Adding a plan the actions don't state ("after that we'll…") | Only what each action says; ask about doubtful ones |
 | Sending after "looks good" | That approves the draft. Send only on "send" |
 | Recording `update-sent` for a draft | Record only after it's actually sent |

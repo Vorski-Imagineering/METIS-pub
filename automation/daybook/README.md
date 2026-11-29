@@ -76,6 +76,7 @@ Personal material never goes in this repository. It lives in `$DAYBOOK_DIR`, whi
 | `learned/*.md` | The rules Daybook has learned about how you work. Edit them freely. |
 | `weeks/YYYY-Www.md` | The week's focus quests, one `- Name (#quest id)` line each. A week with no file uses the latest earlier one. |
 | `commitments.md` | Your open promises, one `- Name (#action id): to Ana, since …` line each. Edit freely; keep the `(#id)` tag. |
+| `collaborators/<name>-<id>.md` | How to write to each collaborator: tone, opening, sign-off and notes. `daybook-update` reads it before drafting and adds what you correct. |
 | `updates.md` | When each collaborator last got an update, one `- Name (#person id): 2026-11-29` line each. The next update starts from that date. |
 | `estimates.md` | Your own time estimates, one `- Name (#action id): 120 min` line each. The day plan uses them instead of the default in `learned/time.md`. Edit freely; keep the `(#id)` tag and the minutes. |
 | `activity/YYYY-MM-DD.jsonl` | One line per prompt you send to an agent (time, agent, session, project folder; never the text), written by `activity_hook.py`. Talking to an agent counts as working. |
