@@ -17,8 +17,9 @@ members of the `gathering_users` group. Being staff or a broad editor does **not
 automatically grant it (it's a deliberate opt-in). If you don't see the Gathering tabs, ask
 an administrator to add you. See [Access & permissions](../../core/access-and-permissions.md).
 
-The **Camps** and **Gatherings** tabs each appear only when your
-current Focus actually has camps / local gatherings under it.
+The **Camps** and **Gatherings** tabs each appear where your current Focus can
+hold camps / local gatherings (its kind allows them, even before the first one),
+or already has some.
 
 ## Creating a Local Gathering vs. a Camp
 
@@ -67,7 +68,9 @@ counts as active. The setting is never shown on the public site.
 When you are on a Local Gathering's team and it is not Past, the Gathering site opens on
 that gathering's own welcome page: how long until it opens, your follow-ups due, what the
 team did this week and is working on, the people on their way, and every camp's progress.
-Your Focus picks the gathering. What each block shows is in
+Your Focus picks the gathering. Opening a gathering from inside another place (from its
+parent's page, say) takes you to the gathering's own Overview, so the organiser view is
+always one click away. What each block shows is in
 [Getting started](../../web/app/getting-started.md#the-organisers-welcome-page).
 
 ## The village and the road

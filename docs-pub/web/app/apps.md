@@ -26,8 +26,8 @@ Two things decide whether an app shows up for you:
 
 - **Access** — some apps require permission to use; if you don't have it, the app's
   tabs won't appear. See [Access & permissions](../../core/access-and-permissions.md).
-- **Focus** — an app's tabs appear only when your current [Focus](focus-and-scoping.md)
-  actually has records for that app.
+- **Focus** — an app's tabs appear where your current [Focus](focus-and-scoping.md) can hold
+  that app's records (its kind allows them, even before the first one), or already has some.
 
-So an app can be hidden either because you lack access or because your current Focus has none
-of its records — see the two guides above to tell the difference.
+So an app can be hidden either because you lack access or because your current Focus can hold
+none of its records and has none — see the two guides above to tell the difference.

@@ -60,7 +60,7 @@ On a phone the tabs scroll sideways.
 
 ## Pages inside a place
 
-Clicking a name in a list, such as a quest on the Quests tab or a person on Connections,
+Clicking a name in a list, such as a quest on the Actions tab or a person on Connections,
 opens it in the **side panel** on the right, with your list still beside it. The panel
 shows its picture and name at the top: click either to open its full page. Close the
 panel with its ✕.
@@ -148,7 +148,7 @@ you are in first.
 The Feed is what has been happening (notes, updates) in your place. With **All**, it
 spans everything you can see; in a holon, it is scoped to that holon.
 
-## A place's feed, and Since you were here on Home
+## A place's feed, and Updates on Home
 
 A place's **Activity** tab (`/<place>/`) shows the place's feed under its to-do list,
 under the heading **What's happening**: the comment box on top, then everything that
@@ -169,12 +169,24 @@ them to list every name, each opening in the side panel. A single move or add st
 of its own, and comments always show in full, with face, name and time. Only the feed on
 holon and person pages folds; the chat look keeps one line per record.
 
-**Home › Today** (`/me/`) shows **Since you were here** in its right-hand panel, above the
-published videos: what others did in the places you are on the team of since your last
-visit, folded the same way, each line naming its place. Your own moves and comments are
-not listed, nor private notes, nor a note that names something you cannot open. Opening
-Home again within six hours is the same visit; after that, the next visit counts from your
-last look. On your first visit it says it will start counting from then. When an
+**Home › Today** (`/me/`) shows **Updates** in its right-hand panel: one list, newest
+first, that only ever scrolls up and down. It holds two kinds of line:
+
+- **Notes and moves**: what others did since your last visit in the places you are on
+  the team of **and every place under them** (a camp under the gathering you lead, for
+  example), folded the same way, each line naming the place it happened in ("in
+  <place>"). A busy place shows its five newest lines and then one line, such as "12 more
+  in <Place>", which opens that place's Activity. The count is per place you are on the
+  team of: everything in the places under it counts towards it. Your own moves and
+  comments are not listed, nor private notes, nor a note that names something you cannot
+  open, nor anything from a place you have no team role in or under.
+- **Published videos**: any conversation you may see whose video went up since your last
+  visit, wherever it is, not only in your team places, five at most. Each has a small
+  picture, its title and when it went up, marked **Published**. You see these even if you
+  are on no team.
+
+Opening Home again within six hours is the same visit; after that, the next visit counts
+from your last look. On your first visit it shows the last seven days. When an
 administrator views Home as you, your place is left as it was.
 
 ## Home › Today and Home › Outreach
@@ -202,7 +214,7 @@ blocks for organising it in two places:
 - **Home › Today** shows the team's week among its Updates, for your one active
   gathering. If you are on the team of several, open the one you want with the switcher.
 
-A gathering's Overview shows these blocks only to its own team.
+A gathering's Overview shows these blocks only to its own team and to people who may edit it.
 
 On the gathering's Overview, from the top:
 
@@ -221,7 +233,7 @@ On the gathering's Overview, from the top:
   will start counting from then. When an administrator views the page as you, your place
   is left as it was.
 - **The team this week** — who moved how many people to which step in the last seven
-  days.
+  days. Only here: on Home, the team's moves are lines of the one **Updates** list.
 - **What the team is working on** — a card for each person on the team (you first): the
   people they are responsible for, by journey and step, and how many follow-ups are
   overdue. Everyone on the team sees every card.

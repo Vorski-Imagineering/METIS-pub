@@ -13,7 +13,10 @@ to update.
 
 ## Where they are
 
-All paths are under the site's `/view/` area.
+On a site whose public pages have an address of their own, these paths are at
+its root (`/brands/`, `/brand/<brand>/style.css` …), and the same paths under
+`/view/` on the app's address send you there. Elsewhere they are under the
+site's `/view/` area, as listed.
 
 | Path | What it is |
 |---|---|

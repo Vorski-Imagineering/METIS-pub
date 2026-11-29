@@ -79,16 +79,18 @@ Every page address says **whose page it is, then the tab**:
 | `/me/`, `/me/actions/`, `/me/outreach/`, `/me/profile/`, `/me/my-conversations/` | Home: your own |
 | `/all/connections/`, `/all/outreach/`, … | All: no place, everything you may see |
 | `/<place>/`, `/<place>/about/`, `/<place>/connections/`, `/<place>/calendar/`, … | A place, by its readable name (its slug) |
-| `/<place>/<holon>/`, `/<place>/<holon>/about/` | A holon opened inside a place (a quest in its organisation) |
+| `/<place>/<holon>/`, `/<place>/<holon>/about/` | A holon opened inside a place (a quest in its organisation). A Local Gathering's Overview opens as its own place, `/<gathering>/` |
 | `/person/<number>/`, `/<place>/person/<number>/` | A person, on their own or opened inside a place |
 | `/settings/` | Your own settings: your account |
 | `/all/settings/`, `/all/settings/<page>/` | The system's settings (journeys, classes, apps, agents, …) |
 
 This is deliberate and has real benefits:
 
-- **Bookmarking** a page reopens it with the same place.
+- **Bookmarking** a page reopens it with the same place. The one exception is a Local
+  Gathering's Overview opened inside another place: it opens as its own place,
+  `/<gathering>/`.
 - **Sharing a link** with a teammate opens the identical view for them (subject to
-  their access).
+  their access), with the same exception for a Local Gathering's Overview.
 - **Reloading** keeps the place, even if you chose another place in a different tab.
 
 Changing Focus in the switcher opens the new place's own address. Addresses used before

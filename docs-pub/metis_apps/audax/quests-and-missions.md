@@ -23,7 +23,8 @@ holon above it. Moving a mission to another quest keeps its stage.
 
 ## Creating a quest or mission
 
-- **Quests:** open **Quests**, choose **New**, give the quest a name and pick
+- **Quests:** open the **Actions** tab (on any place that can hold quests or
+  already holds some, and on All), choose **+ Add quest**, give the quest a name and pick
   the organisation or event that holds it under **Held by**. The list offers
   only holons whose team you are on (or a team above them).
 - **Missions:** open a quest and choose **Add a mission** in its Missions
@@ -43,7 +44,9 @@ quest** there opens the quest form with that holder chosen.
 
 ## The Quests page
 
-**Quests** in the Audax menu shows how each quest you can see is going, as one
+The **Actions** tab opens the Quests page. It shows on any place whose kind can
+hold quests, even before its first one, on a place that already has some, and on
+All. The page shows how each quest you can see is going, as one
 card per quest, grouped under whoever holds it (the holder's logo, name, kind
 and how many quests). Quests with no holder, or whose holder you cannot see,
 are last, under **Without a holder**. There is no separate Missions page:
@@ -80,12 +83,24 @@ same cards.
 
 **The mission panel.** Click a mission on a card to open its panel at the
 right of the page (the whole screen on a phone); the address gains
-`mission=<id>`, so a reload reopens it. The panel does not repeat the card. It
-shows where the mission sits and **Open mission page**, its name and stage,
-and **Goal:** with the start of its description (click it to read the rest).
-**Needs attention** lists the mission's open actions that are past their due
-date, each with its stage chip ("Overdue since <date> · <who>"), or says
-"Nothing overdue."; pick another stage there and the panel redraws.
+`open=mission:<id>`, so a reload reopens it (an older link with `mission=<id>`
+still opens it). The panel does not repeat the card. At the top are the places
+the mission sits in, its logo inside a ring that fills with the share of its
+actions done, and its name: click the logo or the name to open the mission's
+own page. Under the name, one line says "Mission · <stage> · N of M done",
+then **Goal:** with the start of its description.
+
+Then every action of the mission you can see, each with a tick box. Tick an
+open action to move it to its journey's first finished stage (Done, by
+default): it is struck through and the count goes up. Untick it to put it
+back on its journey's first stage. On the right, a finished action shows its
+stage, an open one its due date (in red when it is past), or "—" when it has
+none. A box is greyed out when you may not change that action's stage. Type a
+name in **+ Add an action** and press Enter to add an action to the mission
+(when the mission offers more than one type of action, pick the type first);
+it appears in the list, unticked. You see this box only if you may add actions
+to the mission.
+
 **Activity & comments** is the mission page's own stream and comment box: the
 mission's moves, changes and comments together with its actions', newest
 first, each action's line naming the action. **Comments** keeps only the
@@ -180,8 +195,10 @@ shared link shows the same list. A mission's page shows the same outline with
 only that mission's actions.
 
 Each action is one line: its stage chip (the journey's name, the stage, and
-one dot per stage of the journey), its name, who is responsible, and its due
-date, in red when it is past. Click the stage chip to pick another stage: the
+one dot per stage of the journey), its name, who is responsible, the people
+it involves (up to three faces, then "+2" for the rest; hold the pointer over
+a face to read its name, or over "+2" to read the names it stands for), and its due date, in red when it is past. The
+columns are named **Stage · Responsible · People · Due**. Click the stage chip to pick another stage: the
 menu lists the journey's stages with what each one means. Only someone who may
 edit the action gets the menu.
 
@@ -217,25 +234,40 @@ add one: the team of the quest or mission, or of a holon above it.
 
 **The side panel.** Beside the list sits a panel that says "Pick an action
 to see it here." Click an action's name to open it there (on a phone the panel
-sits under the list). It shows **In
-<quest or mission> ▾**, which moves the action: its own quest and that
-quest's missions are listed first, then each other quest you may add actions to (under its
-name) with its missions; its name, stage, **Responsible**, **Due date** and **Description**;
-and the action's feed with its comment box.
-Click the action's name at the top of the panel to open its own page. The open action is in the
-page's address too, so a link to it opens the panel.
+sits under the list). At the top are the logo of the place it is in, with a
+small action badge, the places it sits in ("2027 Pakistan › Meet Organization
+Leaders"), and its name. Click the logo to open the action's own page. If you
+may edit the action, click its name to rename it (see below); otherwise the
+name opens its page too.
 
-**Deleting.** A full administrator also finds **…** in the panel's top row,
-with **Delete this action**; the browser asks you to confirm, then the action
+Under the name is a **track** of the action's stages, up to and including
+Done (Retired shows only while the action is on it), with the current one lit
+in its colour. If you may change the action's stage, click a stage on the
+track to move it there; the list beside the panel shows the move.
+
+The **…** at the right end of the track holds the action's other controls,
+each only when it applies to you: **Move to…** (its own quest and that
+quest's missions first, then each other quest you may add actions to, under
+its name, with its missions), **Another journey…**, **Add a journey** and
+**Delete this action**. Under the track is **People**: everyone the action
+involves, each with their face, name and step (such as "Waiting on them"), or
+"No one yet". **Add or change people** opens the action's own page, where its
+**Connections** section adds people and moves them between steps. Then come
+**Responsible**, **Due date** and **Description**, and the action's feed with
+its comment box. The open action
+is in the page's address too, so a link to it opens the panel.
+
+**Deleting.** A full administrator also finds **Delete this action** in the
+track's **…** menu; the browser asks you to confirm, then the action
 goes and the panel closes. A quest or mission is deleted from the bottom of
 its own page, once it is empty: while missions or actions are still beneath
 it, the delete is refused and says what to delete or move first.
 
-Someone who may edit the action finds its name, **Responsible**, **Due date**
-and **Description** already open for editing, with no Save button. Each saves
-when you change it or click away from it: a name or description when you
-leave the box (or press Enter in the name), a due date a moment after you pick
-it. "Saved" then shows beside the field; "Not saved" shows when it could not
+Someone who may edit the action clicks its name to turn it into a box, and
+finds **Responsible**, **Due date** and **Description** already open for
+editing, with no Save button. Each saves when you change it or click away from
+it: a name or description when you leave the box (or press Enter in the name),
+a due date a moment after you pick it; the name then shows as plain text again. "Saved" then shows beside the field; "Not saved" shows when it could not
 be saved, and what you typed stays in the box. Esc in the name puts back the
 last name saved. A name cannot be cleared: leaving the box empty shows "A name
 cannot be empty." under it and keeps the old name, here and wherever a holon
@@ -246,6 +278,14 @@ shows **Stage**, **Responsible** and **Due date**, which anyone who may edit
 the action can change there. The feed beside it shows everything that happened
 to it: its creation, each move to another stage with who made it, changes of
 responsible person and due date, a move to another mission, and comments.
+An action's page also shows **Connections**, where **Add existing person**
+links someone to the action on a step: **Involved**, **Waiting on them** (they
+promised you something) or **Promised to them** (you promised them
+something). The person needs no METIS login, and being linked lets nobody see
+or edit the action. This needs a one-time setup by an administrator: an
+**Action people** journey with those three steps, none of them granting
+anything, offered on the **Action** type, and the Connections section
+(`metis.connections`) added to that type's page sections.
 Whoever can edit the action (its team, or a team above it) can add a comment in
 the box under the feed; someone who can only see it gets no box. Quests and
 missions get the same rows (in About), and the same history and comment box
