@@ -44,7 +44,9 @@ Use it in every skill and task that finds a person (METIS, Daybook, outreach, Li
 
 1. **Read it first.** A name listed there means that person: use the id and don't ask which one.
 2. **Not listed:** search METIS (`GET /search?q=<name>&types=person`) and ask whenever more
-   than one record could fit. Never guess.
+   than one record could fit. Never guess. Context the user gives counts: if they say who the
+   person works with ("Christine on the Coherence Company team") and exactly one match is on
+   that holon's memberships (`GET /holons/{id}/memberships`), that's them: don't ask again.
 3. **When the user confirms who someone is,** add a row with Write or Edit (create the file and
    its folder if missing) and say you did. A confirmed LinkedIn URL or email counts.
 
