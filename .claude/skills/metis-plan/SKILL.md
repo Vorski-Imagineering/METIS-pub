@@ -103,6 +103,11 @@ record under `holon` (`.holon.id`).
    `parent_id`, `due`, `people`, `responsible_person_id`, `commitment` and `promised_to`, and
    `description_html` for completion criteria and notes. Capture needs a Daybook config; if
    it exits 2, run `daybook-setup` step 0 first.
+   Check `GET /holons/{parent_id}/responsible-options` before assigning a teammate. If an
+   approved action has an open owner, or its named owner is ineligible, preserve any intended
+   owner in the description. Capture defaults to the caller, so clear that default on the new
+   action with `POST /holons/{action_id}/lifecycle/update`, a note, and explicit
+   `"responsible_person_id": null`. Report any assignment that remains open.
 4. **Read it back:** `GET /actions?parent_id=<id>&responsible=any` for each quest and
    mission; check dates, owners and people.
 5. Mark the file written, with the ids, and list what was left out and why.
