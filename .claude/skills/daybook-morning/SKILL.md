@@ -23,6 +23,10 @@ Read `../daybook-setup/references/rules.md` first.
    connected, so the blocks will go in today's Daybook file only."
 3. **Propose.** Run `propose --minutes <free minutes>`. Use `rules` from the output: if
    `how-i-choose` says something the default order doesn't, adjust the proposal and say why.
+   When reading the CLI through a tool with an output limit, parse its JSON before printing it.
+   Keep the proposal metadata and today's actions, then summarize the deferred Outreach queue
+   by status and keep actionable deadlines visible. The full queue can obscure the totals and
+   capacity flags when the tool truncates its output.
    An action's own estimate in `estimates.md` wins; the rest come from the line in
    `learned/time.md` (`estimates` in the output). If `estimates.defaulted` names one, that
    file's line wasn't readable, so say the default was used. When the user gives a time for an
