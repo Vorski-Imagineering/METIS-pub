@@ -39,7 +39,11 @@ Never open `.env` or print credentials. The CLI logs in itself.
   The person does not need a METIS login.
 - **Something someone promised you:** the action is at stage Waiting, the user is responsible,
   the person is linked at `waiting-on-them`, and the due date is **when to chase**.
-- **Something the user promised:** set `commitment: true` and link the person at `promised-to-them`.
+- **Something the user promised:** set `commitment: true` (with `promised_to`) and link the
+  person at `promised-to-them`. Commitments are the user's own marker: they live in the private
+  `commitments.md`, never on the METIS action, and are cleared when the action is recorded as
+  done or retired. For an existing action, use the `commitment` command
+  (`{"set": [{"action_id": 12, "name": "...", "to": "Ana"}]}` or `{"clear": [12]}`).
 - **People on an existing action:** use the `link` command
   (`{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}`), never a raw
   bulk-add: the API ignores an unknown key and puts the person on the first step.
@@ -49,10 +53,11 @@ Never open `.env` or print credentials. The CLI logs in itself.
   whenever there is one.
 - **Real dates only:** set a due date only for an external deadline or a chase date. Deferring
   never sets or moves a date. Undated work cannot go overdue, and that is the point.
-- **Focus:** two or three quests carry `focus: true` for the week. The weekly review
-  (`daybook-weekly`) proposes them. At other times, change them only when the user asks: show
-  which quests gain or lose focus, then on a yes run `focus`
-  `{"set": [quest ids], "clear": [quest ids]}`.
+- **Focus:** two or three quests are the week's focus, listed in the private
+  `weeks/YYYY-Www.md` file (the user's own view, never a METIS field; it carries on from week
+  to week until changed). The weekly review (`daybook-weekly`) proposes them. At other times,
+  change them only when the user asks: show which quests gain or lose focus, then on a yes run
+  `focus` `{"set": [{"quest_id": 2273, "name": "..."}], "clear": [quest ids]}`.
 
 ## Behaviour
 

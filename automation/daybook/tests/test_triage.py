@@ -32,11 +32,11 @@ class TriageTests(unittest.TestCase):
         a = {
             "id": 12, "name": "Send budget", "url": "https://x/12", "quest_id": 5, "quest_name": "Q",
             "follow_up_after": "2026-11-30", "step_slug": "to-do",
-            "info_fields": {"commitment": True},
+            "info_fields": {},
             "people": [{"id": 7, "name": "Ana", "step_slug": "waiting-on-them", "step_title": "Waiting on them"},
                        {"id": 8, "name": "Bo", "step_slug": "involved", "step_title": "Involved"}],
         }
-        it = triage.from_action(a, {5})
+        it = triage.from_action(a, {5}, commitment_ids={12})
         self.assertEqual(it.action_id, 12)
         self.assertTrue(it.commitment)
         self.assertTrue(it.focus)
@@ -44,8 +44,9 @@ class TriageTests(unittest.TestCase):
         self.assertEqual(it.due, date(2026, 11, 30))
         self.assertEqual(it.estimate_min, 45)
 
-    def test_from_action_missing_info_fields_is_not_commitment(self):
-        it = triage.from_action({"id": 1, "name": "x", "step_slug": "to-do", "info_fields": {}}, set())
+    def test_from_action_not_in_commitments_is_not_commitment(self):
+        # A METIS field no longer counts: commitments come only from the local file.
+        it = triage.from_action({"id": 1, "name": "x", "step_slug": "to-do", "info_fields": {"commitment": True}}, set())
         self.assertFalse(it.commitment)
         self.assertIsNone(it.due)
         it = triage.from_action({"id": 1, "name": "x", "step_slug": "waiting"}, set())

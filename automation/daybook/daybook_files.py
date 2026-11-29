@@ -15,7 +15,7 @@ SECTIONS = ("Plan", "Not today", "Blocks", "Log", "Energy", "Review", "Diary", "
 EVENT_KINDS = {
     "proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred",
     "waiting", "energy", "captured", "sweep_accepted", "sweep_rejected", "day_rating",
-    "learning", "focus_changed",
+    "learning", "focus_changed", "commitment_changed",
 }
 
 DEFAULT_RULES = {
@@ -230,3 +230,132 @@ def write_config(cfg: dict) -> None:
     path = daybook_dir() / "config.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+
+# Focus and commitments are the user's own view of the work, not facts about it, so they
+# live here and not on the shared METIS classes. Each line carries a `(#id)` tag: the METIS
+# quest or action it is about. The files are meant to be read and edited by hand.
+
+ID_TAG = re.compile(r"\(#(\d+)\)")
+
+COMMITMENTS_HEADER = (
+    "# Commitments\n\n"
+    "Promises you made, one METIS action per line. Daybook puts these first and drafts an\n"
+    "update when one slips. Edit freely, but keep each line's (#id) tag.\n"
+)
+
+
+def _line_id(line: str):
+    tags = ID_TAG.findall(line)
+    return int(tags[-1]) if tags else None
+
+
+def _file_section(path: Path, section: str) -> list:
+    if not path.exists():
+        return []
+    out, inside = [], False
+    for row in path.read_text(encoding="utf-8").split("\n"):
+        if row.startswith("## "):
+            inside = row[3:].strip() == section
+        elif inside and row.strip():
+            out.append(row)
+    return out
+
+
+def _write_file_section(path: Path, header: str, section: str, lines: list) -> None:
+    """Replace one section of a Markdown file, creating the file with `header` if needed."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = path.read_text(encoding="utf-8").split("\n") if path.exists() else header.rstrip("\n").split("\n")
+    heading = f"## {section}"
+    new = [str(line) for line in lines]
+    if heading in rows:
+        start = rows.index(heading) + 1
+        end = next((i for i in range(start, len(rows)) if rows[i].startswith("## ")), len(rows))
+        rows[start:end] = new + [""]
+    else:
+        while rows and rows[-1] == "":
+            rows.pop()
+        rows += ["", heading] + new + [""]
+    path.write_text("\n".join(rows).rstrip("\n") + "\n", encoding="utf-8")
+
+
+def _tagged(lines: list) -> list:
+    """(id, name) for each line that has a `(#id)` tag; the name is the text before the tag."""
+    out = []
+    for line in lines:
+        qid = _line_id(line)
+        if qid is not None:
+            name = line.lstrip("-* ").rpartition(f"(#{qid})")[0].strip()
+            out.append((qid, name))
+    return out
+
+
+def week_label(day: date) -> str:
+    year, week, _ = day.isocalendar()
+    return f"{year}-W{week:02d}"
+
+
+def _week_file(label: str) -> Path:
+    return daybook_dir() / "weeks" / f"{label}.md"
+
+
+def read_focus(day: date) -> dict:
+    """The focus quests for the week of `day`: that week's file, or the latest earlier one
+    (focus carries on until a weekly review changes it)."""
+    label = week_label(day)
+    source = label if _week_file(label).exists() else None
+    if source is None:
+        folder = daybook_dir() / "weeks"
+        earlier = sorted(p.stem for p in folder.glob("*-W*.md") if p.stem < label) if folder.exists() else []
+        source = earlier[-1] if earlier else None
+    quests = _tagged(_file_section(_week_file(source), "Focus")) if source else []
+    return {"week": label, "from_week": source, "carried": source not in (None, label),
+            "quests": [{"quest_id": q, "name": n} for q, n in quests]}
+
+
+def write_focus(day: date, add: list, clear: list) -> dict:
+    """Set the focus of the week of `day`: start from what is in force, add and clear quests.
+
+    `add` is a list of (quest_id, name). Returns the new focus and what changed."""
+    current = read_focus(day)
+    quests = {q["quest_id"]: q["name"] for q in current["quests"]}
+    added = [qid for qid, _ in add if qid not in quests]
+    cleared = [qid for qid in clear if qid in quests]
+    for qid in clear:
+        quests.pop(qid, None)
+    for qid, name in add:
+        quests[qid] = name or quests.get(qid) or "quest"
+    label = current["week"]
+    monday = date.fromisocalendar(*day.isocalendar()[:2], 1)
+    header = f"# Week {label} (from Monday {monday.day} {monday.strftime('%B %Y')})\n"
+    _write_file_section(_week_file(label), header, "Focus", [f"- {n} (#{q})" for q, n in quests.items()])
+    return {"week": label, "quests": [{"quest_id": q, "name": n} for q, n in quests.items()],
+            "added": added, "cleared": cleared}
+
+
+def _commitments_file() -> Path:
+    return daybook_dir() / "commitments.md"
+
+
+def read_commitments() -> dict:
+    """Open commitments by action id: {id: {"name", "line"}}."""
+    lines = _file_section(_commitments_file(), "Open")
+    return {aid: {"name": name, "line": line} for (aid, name), line in
+            zip(_tagged(lines), [ln for ln in lines if _line_id(ln) is not None])}
+
+
+def set_commitments(day: date, add: list, clear: list) -> dict:
+    """Add commitments as dicts {action_id, name, to} and clear action ids. Returns what changed."""
+    current = read_commitments()
+    lines = {aid: c["line"] for aid, c in current.items()}
+    added = []
+    for c in add:
+        aid = c["action_id"]
+        if aid in lines:
+            continue
+        to = f": to {c['to']}" if c.get("to") else ""
+        lines[aid] = f"- {c.get('name') or 'action'} (#{aid}){to}, since {day.isoformat()}"
+        added.append(aid)
+    cleared = [aid for aid in clear if lines.pop(aid, None) is not None]
+    _write_file_section(_commitments_file(), COMMITMENTS_HEADER, "Open", list(lines.values()))
+    return {"added": added, "cleared": cleared, "open": sorted(lines)}

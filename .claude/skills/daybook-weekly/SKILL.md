@@ -13,8 +13,8 @@ description: >
 Read `../daybook-setup/references/rules.md` first. This review is where learnings become
 rules and where focus is chosen. It takes about 20 minutes, once a week.
 
-It changes three kinds of things, each only on a yes: `learned/` files (`rule`), quest focus
-in METIS (`focus`), and messages to people (drafts only). Don't run `propose` or `close` here:
+It changes three kinds of things, each only on a yes: `learned/` files (`rule`), the week's
+focus quests in the private `weeks/` file (`focus`), and messages to people (drafts only). Don't run `propose` or `close` here:
 they belong to the day and would skew its numbers.
 
 ## Steps
@@ -55,7 +55,10 @@ they belong to the day and would skew its numbers.
    listed, find its id with `python3 scripts/metis_api.py request GET /quests`.
 
    Show the change as lines: which quests gain focus and which lose it. On a yes, run `focus`
-   `{"set": [quest ids], "clear": [quest ids]}`, then report `set`, `cleared` and any `errors`.
+   with `--date` set to the **Monday of the week being planned** (focus carries on from week
+   to week until changed), e.g. `focus --date 2026-12-07` with
+   `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}`. Report `week`,
+   `added`, `cleared` and the resulting `quests`.
 4. **Collaborator updates (optional).** Ask whether to draft this week's updates. If yes, take
    the people in `collaborators` that the user picks. By default, suggest the people with
    something in `done_this_week` or `promised_to_them`. For each person, draft three to five
@@ -80,6 +83,6 @@ they belong to the day and would skew its numbers.
 | Reading `log/*.jsonl` or `days/*.md` by hand | Run `week`: it has the metrics, reasons, learnings and diary |
 | Showing only the changed lines of a rule | Show the file's full new text: `rule` replaces the whole file |
 | Rewording the `time` estimate line | Change only its two numbers |
-| Setting focus with a raw `POST /holons/{id}/update` | Run `focus`, which logs the change |
+| Setting focus as a METIS field or with a raw API call | Run `focus`: focus is the user's own marker and lives in `weeks/` |
 | Proposing focus from quest names alone | Use `done_this_week`, `open_mine` and commitments as the evidence |
 | Sending an update after a general yes to "draft updates" | Each text needs its own yes, and a draft is not a send |

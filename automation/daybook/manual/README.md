@@ -80,7 +80,8 @@ Say *"Weekly review."* It takes about 20 minutes.
    estimates held, energy and day ratings, and why things were dropped.
 2. It proposes up to three changes to its rules, each with the evidence and the rule's full new
    text. Nothing changes without your yes.
-3. It proposes two or three focus quests for next week, and ticks them in METIS when you agree.
+3. It proposes two or three focus quests for next week, and writes them in your private week
+   file when you agree. Focus is your own view, so it isn't stored on the shared quests.
 4. If you like, it drafts a short update for each person you work with: what moved together,
    what you owe them and what you're waiting on. Nothing is sent without your OK.
 

@@ -32,6 +32,9 @@ Read `../daybook-setup/references/rules.md` first.
    - **Also outstanding:** a count by quest.
 
    Say so if `over_capacity` (the commitments alone overfill the day) or `truncated` is true.
+   Name the week's focus quests from `focus.quests`. If `focus.carried` is true, they come from
+   an earlier week (`focus.from_week`): say so, and suggest a weekly review if it's been a while.
+   If there are none, say that no focus is set.
 5. **Take comments.** The user may drop, add, reorder or reword. Ask for a reason when they
    drop something, in a few words. That is what Daybook learns from. An added item needs an
    action id: capture it first (`daybook-capture`) if it isn't in METIS, and pass its name in

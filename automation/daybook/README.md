@@ -35,13 +35,18 @@ Codex has the same six skills (`$daybook-setup` and so on), backed by the same f
 - **People on an action** are linked through the **Action People** journey, at one of three
   steps: *Involved*, *Waiting on them* (they promised you something), or *Promised to them*.
   The person needs no METIS login.
-- **Markers** are info fields: `commitment` (Checkbox) and `source_link` (Link) on actions, and
-  `focus` (Checkbox) on quests (two or three focus quests a week).
+- **Focus and commitments are yours, not the work's.** An action can be handed to someone
+  else, and a quest is shared by its team, so "this is my focus" and "I promised this" live in
+  your private folder, not on the METIS records: `weeks/YYYY-Www.md` lists the week's two or
+  three focus quests, and `commitments.md` lists the actions you promised someone.
+- **Where an action came from** is a `source_link` info field (Link) on actions, so capture
+  never adds the same email twice.
 
 The METIS side was set up on 28 Nov 2026 and needs nothing more:
 
 - the `action-people` journey, offered on the Action class;
-- the info fields on the Action and Quest classes;
+- the `source_link` info field on the Action class (the `commitment` and `focus` fields set up
+  on 28 Nov are no longer used and can be removed);
 - the `GET /actions` filters `person`, `step`, `info_field` and `finished_since`
   ([#887](https://github.com/Vorski-Imagineering/METIS-pub/issues/887)).
 
@@ -57,6 +62,8 @@ Personal material never goes in this repository. It lives in `$DAYBOOK_DIR`, whi
 | `days/YYYY-MM-DD.proposal.json` | The morning proposal, so later steps can name the items |
 | `log/YYYY-MM-DD.jsonl` | One line per event: proposed, chosen, dropped, started, finished, and so on |
 | `learned/*.md` | The rules Daybook has learned about how you work. Edit them freely. |
+| `weeks/YYYY-Www.md` | The week's focus quests, one `- Name (#quest id)` line each. A week with no file uses the latest earlier one. |
+| `commitments.md` | Your open promises, one `- Name (#action id): to Ana, since …` line each. Edit freely; keep the `(#id)` tag. |
 
 What it learns about other people stays here and never goes into METIS.
 
@@ -84,7 +91,7 @@ missing.
 |---|---|
 | `propose --minutes 300` | (none). Estimates come from the "N minutes per action, M minutes per chase" line in `learned/time.md`. |
 | `commit-plan` | `{"today": [12, 15], "not_today": [9], "reasons": {"9": "blocked"}, "names": {"15": "Call Ana"}, "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [12], "event_id": "abc123"}]}`. Returns `replaced_event_ids`: calendar events of blocks a replan removed. |
-| `capture` | `{"name": "Mark: send the venue budget", "people": [{"person_id": 9, "step": "waiting-on-them"}], "waiting": true, "due": "2026-12-04"}` |
+| `capture` | `{"name": "Mark: send the venue budget", "people": [{"person_id": 9, "step": "waiting-on-them"}], "waiting": true, "due": "2026-12-04"}`. With `"commitment": true, "promised_to": "Ana"` the action is also added to `commitments.md`. |
 | `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `retired`, `note`). Writes `- done (#12): name, note` to Log and, for `done`, ticks the plan line. |
 | `next` | (none). The focus run's next planned item not yet settled today, with `done`, `left` and `planned`. A `note` doesn't settle an item. |
 | `link` | `{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}` |
@@ -93,6 +100,7 @@ missing.
 | `close` | (none). Returns metrics, `done_today_ids`, `planned_not_done` and `chase_due`, each item with its name, url, `commitment`, `promised_to` and `waiting_on`. |
 | `rule` | `{"name": "energy", "text": "# Energy\n\nWork 9–17, deep work before noon."}` (replaces one `learned/` file, on the user's yes) |
 | `week` | (none). The seven days ending `--date` (default today): `week` totals and per-day `days` metrics, `dropped` with reasons, `replanned`, `learnings`, `done`, `quests` (focus, Inbox, done this week, open), `collaborators` (done together, promised, waiting on), and the current `rules`. Reads only. |
-| `focus` | `{"set": [2273], "clear": [2280]}` (sets or clears `focus` on quests, on the user's yes; returns `set`, `cleared` and `errors`) |
+| `focus --date 2026-12-07` | `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}` (sets the focus quests of the week of `--date` in `weeks/`, starting from the focus in force, on the user's yes; returns `week`, `quests`, `added` and `cleared`) |
+| `commitment` | `{"set": [{"action_id": 12, "name": "Send Ana the contract", "to": "Ana"}], "clear": [15]}` (adds or clears commitments in `commitments.md`; `record` with `done` or `retired` clears one by itself) |
 
 Run the tests with `python3 -m unittest discover -s automation/daybook/tests`.

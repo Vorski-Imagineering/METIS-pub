@@ -16,7 +16,8 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   rule          (stdin) replace one learned/ rule file, on the user's yes
   next          the focus run's next planned item, and progress so far
   week          the weekly review: the 7 days to --date, quests to review, collaborators
-  focus         (stdin) set or clear `focus` on quests, on the user's yes
+  focus         (stdin) set or clear the week's focus quests (local week file), on the user's yes
+  commitment    (stdin) add or clear commitments (local commitments file)
 """
 
 import argparse
@@ -109,13 +110,15 @@ def cmd_init(args, day):
 
 def cmd_propose(args, day):
     cfg = df.read_config()
+    commitments = df.read_commitments()
+    focus_week = df.read_focus(day)
     with metis_session() as token:
-        snap = metis_ops.snapshot(token, cfg, day)
-    focus = set(snap["focus_quest_ids"])
+        snap = metis_ops.snapshot(token, cfg, day, commitment_ids=list(commitments))
+    focus = {q["quest_id"] for q in focus_week["quests"]}
     rules = df.read_rules()
     est = df.estimates(rules)
-    plan = triage.plan_day([triage.from_action(a, focus, est["action_min"], est["chase_min"]) for a in snap["open"]],
-                           day, args.minutes)
+    plan = triage.plan_day([triage.from_action(a, focus, est["action_min"], est["chase_min"], set(commitments))
+                            for a in snap["open"]], day, args.minutes)
     out = {
         "today": [i.to_dict(day) for i in plan.today],
         "not_today": [i.to_dict(day) for i in plan.not_today],
@@ -125,6 +128,7 @@ def cmd_propose(args, day):
         "open_total": snap.get("open_total"),
         "rules": rules,
         "estimates": est,
+        "focus": focus_week,
     }
     path = _proposal_path(day)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -219,6 +223,12 @@ def cmd_capture(args, day):
         result = metis_ops.capture(token, cfg, spec)
     df.log_event(day, "captured", action_id=result.get("action_id"), status=result["status"],
                  source=spec.get("source_link"))
+    if spec.get("commitment") and isinstance(result.get("action_id"), int) and not result.get("finished"):
+        changed = df.set_commitments(day, [{"action_id": result["action_id"], "name": spec.get("name"),
+                                            "to": spec.get("promised_to")}], [])
+        if changed["added"]:
+            df.log_event(day, "commitment_changed", action_id=result["action_id"], commitment=True)
+        result["commitment"] = True
     return result
 
 
@@ -238,7 +248,11 @@ def cmd_record(args, day):
     name = (known.get(aid) or {}).get("name") or (line and _plan_name(line, aid)) or "action"
     df.append_section(day, "Log", [f"- {outcome} (#{aid}): {name}, {note}".rstrip(", ")])
     ticked = outcome == "done" and _tick(day, aid)
-    return {"action_id": aid, "outcome": outcome, "ticked": ticked, "metis": result}
+    # A kept or dropped promise is no longer open.
+    kept = outcome in ("done", "retired") and bool(df.set_commitments(day, [], [aid])["cleared"])
+    if kept:
+        df.log_event(day, "commitment_changed", action_id=aid, commitment=False)
+    return {"action_id": aid, "outcome": outcome, "ticked": ticked, "commitment_cleared": kept, "metis": result}
 
 
 def _plan_line(day: date, aid: int):
@@ -308,12 +322,12 @@ def cmd_rule(args, day):
     return {"rule": body.get("name"), "saved": str(path), "previous": previous}
 
 
-def _brief(a: dict, known: dict, aid: int, today: date) -> dict:
+def _brief(a: dict, known: dict, aid: int, today: date, commitment_ids=frozenset()) -> dict:
     """What the day close needs about one action: who it is for and whether it is a promise."""
     if a is None:
         return {"action_id": aid, "name": (known.get(aid) or {}).get("name"),
                 "url": (known.get(aid) or {}).get("url"), "found": False}
-    item = triage.from_action(a, set())
+    item = triage.from_action(a, set(), commitment_ids=commitment_ids)
     return {"action_id": aid, "name": item.name, "url": item.url, "quest_name": item.quest_name,
             "step_slug": item.step_slug, "due": item.due.isoformat() if item.due else None,
             "chase_due": item.step_slug == "waiting" and item.due is not None and item.due <= today,
@@ -324,8 +338,9 @@ def _brief(a: dict, known: dict, aid: int, today: date) -> dict:
 
 def cmd_close(args, day):
     cfg = df.read_config()
+    commitments = set(df.read_commitments())
     with metis_session() as token:
-        snap = metis_ops.snapshot(token, cfg, day)
+        snap = metis_ops.snapshot(token, cfg, day, commitment_ids=sorted(commitments))
     events, bad = df.read_events(day)
     done = set(snap["done_today_ids"])
     open_by_id = {a["id"]: a for a in snap["open"]}
@@ -339,9 +354,9 @@ def cmd_close(args, day):
     return {
         "metrics": day_metrics(events, done),
         "done_today_ids": sorted(done),
-        "planned_not_done": [_brief(open_by_id.get(a), known, a, day) for a in chosen if a not in done],
+        "planned_not_done": [_brief(open_by_id.get(a), known, a, day, commitments) for a in chosen if a not in done],
         # Promises to chase whose date has come, planned or not.
-        "chase_due": [_brief(a, known, a["id"], day) for a in snap["open"]
+        "chase_due": [_brief(a, known, a["id"], day, commitments) for a in snap["open"]
                       if a.get("step_slug") == "waiting" and a.get("follow_up_after")
                       and a["follow_up_after"][:10] <= day.isoformat()],
         "truncated": snap.get("done_truncated", snap["truncated"]),
@@ -404,11 +419,11 @@ def _collaborators(done: list, open_actions: list) -> list:
     return sorted(people.values(), key=lambda e: (-size(e), e["name"] or ""))
 
 
-def _quests(snap: dict, cfg: dict, done: list) -> list:
+def _quests(snap: dict, cfg: dict, done: list, focus_ids=frozenset()) -> list:
     out = []
     for q in snap["quests"]:
         out.append({
-            "quest_id": q["id"], "name": q.get("name"), "focus": (q.get("info_fields") or {}).get("focus") is True,
+            "quest_id": q["id"], "name": q.get("name"), "focus": q["id"] in focus_ids,
             "inbox": q["id"] == cfg.get("inbox_quest_id"), "stage": q.get("stage"),
             "done_this_week": sum(1 for a in done if a.get("quest_id") == q["id"]),
             "open_mine": sum(1 for a in snap["open"] if a.get("quest_id") == q["id"]),
@@ -421,9 +436,12 @@ def _quests(snap: dict, cfg: dict, done: list) -> list:
 def cmd_week(args, day):
     cfg = df.read_config()
     days = [day - timedelta(days=n) for n in range(WEEK_DAYS - 1, -1, -1)]
+    focus_week = df.read_focus(day)
+    commitments = df.read_commitments()
     with metis_session() as token:
         # A day early: finished_since counts from UTC midnight, and the days here are local.
-        snap = metis_ops.week_snapshot(token, cfg, days[0] - timedelta(days=1))
+        snap = metis_ops.week_snapshot(token, cfg, days[0] - timedelta(days=1),
+                                       commitment_ids=list(commitments), focus_quests=focus_week["quests"])
     done_by_day = {d: set() for d in days}
     done = []
     for a in snap["done"]:
@@ -467,7 +485,9 @@ def cmd_week(args, day):
                       for aid, n in planned_days.most_common() if n >= 2],
         "learnings": learnings,
         "done": [_ref(a) for a in done],
-        "quests": _quests(snap, cfg, done),
+        "quests": _quests(snap, cfg, done, {q["quest_id"] for q in focus_week["quests"]}),
+        "focus": focus_week,
+        "commitments": [{"action_id": aid, "name": c["name"]} for aid, c in commitments.items()],
         "collaborators": _collaborators(done, snap["open"]),
         "rules": df.read_rules(),
         "truncated": {"open": snap["open_truncated"], "done": snap["done_truncated"]},
@@ -475,31 +495,67 @@ def cmd_week(args, day):
     }
 
 
+def _named(values, key: str, label: str) -> list:
+    """A list of ids, or of {key: id, "name": ...} dicts, as (id, name) pairs."""
+    if values is None:
+        return []
+    if not isinstance(values, list):
+        raise UsageError(f"{label} must be a list")
+    out = []
+    for v in values:
+        if isinstance(v, dict):
+            v, name = v.get(key), v.get("name")
+        else:
+            name = None
+        if not isinstance(v, int) or isinstance(v, bool):
+            raise UsageError(f"{label} needs integer ids (or objects with an integer {key})")
+        out.append((v, name))
+    return out
+
+
 def cmd_focus(args, day):
+    """Set the focus quests of the week of --date. Pass the Monday of the week being planned."""
     body = _stdin()
     df.read_config()
-    on, off = _ids(body.get("set"), "set"), _ids(body.get("clear"), "clear")
+    on, off = _named(body.get("set"), "quest_id", "set"), [q for q, _ in _named(body.get("clear"), "quest_id", "clear")]
     if not on and not off:
-        raise UsageError("focus needs quest ids in set or clear")
-    if set(on) & set(off):
+        raise UsageError("focus needs quests in set or clear")
+    if {q for q, _ in on} & set(off):
         raise UsageError("a quest cannot be in both set and clear")
-    changed, errors = {"set": [], "cleared": []}, []
-    with metis_session() as token:
-        for qid, value in [(q, True) for q in on] + [(q, False) for q in off]:
-            try:
-                metis_ops.set_focus(token, qid, value)
-            except metis_api.REQUEST_ERRORS as error:
-                errors.append({"quest_id": qid, "error": metis_ops._error_text(error)})
-                continue
-            changed["set" if value else "cleared"].append(qid)
-            df.log_event(day, "focus_changed", quest_id=qid, focus=value)
-    return {**changed, "errors": errors}
+    result = df.write_focus(day, on, off)
+    for qid in result["added"]:
+        df.log_event(day, "focus_changed", quest_id=qid, focus=True, week=result["week"])
+    for qid in result["cleared"]:
+        df.log_event(day, "focus_changed", quest_id=qid, focus=False, week=result["week"])
+    return result
+
+
+def cmd_commitment(args, day):
+    """Add commitments ({action_id, name, to}) or clear them (action ids) in the local file."""
+    body = _stdin()
+    df.read_config()
+    add = body.get("set") or []
+    if not isinstance(add, list) or not all(isinstance(c, dict) for c in add):
+        raise UsageError("set must be a list of {action_id, name, to}")
+    for c in add:
+        if not isinstance(c.get("action_id"), int) or isinstance(c.get("action_id"), bool):
+            raise UsageError("each commitment needs an integer action_id")
+    off = [a for a, _ in _named(body.get("clear"), "action_id", "clear")]
+    if not add and not off:
+        raise UsageError("commitment needs set or clear")
+    result = df.set_commitments(day, add, off)
+    for aid in result["added"]:
+        df.log_event(day, "commitment_changed", action_id=aid, commitment=True)
+    for aid in result["cleared"]:
+        df.log_event(day, "commitment_changed", action_id=aid, commitment=False)
+    return result
 
 
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
+    "commitment": cmd_commitment,
 }
 
 

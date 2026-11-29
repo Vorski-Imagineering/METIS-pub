@@ -51,16 +51,28 @@ def _filter(key: str, value: str) -> str:
     return f"info_field={key}:{quote(str(value), safe='')}"
 
 
-def _open_actions(token: str) -> tuple:
-    """The caller's open actions, and the calendar-grouped response they came from."""
+def _open_actions(token: str, commitment_ids=()) -> tuple:
+    """The caller's open actions, and the calendar-grouped response they came from.
+
+    `commitment_ids` come from the local commitments file. The list is capped at 100 after
+    ordering (undated last), so a commitment missing from it is read on its own: an undated
+    promise must never fall off the bottom. Finished or deleted ones are left out.
+    """
     open_resp = call("/actions?responsible=me&group=calendar", token)
-    # The list is capped at 100 after ordering (undated last), so fetch commitments on
-    # their own: an undated promise must never fall off the bottom.
-    commits = call("/actions?responsible=me&" + _filter("commitment", "true"), token)
-    seen, merged = set(), []
-    for a in _items(open_resp) + _items(commits):
-        if a["id"] not in seen:
-            seen.add(a["id"])
+    merged = _items(open_resp)
+    seen = {a["id"] for a in merged}
+    for aid in commitment_ids:
+        if aid in seen:
+            continue
+        try:
+            a = _holon_as_action(token, aid)
+        except HTTPError as error:
+            if error.code not in (403, 404):
+                raise
+            error.close()
+            continue
+        if not a.get("finished"):
+            seen.add(aid)
             merged.append(a)
     return merged, open_resp
 
@@ -72,14 +84,12 @@ def _finished(token: str, since: date) -> tuple:
     return [a for a in _items(resp) if a.get("finished_at") and a.get("step_slug") != "retired"], resp
 
 
-def snapshot(token: str, cfg: dict, today: date) -> dict:
-    merged, open_resp = _open_actions(token)
-    quests = call("/quests?" + _filter("focus", "true"), token)
+def snapshot(token: str, cfg: dict, today: date, commitment_ids=()) -> dict:
+    merged, open_resp = _open_actions(token, commitment_ids)
     done, done_resp = _finished(token, today)
     return {
         "open": merged,
         "open_total": open_resp.get("total"),
-        "focus_quest_ids": [q["id"] for q in quests.get("items") or []],
         "done_today_ids": [a["id"] for a in done],
         "truncated": bool(open_resp.get("truncated")),
         "open_truncated": bool(open_resp.get("truncated")),
@@ -87,13 +97,14 @@ def snapshot(token: str, cfg: dict, today: date) -> dict:
     }
 
 
-def week_snapshot(token: str, cfg: dict, since: date) -> dict:
+def week_snapshot(token: str, cfg: dict, since: date, commitment_ids=(), focus_quests=()) -> dict:
     """What the weekly review needs from METIS: finished and open actions, and the quests to
-    review for focus (this week's focus quests, the holder's quests, and quests with open work)."""
-    merged, open_resp = _open_actions(token)
+    review for focus (the holder's quests and quests with open work, plus the local focus
+    quests, given as dicts {quest_id, name}, when METIS listed neither)."""
+    merged, open_resp = _open_actions(token, commitment_ids)
     done, done_resp = _finished(token, since)
     quests, seen = [], set()
-    sources = ["/quests?" + _filter("focus", "true"), f"/quests?held_by={cfg['holder_id']}", "/quests?filter=mine"]
+    sources = [f"/quests?held_by={cfg['holder_id']}", "/quests?filter=mine"]
     for path in sources:
         try:
             items = call(path, token).get("items") or []
@@ -107,12 +118,12 @@ def week_snapshot(token: str, cfg: dict, since: date) -> dict:
             if q["id"] not in seen:
                 seen.add(q["id"])
                 quests.append(q)
+    for f in focus_quests:
+        if f["quest_id"] not in seen:
+            seen.add(f["quest_id"])
+            quests.append({"id": f["quest_id"], "name": f.get("name")})
     return {"open": merged, "done": done, "quests": quests,
             "open_truncated": bool(open_resp.get("truncated")), "done_truncated": bool(done_resp.get("truncated"))}
-
-
-def set_focus(token: str, quest_id: int, focus: bool) -> dict:
-    return call(f"/holons/{quest_id}/update", token, body={"info_fields": {"focus": focus}})
 
 
 def _bulk_add(token: str, cfg: dict, action_id: int, people: list) -> dict:
@@ -173,7 +184,8 @@ def _steps(action_id: int, spec: dict, existing=None) -> list:
     have_fields = (existing or {}).get("info_fields") or {}
     have_people = {(p.get("id"), p.get("step_slug")) for p in (existing or {}).get("people") or []}
     steps = []
-    fields = {k: spec[k] for k in ("commitment", "source_link") if spec.get(k)}
+    # A commitment is the user's own marker, kept in the local commitments file, not here.
+    fields = {k: spec[k] for k in ("source_link",) if spec.get(k)}
     if existing:
         fields = {k: v for k, v in fields.items() if have_fields.get(k) != v}
     if fields:

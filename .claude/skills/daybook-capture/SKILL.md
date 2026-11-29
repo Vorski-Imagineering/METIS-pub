@@ -19,21 +19,24 @@ Read `../daybook-setup/references/rules.md` first.
 2. **Write the action's name as its next step.** Decide:
    - the quest: Inbox if unsure (omit `parent_id`). Find quests with `GET /quests`.
    - the people: `GET /search?q=<name>&types=person`, each with a step.
-   - `commitment`, if the user promised it to someone.
+   - `commitment`, if the user promised it to someone, with `promised_to` naming them. It is
+     kept in the private `commitments.md`, not in METIS, because it is the user's own marker.
+     Also link the person at `promised-to-them`.
    - `waiting` and `due` = the chase date, if someone promised it to the user.
    - `due`, only if there's a real deadline.
 3. **Show it in one line** and wait for a yes, for example:
    `Waiting on Mark Bates: "Mark: send the venue budget" · Inbox · chase Fri 4 Dec · source: email`
 4. **Run `capture`** with the spec:
    ```json
-   {"name": "...", "parent_id": 123, "commitment": true, "source_link": "https://...",
+   {"name": "...", "parent_id": 123, "commitment": true, "promised_to": "Ana Silva",
+    "source_link": "https://...",
     "people": [{"person_id": 9, "step": "waiting-on-them"}],
     "due": "2026-12-04", "waiting": true, "note": "From Mark's email of 28 Nov"}
    ```
 5. **Report the result:**
    - `created`: give the link.
    - `duplicate` with `finished: false`: "That's already in METIS", with the link. Any details
-     that were missing (`completed`: 2 fields, 3 people, 4 stage or date) have now been added.
+     that were missing (`completed`: 2 source link, 3 people, 4 stage or date) have now been added.
      Nothing new was made.
    - `duplicate` with `finished: true`: it matches an action that is already done or dropped
      (`step_slug`). Say so, and ask: create it again as new work (rerun with
