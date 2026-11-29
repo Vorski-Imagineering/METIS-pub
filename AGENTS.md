@@ -99,10 +99,14 @@ When reading a Fathom call page and adding its content as a note or message, alw
 
 ## Browser automation
 
-LinkedIn and Google Docs browser workflows require the live Claude in Chrome connector
-(`mcp__claude-in-chrome__*`). See `CLAUDE.md` for the connector details. If it is
-unavailable, report that limit. Never fetch or scrape these pages through web search or
-an HTTP client.
+LinkedIn and Google Docs browser workflows require the current client's live Chrome
+connector: Claude in Chrome (`mcp__claude-in-chrome__*`) in Claude Code, or Codex's Chrome
+connector through `mcp__cua_repl` in Codex. Follow that connector's supported APIs and
+restrictions; Claude-specific extraction/injection scripts are not automatically portable
+to Codex. If the current client's connector is unavailable, report that limit. Never fetch
+or scrape these pages through web search or an HTTP client. See `CLAUDE.md` for Claude
+connector details and `automation/metis/organisation-profile/README.md` for the shared
+organization research workflow.
 
 ## Be a respectful automation client
 
