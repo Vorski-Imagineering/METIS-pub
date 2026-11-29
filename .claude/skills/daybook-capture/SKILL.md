@@ -24,6 +24,8 @@ Read `../daybook-setup/references/rules.md` first.
      kept in the private `commitments.md`, not in METIS, because it is the user's own marker.
      Also link the person at `promised-to-them`.
    - `waiting` and `due` = the chase date, if someone promised it to the user.
+   - `responsible_person_id`, if it is someone else's work, not the user's (see the rules:
+     "Work that belongs to someone else"). Show the owner in the one-line summary.
    - `due`, only if there's a real deadline.
 3. **Show it in one line** and wait for a yes, for example:
    `Waiting on Mark Bates: "Mark: send the venue budget" · Inbox · chase Fri 4 Dec · source: email`
@@ -34,6 +36,8 @@ Read `../daybook-setup/references/rules.md` first.
     "people": [{"person_id": 9, "step": "waiting-on-them"}],
     "due": "2026-12-04", "waiting": true, "note": "From Mark's email of 28 Nov"}
    ```
+   For a teammate's action: `{"name": "Do the year-close accounting", "parent_id": 123,
+    "responsible_person_id": 773}`.
 5. **Report the result:**
    - `created`: give the link.
    - `duplicate` with `finished: false`: "That's already in METIS", with the link. Any details

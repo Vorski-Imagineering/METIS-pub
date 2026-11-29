@@ -130,6 +130,23 @@ class MetisOpsTests(unittest.TestCase):
         self.assertEqual(fake.calls[0][1]["parent_id"], 2325)
         self.assertEqual(out["status"], "created")
 
+    def test_capture_for_someone_else_sets_responsible(self):
+        fake = FakeApi({"id": 6, "slug": "y"})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.capture("t", CFG, {"name": "Christine: do the year-close accounting",
+                                         "responsible_person_id": 773})
+        self.assertEqual(fake.calls[0][1]["responsible_person_id"], 773)
+
+    def test_capture_for_self_omits_responsible(self):
+        fake = FakeApi({"id": 6, "slug": "y"})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.capture("t", CFG, {"name": "x", "responsible_person_id": CFG["person_id"]})
+        self.assertNotIn("responsible_person_id", fake.calls[0][1])
+
+    def test_capture_rejects_bad_responsible(self):
+        with self.assertRaises(ValueError):
+            metis_ops.capture("t", CFG, {"name": "x", "responsible_person_id": "Christine"})
+
     def test_capture_duplicate_uses_conflict_ids(self):
         fake = FakeApi(http_error(409, b'{"code":"duplicate","existing_holon_ids":[4]}'),
                        grouped({"id": 4, "name": "x", "url": "/a/4"}))

@@ -242,6 +242,9 @@ def capture(token: str, cfg: dict, spec: dict) -> dict:
     if not name:
         raise ValueError("an action needs a name: its next step")
     _check_people(spec.get("people") or [])
+    owner = spec.get("responsible_person_id")
+    if owner is not None and (not isinstance(owner, int) or isinstance(owner, bool)):
+        raise ValueError("responsible_person_id must be an integer Person id")
     parent = spec.get("parent_id") or cfg["inbox_quest_id"]
     if spec.get("source_link") and not spec.get("allow_duplicate"):
         # In every quest, not only `parent`: the action may have moved out of the Inbox since.
@@ -252,6 +255,9 @@ def capture(token: str, cfg: dict, spec: dict) -> dict:
     body = {"parent_id": parent, "type_slug": "action", "name": name}
     if spec.get("description_html"):
         body["description_html"] = spec["description_html"]
+    if owner is not None and owner != cfg.get("person_id"):
+        # Work for someone else: they are accountable, and it leaves the user's own list.
+        body["responsible_person_id"] = owner
     if spec.get("allow_duplicate"):
         body["allow_duplicate"] = True
     try:

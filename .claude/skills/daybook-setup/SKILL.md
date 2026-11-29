@@ -55,7 +55,8 @@ folder, never in this repository.
      Confirm the ids with the user before you create anything.
 2. **Interview, one area at a time**, in plain conversation. Don't fire a questionnaire:
    1. Projects: name, the outcome it is for, where it stands, what's next.
-   2. People: who is involved in each, and who the core collaborators are.
+   2. People: who is involved in each, who the core collaborators are, and which parts of each
+      plan are someone else's to do (those actions are assigned to them, not the user).
    3. Promises: what they're waiting on from others (and since when), and what they promised others.
    4. Recurring work and anything due soon, with real dates only.
    5. Working pattern: hours, when energy is high or low, and the meetings that fill the day.

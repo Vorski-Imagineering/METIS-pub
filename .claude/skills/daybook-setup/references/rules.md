@@ -41,6 +41,13 @@ Never open `.env` or print credentials. The CLI logs in itself.
   The person does not need a METIS login.
 - **Something someone promised you:** the action is at stage Waiting, the user is responsible,
   the person is linked at `waiting-on-them`, and the due date is **when to chase**.
+- **Work that belongs to someone else:** users also capture actions for teammates, such as
+  their part of a shared plan. Pass `responsible_person_id` with that person's id. They own it,
+  it shows on their METIS worklist, and it stays off the user's daily plan. The person needs a
+  METIS user account (the API returns a 400 otherwise): if they have none, say so and offer to
+  keep the action with the user and link the person at `involved`. Assigning isn't waiting: if
+  the user depends on the result, capture a separate Waiting action of their own with a chase
+  date. Name the action as the next step, not after the person ("Do the year-close accounting").
 - **Something the user promised:** set `commitment: true` (with `promised_to`) and link the
   person at `promised-to-them`. Commitments are the user's own marker: they live in the private
   `commitments.md`, never on the METIS action, and are cleared when the action is recorded as
