@@ -2,6 +2,11 @@
 
 Query the METIS API from Codex or Claude Code. Use natural language to search people and holons, browse worklists, and record relationship updates through `/api/v1/`.
 
+To turn an organization's website into a public profile for The Gathering, use
+`$organisation-profile` in Codex or the `organisation-profile` skill in Claude Code.
+The [profile workflow and synthesis prompt](organisation-profile/README.md) cover research,
+editorial quality, rich text and saving the entry to METIS.
+
 ---
 
 ## What this does

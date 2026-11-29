@@ -22,6 +22,7 @@
 - [Automation](automation/index.md)
     - [LinkedIn automation](automation/linkedin-automation/index.md)
     - [METIS API](automation/metis/index.md)
+    - [Organisation profiles](automation/metis/organisation-profile/index.md)
     - [Sola import](automation/sola-import/index.md)
     - [regenworld.net sync](automation/regenworld-sync/index.md)
     - [Google Sheets](automation/google-sheets/index.md)

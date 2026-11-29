@@ -2,6 +2,12 @@
 
 Read with the main `metis` skill. Notes for writing Organisations, Camps and Experiences.
 
+For a public organization profile synthesized from a website, use the
+`organisation-profile` skill and `automation/metis/organisation-profile/README.md`.
+Its public copy should introduce the organization directly; source checks and METIS
+record decisions belong in the editorial handoff. The existing `description` accepts
+sanitized rich-text HTML on both create and update; no new rich-text field is needed.
+
 - **Creating holons of any class: `POST /holons`** with `metis_class` + `parent_id` (gatherings,
   `the-gathering-2027`, camps, experiences, quests…). First call `GET /holons/{parent}/creatable`,
   which lists the classes allowed under that parent, each with its journeys, `default_step` and
