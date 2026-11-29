@@ -21,6 +21,11 @@ Shared automation lives in `automation/` and `scripts/`. Keep client entry point
 `.agents/skills/` for Codex and `.claude/` for Claude Code. The public docs in
 `docs-pub/` are synced from METIS. See `CONTRIBUTING.md` for local verification.
 
+Write documentation once, in Markdown, next to the code it describes, with diagrams as
+Mermaid blocks or SVG files. Don't keep a parallel HTML, slide or Google Doc copy. A page
+made to show people is a dated snapshot, not a source. See `DOCS-CONVENTIONS.md` → One
+source: Markdown.
+
 Keep credentials and session tokens out of chat and tool output. Read METIS credentials
 inside a local client process. See `automation/metis/README.md` for setup.
 

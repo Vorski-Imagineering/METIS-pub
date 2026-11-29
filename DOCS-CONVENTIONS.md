@@ -82,6 +82,41 @@ of the vocabulary would have to agree with the first with nothing checking it. A
 wouldn't group at least three pages that are *far apart in the nav*, it isn't earning its
 place.
 
+## One source: Markdown
+
+Every document in this repository is written once, in Markdown, and kept next to the code it
+describes. GitHub renders it, the docs site builds from it, and a commit that changes the code
+changes the doc in the same diff.
+
+- **Don't keep a second copy in another format.** An HTML page, a slide deck or a Google Doc
+  that repeats a Markdown page drifts out of date with no one checking it. Pick the Markdown
+  page and delete the other copy.
+- **HTML pages are snapshots.** A one-off page made to show people something (a proposal to
+  review, a concept page, a demo) is fine. It is dated, not maintained, and nothing in the repo
+  treats it as the source. Once its content becomes how the system works, write it up here in
+  Markdown and leave the HTML as a snapshot, or delete it.
+- **A polished page for people is generated from the Markdown** when it's needed, not edited
+  as a parallel copy.
+
+### Diagrams
+
+Draw diagrams in the Markdown itself, so they change in the same diff as the text:
+
+- **Mermaid** for flowcharts, sequences, states and simple structures. Write a fenced block
+  tagged `mermaid`. It renders on GitHub and on the docs site.
+
+  ````markdown
+  ```mermaid
+  flowchart LR
+      You -->|talk| Agent --> METIS
+  ```
+  ````
+
+- **SVG** next to the page for anything Mermaid can't draw well. Link it with a relative path
+  (`![Day flow](day-flow.svg)`) and keep the SVG's source file alongside it if it was made in
+  another tool.
+- **No screenshots of diagrams.** A picture of a diagram can't be diffed or edited.
+
 ## Writing a page
 
 The IRIS job pages are the model to copy. Every one of them opens with the same key-value
