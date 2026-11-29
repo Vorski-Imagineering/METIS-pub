@@ -26,6 +26,7 @@
     - [regenworld.net sync](automation/regenworld-sync/index.md)
     - [Google Sheets](automation/google-sheets/index.md)
     - [Daybook](automation/daybook/index.md)
+        - [Manual](automation/daybook/manual/index.md)
 - [Tags](tags.md)
 - Project
     - [Contributing](CONTRIBUTING.md)

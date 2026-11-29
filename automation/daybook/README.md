@@ -11,6 +11,8 @@ You ⇄ Claude / Codex ── daybook skills ── daybook.py ─┬─ METIS (
                                                       └─ your private Daybook folder
 ```
 
+For a plain-language guide to using it, see the [Daybook manual](manual/README.md).
+
 ## The daily rhythm
 
 | Skill | Say | What happens |
