@@ -308,6 +308,112 @@ class CliTests(unittest.TestCase):
         self.assertEqual(df.estimates({})["defaulted"], ["action", "chase"])
         self.assertEqual(df.estimates({"time": df.DEFAULT_RULES["time"]})["defaulted"], [])
 
+    def week_snapshot(self, **kw):
+        ana = {"id": 9, "name": "Ana", "step_slug": "promised-to-them"}
+        mark = {"id": 8, "name": "Mark", "step_slug": "waiting-on-them"}
+        snap = {"open": [action(2, "Other", quest_id=50, people=[ana]),
+                         action(4, "Mark: venue budget", step_slug="waiting", follow_up_after="2026-12-02",
+                                quest_id=50, people=[mark])],
+                "done": [dict(action(1, "Commit thing", quest_id=50, people=[dict(ana, step_slug="involved")]),
+                              step_slug="done", finished_at="2026-11-30T12:00:00+00:00"),
+                         dict(action(6, "Unplanned win", quest_id=51), step_slug="done",
+                              finished_at="2026-11-29T12:00:00Z"),
+                         dict(action(7, "Too old"), step_slug="done", finished_at="2026-11-20T12:00:00+00:00")],
+                "quests": [{"id": 51, "name": "Book", "info_fields": {}, "done": 3, "total": 9},
+                           {"id": 50, "name": "Venue", "info_fields": {"focus": True}, "done": 4, "total": 6},
+                           {"id": 2325, "name": "Inbox", "info_fields": {}}],
+                "open_truncated": False, "done_truncated": True}
+        snap.update(kw)
+        return snap
+
+    def test_week_aggregates_days_reasons_learnings_quests_and_people(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):
+            self.run_cli("propose", "--minutes", "90")
+        self.run_cli("commit-plan", body=json.dumps({"today": [1, 2], "not_today": [3], "reasons": {"3": "Blocked"}}))
+        self.run_cli("event", body=json.dumps({"kind": "day_rating", "level": 4}))
+        self.run_cli("note", body=json.dumps({"section": "Energy", "lines": ["- close: 3"], "level": 3}))
+        self.run_cli("note", body=json.dumps({"section": "Learnings", "lines": ["- Calls run long."]}))
+        # An earlier day of the week, written by hand: a log and a day file with a reason edited in.
+        earlier = date(2026, 11, 26)
+        df.log_event(earlier, "proposed", action_id=2, estimate_min=30)
+        df.log_event(earlier, "chosen", action_id=2, estimate_min=30)
+        df.log_event(earlier, "proposed", action_id=5, estimate_min=30)
+        df.log_event(earlier, "dropped", action_id=5, reason=None)
+        df.log_event(earlier, "finished", action_id=2, estimate_min=30, actual_min=60)
+        df.log_event(earlier, "day_rating", level=2)
+        df.replace_section(earlier, "Not today", ["- Fix the site (#5) https://x/5: blocked"])
+        with patch.object(daybook.metis_ops, "week_snapshot", return_value=self.week_snapshot()) as snap:
+            status, out = self.run_cli("week")
+        self.assertEqual(status, 0)
+        self.assertEqual(snap.call_args.args[2], date(2026, 11, 23))
+        self.assertEqual((out["start"], out["end"]), ("2026-11-24", "2026-11-30"))
+        self.assertEqual([d["date"] for d in out["days"]][0], "2026-11-24")
+        self.assertEqual(len(out["days"]), 7)
+        today = out["days"][-1]
+        self.assertEqual((today["chosen"], today["planned_done"], today["day_rating"]), (2, 1, 4))
+        self.assertEqual(out["days"][-2]["unplanned_done"], 1)
+        self.assertFalse(out["days"][0]["day_file"] or out["days"][0]["logged"])
+        week = out["week"]
+        self.assertEqual((week["chosen"], week["planned_done"], week["done"]), (3, 1, 2))
+        self.assertAlmostEqual(week["hit_rate"], 1 / 3)
+        self.assertEqual((week["estimate_ratio"], week["day_rating_mean"], week["energy_mean"]), (2.0, 3.0, 3.0))
+        self.assertEqual([(d["action_id"], d["name"], d["reason"]) for d in out["dropped"]],
+                         [(5, None, "blocked"), (3, "Third", "Blocked")])
+        self.assertEqual(out["dropped_reasons"], [["blocked", 2]])
+        self.assertEqual([(r["action_id"], r["days_planned"], r["done"]) for r in out["replanned"]], [(2, 2, False)])
+        self.assertEqual(out["learnings"], [{"date": "2026-11-30", "text": "- Calls run long."}])
+        self.assertEqual([a["action_id"] for a in out["done"]], [1, 6])
+        self.assertEqual([(q["quest_id"], q["focus"], q["done_this_week"], q["open_mine"], q["inbox"])
+                          for q in out["quests"]],
+                         [(50, True, 1, 2, False), (51, False, 1, 0, False), (2325, False, 0, 0, True)])
+        ana, mark = out["collaborators"]
+        self.assertEqual((ana["name"], [a["action_id"] for a in ana["done_this_week"]],
+                          [a["action_id"] for a in ana["promised_to_them"]]), ("Ana", [1], [2]))
+        self.assertEqual((mark["name"], mark["waiting_on_them"][0]["due"]), ("Mark", "2026-12-02"))
+        self.assertIn("how-i-choose", out["rules"])
+        self.assertEqual(out["truncated"], {"open": False, "done": True})
+        self.assertFalse((Path(self.tmp.name) / "days" / "2026-11-24.md").exists())
+
+    def test_week_with_an_empty_week_gives_nones_not_errors(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "week_snapshot",
+                          return_value=self.week_snapshot(open=[], done=[], quests=[])):
+            status, out = self.run_cli("week")
+        self.assertEqual(status, 0)
+        self.assertEqual((out["week"]["chosen"], out["week"]["hit_rate"], out["week"]["day_rating_mean"]),
+                         (0, None, None))
+        self.assertEqual((out["dropped"], out["learnings"], out["collaborators"]), ([], [], []))
+
+    def test_week_needs_config(self):
+        status, out = self.run_cli("week")
+        self.assertEqual(status, 2)
+
+    def test_focus_sets_and_clears_and_logs(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "set_focus", return_value={}) as setf:
+            status, out = self.run_cli("focus", body=json.dumps({"set": [50], "clear": [51]}))
+        self.assertEqual(status, 0)
+        self.assertEqual([c.args for c in setf.call_args_list], [("tok", 50, True), ("tok", 51, False)])
+        self.assertEqual((out["set"], out["cleared"], out["errors"]), ([50], [51], []))
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual([(e["quest_id"], e["focus"]) for e in events], [(50, True), (51, False)])
+
+    def test_focus_reports_a_failed_quest_and_carries_on(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "set_focus", side_effect=[ValueError("bad key"), {}]):
+            status, out = self.run_cli("focus", body=json.dumps({"set": [50, 52]}))
+        self.assertEqual(status, 0)
+        self.assertEqual((out["set"], [e["quest_id"] for e in out["errors"]]), ([52], [50]))
+
+    def test_focus_refuses_bad_input_without_calling_metis(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "set_focus") as setf:
+            for body in ({}, {"set": [50], "clear": [50]}, {"set": ["50"]}):
+                status, _ = self.run_cli("focus", body=json.dumps(body))
+                self.assertEqual(status, 1, body)
+        setf.assert_not_called()
+
     def test_bad_stdin_json_exits_1(self):
         self.init()
         status, out = self.run_cli("capture", body="{not json")

@@ -22,8 +22,9 @@ For a plain-language guide to using it, see the [Daybook manual](manual/README.m
 | `daybook-morning` | "plan my day" | Proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. |
 | `daybook-focus` | "start" | One action at a time. Say what happened and it records it, then moves on. |
 | `daybook-close` | "close the day" | Done against planned, updates on promises that slipped, energy, a diary line, and one to three learnings. |
+| `daybook-weekly` | "weekly review" | Once a week: the week's numbers and patterns, rule changes on your yes, next week's two or three focus quests, and optional drafts of updates to collaborators. |
 
-Codex has the same five skills (`$daybook-setup` and so on), backed by the same files.
+Codex has the same six skills (`$daybook-setup` and so on), backed by the same files.
 
 ## How work is modelled in METIS
 
@@ -91,5 +92,7 @@ missing.
 | `event` | `{"kind": "day_rating", "level": 4}` |
 | `close` | (none). Returns metrics, `done_today_ids`, `planned_not_done` and `chase_due`, each item with its name, url, `commitment`, `promised_to` and `waiting_on`. |
 | `rule` | `{"name": "energy", "text": "# Energy\n\nWork 9–17, deep work before noon."}` (replaces one `learned/` file, on the user's yes) |
+| `week` | (none). The seven days ending `--date` (default today): `week` totals and per-day `days` metrics, `dropped` with reasons, `replanned`, `learnings`, `done`, `quests` (focus, Inbox, done this week, open), `collaborators` (done together, promised, waiting on), and the current `rules`. Reads only. |
+| `focus` | `{"set": [2273], "clear": [2280]}` (sets or clears `focus` on quests, on the user's yes; returns `set`, `cleared` and `errors`) |
 
 Run the tests with `python3 -m unittest discover -s automation/daybook/tests`.

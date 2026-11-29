@@ -15,7 +15,7 @@ SECTIONS = ("Plan", "Not today", "Blocks", "Log", "Energy", "Review", "Diary", "
 EVENT_KINDS = {
     "proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred",
     "waiting", "energy", "captured", "sweep_accepted", "sweep_rejected", "day_rating",
-    "learning",
+    "learning", "focus_changed",
 }
 
 DEFAULT_RULES = {
@@ -89,6 +89,21 @@ def section_lines(day: date, section: str) -> list:
     start = rows.index(heading) + 1
     end = next((i for i in range(start, len(rows)) if rows[i].startswith("## ")), len(rows))
     return [r for r in rows[start:end] if r.strip()]
+
+
+def read_sections(day: date):
+    """Every section's non-blank lines, without creating the file; None when the day has no file."""
+    path = _day_file(day)
+    if not path.exists():
+        return None
+    out, current = {}, None
+    for row in path.read_text(encoding="utf-8").split("\n"):
+        if row.startswith("## "):
+            current = row[3:].strip()
+            out.setdefault(current, [])
+        elif current is not None and row.strip():
+            out[current].append(row)
+    return out
 
 
 def replace_section(day: date, section: str, lines: list) -> None:

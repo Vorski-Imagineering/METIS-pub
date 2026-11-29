@@ -51,29 +51,68 @@ def _filter(key: str, value: str) -> str:
     return f"info_field={key}:{quote(str(value), safe='')}"
 
 
-def snapshot(token: str, cfg: dict, today: date) -> dict:
+def _open_actions(token: str) -> tuple:
+    """The caller's open actions, and the calendar-grouped response they came from."""
     open_resp = call("/actions?responsible=me&group=calendar", token)
     # The list is capped at 100 after ordering (undated last), so fetch commitments on
     # their own: an undated promise must never fall off the bottom.
     commits = call("/actions?responsible=me&" + _filter("commitment", "true"), token)
-    quests = call("/quests?" + _filter("focus", "true"), token)
-    done_resp = call(f"/actions?responsible=me&finished=all&finished_since={today.isoformat()}", token)
     seen, merged = set(), []
     for a in _items(open_resp) + _items(commits):
         if a["id"] not in seen:
             seen.add(a["id"])
             merged.append(a)
+    return merged, open_resp
+
+
+def _finished(token: str, since: date) -> tuple:
+    """Actions the caller finished since `since` (UTC), retired ones left out, and the response."""
+    resp = call(f"/actions?responsible=me&finished=all&finished_since={since.isoformat()}", token)
+    # Retired is a finished step too, but dropping work is not a win.
+    return [a for a in _items(resp) if a.get("finished_at") and a.get("step_slug") != "retired"], resp
+
+
+def snapshot(token: str, cfg: dict, today: date) -> dict:
+    merged, open_resp = _open_actions(token)
+    quests = call("/quests?" + _filter("focus", "true"), token)
+    done, done_resp = _finished(token, today)
     return {
         "open": merged,
         "open_total": open_resp.get("total"),
         "focus_quest_ids": [q["id"] for q in quests.get("items") or []],
-        # Retired is a finished step too, but dropping work is not a win.
-        "done_today_ids": [a["id"] for a in _items(done_resp)
-                           if a.get("finished_at") and a.get("step_slug") != "retired"],
+        "done_today_ids": [a["id"] for a in done],
         "truncated": bool(open_resp.get("truncated")),
         "open_truncated": bool(open_resp.get("truncated")),
         "done_truncated": bool(done_resp.get("truncated")),
     }
+
+
+def week_snapshot(token: str, cfg: dict, since: date) -> dict:
+    """What the weekly review needs from METIS: finished and open actions, and the quests to
+    review for focus (this week's focus quests, the holder's quests, and quests with open work)."""
+    merged, open_resp = _open_actions(token)
+    done, done_resp = _finished(token, since)
+    quests, seen = [], set()
+    sources = ["/quests?" + _filter("focus", "true"), f"/quests?held_by={cfg['holder_id']}", "/quests?filter=mine"]
+    for path in sources:
+        try:
+            items = call(path, token).get("items") or []
+        except HTTPError as error:
+            # held_by answers 400 when the holder has no quest the caller can see.
+            if error.code != 400 or "held_by" not in path:
+                raise
+            error.close()
+            items = []
+        for q in items:
+            if q["id"] not in seen:
+                seen.add(q["id"])
+                quests.append(q)
+    return {"open": merged, "done": done, "quests": quests,
+            "open_truncated": bool(open_resp.get("truncated")), "done_truncated": bool(done_resp.get("truncated"))}
+
+
+def set_focus(token: str, quest_id: int, focus: bool) -> dict:
+    return call(f"/holons/{quest_id}/update", token, body={"info_fields": {"focus": focus}})
 
 
 def _bulk_add(token: str, cfg: dict, action_id: int, people: list) -> dict:

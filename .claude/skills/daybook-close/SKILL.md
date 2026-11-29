@@ -36,6 +36,7 @@ Read `../daybook-setup/references/rules.md` first.
 
    Keep the ones the user agrees with or rewrites. Append each to `Learnings` with `note`, and
    log `event` `{"kind": "learning", "text": "..."}`. Don't change the `learned/` files on your
-   own. If the user asks to make a learning a rule now, follow the learned-rules line in
+   own: the weekly review (`daybook-weekly`) weighs the week's learnings and proposes rule
+   changes. If the user asks to make a learning a rule now, follow the learned-rules line in
    `rules.md` (`rule`, after showing the new text).
 5. **Close** with a one-line summary of the day's progress (done count, and quests that moved).

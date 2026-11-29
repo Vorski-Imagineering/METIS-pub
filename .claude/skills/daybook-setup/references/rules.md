@@ -49,9 +49,10 @@ Never open `.env` or print credentials. The CLI logs in itself.
   whenever there is one.
 - **Real dates only:** set a due date only for an external deadline or a chase date. Deferring
   never sets or moves a date. Undated work cannot go overdue, and that is the point.
-- **Focus:** two or three quests carry `focus: true` for the week. There is no weekly review
-  skill yet, so change them only when the user asks: show which quests gain or lose focus, then
-  on a yes `POST /holons/{quest_id}/update` with `{"info_fields": {"focus": true}}` (or `false`).
+- **Focus:** two or three quests carry `focus: true` for the week. The weekly review
+  (`daybook-weekly`) proposes them. At other times, change them only when the user asks: show
+  which quests gain or lose focus, then on a yes run `focus`
+  `{"set": [quest ids], "clear": [quest ids]}`.
 
 ## Behaviour
 
@@ -61,8 +62,9 @@ Never open `.env` or print credentials. The CLI logs in itself.
 - **Log as you go.** The CLI logs most events itself. Log the rest with `event`
   (`started`, `sweep_accepted`, `sweep_rejected`, `day_rating`, `learning`).
 - **The learned rules** in `learned/` are read at the start of planning skills. Candidate
-  learnings go in the day file. There is no weekly review skill yet, so change a rule file only
-  when the user asks: show its full new text, and on a yes run `rule`
+  learnings go in the day file. The weekly review (`daybook-weekly`) turns them into rule
+  changes. At other times, change a rule file only when the user asks. Either way, show its
+  full new text, and on a yes run `rule`
   `{"name": "energy", "text": "# Energy\n\n..."}` (names: `how-i-choose`, `time`, `energy`,
   `sweeps`, `promises`). It replaces the whole file and returns the old text.
 - **Keep personal data out of the repo.** Names, diary, energy, rules and judgements about

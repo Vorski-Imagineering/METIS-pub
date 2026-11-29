@@ -15,14 +15,17 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   close         the day's review: metrics, done, planned but not done, chases due
   rule          (stdin) replace one learned/ rule file, on the user's yes
   next          the focus run's next planned item, and progress so far
+  week          the weekly review: the 7 days to --date, quests to review, collaborators
+  focus         (stdin) set or clear `focus` on quests, on the user's yes
 """
 
 import argparse
 import json
 import re
 import sys
+from collections import Counter
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,7 +36,7 @@ import daybook_files as df  # noqa: E402
 import metis_api  # noqa: E402
 import metis_ops  # noqa: E402
 import triage  # noqa: E402
-from metrics import day_metrics  # noqa: E402
+from metrics import day_metrics, week_metrics  # noqa: E402
 
 CONFIG_KEYS = ("holder_id", "inbox_quest_id", "person_id", "people_journey")
 OUTCOME_EVENTS = {"done": "finished", "waiting": "waiting", "retired": "skipped", "todo": "deferred"}
@@ -346,10 +349,157 @@ def cmd_close(args, day):
     }
 
 
+WEEK_DAYS = 7
+PERSON_LISTS = {"waiting-on-them": "waiting_on_them", "promised-to-them": "promised_to_them"}
+
+
+def _local_date(stamp):
+    """The local calendar date of an ISO timestamp; a stamp without an offset is taken as UTC."""
+    try:
+        moment = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone().date()
+
+
+def _ref(a: dict) -> dict:
+    return {"action_id": a["id"], "name": a.get("name"), "url": a.get("url"), "quest_name": a.get("quest_name")}
+
+
+def _not_today_reasons(lines: list) -> dict:
+    """The reason written after each `Not today` line's `(#id)` tag (and its url), by id."""
+    out = {}
+    for line in lines:
+        aid = _tagged_id(line)
+        if aid is None:
+            continue
+        tag = f"(#{aid})"
+        reason = line[line.rindex(tag) + len(tag):].partition(": ")[2].strip()
+        if reason:
+            out[aid] = reason
+    return out
+
+
+def _collaborators(done: list, open_actions: list) -> list:
+    """Each person linked to work done this week or still open, with what is shared with them."""
+    people = {}
+
+    def entry(p):
+        key = p.get("id") or p.get("name")
+        return people.setdefault(key, {"person_id": p.get("id"), "name": p.get("name"), "done_this_week": [],
+                                       "promised_to_them": [], "waiting_on_them": [], "involved_open": []})
+
+    for a in done:
+        for p in a.get("people") or []:
+            entry(p)["done_this_week"].append(_ref(a))
+    for a in open_actions:
+        due = (a.get("follow_up_after") or "")[:10] or None
+        for p in a.get("people") or []:
+            entry(p)[PERSON_LISTS.get(p.get("step_slug"), "involved_open")].append(dict(_ref(a), due=due))
+
+    def size(e):
+        return sum(len(e[k]) for k in ("done_this_week", "promised_to_them", "waiting_on_them", "involved_open"))
+    return sorted(people.values(), key=lambda e: (-size(e), e["name"] or ""))
+
+
+def _quests(snap: dict, cfg: dict, done: list) -> list:
+    out = []
+    for q in snap["quests"]:
+        out.append({
+            "quest_id": q["id"], "name": q.get("name"), "focus": (q.get("info_fields") or {}).get("focus") is True,
+            "inbox": q["id"] == cfg.get("inbox_quest_id"), "stage": q.get("stage"),
+            "done_this_week": sum(1 for a in done if a.get("quest_id") == q["id"]),
+            "open_mine": sum(1 for a in snap["open"] if a.get("quest_id") == q["id"]),
+            "done": q.get("done"), "total": q.get("total"), "overdue": q.get("overdue"),
+            "next_due": q.get("next_due"), "last_moved": q.get("last_moved"),
+        })
+    return sorted(out, key=lambda q: (not q["focus"], -q["done_this_week"], -q["open_mine"], q["name"] or ""))
+
+
+def cmd_week(args, day):
+    cfg = df.read_config()
+    days = [day - timedelta(days=n) for n in range(WEEK_DAYS - 1, -1, -1)]
+    with metis_session() as token:
+        # A day early: finished_since counts from UTC midnight, and the days here are local.
+        snap = metis_ops.week_snapshot(token, cfg, days[0] - timedelta(days=1))
+    done_by_day = {d: set() for d in days}
+    done = []
+    for a in snap["done"]:
+        finished_on = _local_date(a["finished_at"])
+        if finished_on in done_by_day:
+            done_by_day[finished_on].add(a["id"])
+            done.append(a)
+    names = {a["id"]: a.get("name") for a in snap["open"] + done}
+    per_day, dropped, learnings, planned_days, bad_total = [], [], [], Counter(), 0
+    for d in days:
+        events, bad = df.read_events(d)
+        bad_total += bad
+        sections = df.read_sections(d)
+        for aid, item in _proposal(d).items():
+            names.setdefault(aid, item.get("name"))
+        per_day.append({"date": d.isoformat(), "weekday": d.strftime("%A"), "logged": bool(events),
+                        "day_file": sections is not None, **day_metrics(events, done_by_day[d]),
+                        "diary": (sections or {}).get("Diary", [])})
+        state = _plan_state(events)
+        planned_days.update(aid for aid, s in state.items() if s == "chosen")
+        written = _not_today_reasons((sections or {}).get("Not today", []))
+        logged = {e["action_id"]: e.get("reason") for e in events if e["kind"] == "dropped"}
+        # Dropped from the proposal, or put in Not today with a reason (no event when never proposed).
+        not_chosen = {a for a, s in state.items() if s == "dropped"} | {a for a in written if state.get(a) != "chosen"}
+        for aid in sorted(not_chosen):
+            dropped.append({"date": d.isoformat(), "action_id": aid, "name": names.get(aid),
+                            "reason": written.get(aid) or logged.get(aid)})
+        lines = (sections or {}).get("Learnings")
+        if lines is None:
+            lines = [e["text"] for e in events if e["kind"] == "learning" and e.get("text")]
+        learnings += [{"date": d.isoformat(), "text": line} for line in lines]
+    done_ids = {a["id"] for a in done}
+    return {
+        "start": days[0].isoformat(), "end": days[-1].isoformat(),
+        "week": week_metrics(per_day),
+        "days": per_day,
+        "dropped": dropped,
+        "dropped_reasons": Counter(r["reason"].strip().lower() for r in dropped if r["reason"]).most_common(),
+        # Planned on two or more days: often too big, or not really wanted.
+        "replanned": [{"action_id": aid, "name": names.get(aid), "days_planned": n, "done": aid in done_ids}
+                      for aid, n in planned_days.most_common() if n >= 2],
+        "learnings": learnings,
+        "done": [_ref(a) for a in done],
+        "quests": _quests(snap, cfg, done),
+        "collaborators": _collaborators(done, snap["open"]),
+        "rules": df.read_rules(),
+        "truncated": {"open": snap["open_truncated"], "done": snap["done_truncated"]},
+        "malformed_log_lines": bad_total,
+    }
+
+
+def cmd_focus(args, day):
+    body = _stdin()
+    df.read_config()
+    on, off = _ids(body.get("set"), "set"), _ids(body.get("clear"), "clear")
+    if not on and not off:
+        raise UsageError("focus needs quest ids in set or clear")
+    if set(on) & set(off):
+        raise UsageError("a quest cannot be in both set and clear")
+    changed, errors = {"set": [], "cleared": []}, []
+    with metis_session() as token:
+        for qid, value in [(q, True) for q in on] + [(q, False) for q in off]:
+            try:
+                metis_ops.set_focus(token, qid, value)
+            except metis_api.REQUEST_ERRORS as error:
+                errors.append({"quest_id": qid, "error": metis_ops._error_text(error)})
+                continue
+            changed["set" if value else "cleared"].append(qid)
+            df.log_event(day, "focus_changed", quest_id=qid, focus=value)
+    return {**changed, "errors": errors}
+
+
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
-    "rule": cmd_rule, "next": cmd_next,
+    "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
 }
 
 

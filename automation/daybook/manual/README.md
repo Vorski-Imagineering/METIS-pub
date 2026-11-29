@@ -72,6 +72,18 @@ Say *"Close the day."* It takes about 10 minutes.
 *"Add this email as an action."* *"Mark said he'd send the budget by Friday."* The agent shows
 you the action in one line, and saves it when you say yes.
 
+### Once a week: review the week
+
+Say *"Weekly review."* It takes about 20 minutes.
+
+1. It shows what got done in the last seven days, then the numbers: plan hit rate, how well
+   estimates held, energy and day ratings, and why things were dropped.
+2. It proposes up to three changes to its rules, each with the evidence and the rule's full new
+   text. Nothing changes without your yes.
+3. It proposes two or three focus quests for next week, and ticks them in METIS when you agree.
+4. If you like, it drafts a short update for each person you work with: what moved together,
+   what you owe them and what you're waiting on. Nothing is sent without your OK.
+
 ### Once: set up
 
 *"Set me up."* The agent interviews you about your projects, the people in each and the
@@ -90,6 +102,7 @@ Plain language works. These are the kinds of phrases each skill listens for.
 | Work the list | "Start", "next", "what's next" | `daybook-focus` |
 | Record an outcome | "Done", "sent it", "waiting on Ana till Thursday", "not today", "drop it" | `daybook-focus` |
 | End the day | "Close the day", "end of day", "how did today go" | `daybook-close` |
+| Review the week | "Weekly review", "how did my week go", "pick my focus quests" | `daybook-weekly` |
 
 In Codex the same skills are called with a dollar sign: `$daybook-morning`, `$daybook-focus`,
 and so on.
@@ -224,8 +237,8 @@ other METIS work together is the next step.
 
 | What | Status |
 |---|---|
-| Setup, capture, morning, focus, day close | Available |
+| Setup, capture, morning, focus, day close, weekly review and collaborator update drafts | Available |
 | Today's plan kept in METIS, pointing at actions, outreach and conversations alike, with Today and Progress screens | Proposed in [METIS-pub#902](https://github.com/Vorski-Imagineering/METIS-pub/issues/902) |
-| Midday review, waiting-on review, email and meeting sweeps, weekly review and collaborator updates | Next |
+| Midday review, waiting-on review, email and meeting sweeps | Next |
 | "@metis add …" from any Telegram chat | Later |
 | WhatsApp capture | Being investigated |

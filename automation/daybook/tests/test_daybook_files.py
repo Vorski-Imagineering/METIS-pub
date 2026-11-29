@@ -29,6 +29,14 @@ class DaybookFilesTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(len(df.SECTIONS), 8)
 
+    def test_read_sections_reads_without_creating(self):
+        self.assertIsNone(df.read_sections(DAY))
+        self.assertFalse((Path(self.tmp.name) / "days").exists())
+        df.append_section(DAY, "Learnings", ["- one", "", "- two"])
+        sections = df.read_sections(DAY)
+        self.assertEqual(sections["Learnings"], ["- one", "- two"])
+        self.assertEqual(sections["Diary"], [])
+
     def test_ensure_day_leaves_existing_file(self):
         path = df.ensure_day(DAY)
         path.write_text("mine", encoding="utf-8")

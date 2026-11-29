@@ -54,6 +54,34 @@ class MetisOpsTests(unittest.TestCase):
         self.assertIn("finished_since=2026-11-30", fake.calls[3][0])
         self.assertIn("info_field=focus:true", fake.calls[2][0])
 
+    def test_week_snapshot_merges_quests_and_survives_holder_400(self):
+        fake = FakeApi(
+            grouped({"id": 1}), grouped(),
+            grouped({"id": 2, "finished_at": "2026-11-29T10:00:00Z"}, {"id": 3, "finished_at": "2026-11-28T10:00:00Z",
+                                                                       "step_slug": "retired"}),
+            {"items": [{"id": 40, "info_fields": {"focus": True}}]},
+            http_error(400),
+            {"items": [{"id": 40}, {"id": 41}]},
+        )
+        with patch.object(metis_ops, "call", fake):
+            snap = metis_ops.week_snapshot("t", CFG, date(2026, 11, 23))
+        self.assertEqual([q["id"] for q in snap["quests"]], [40, 41])
+        self.assertEqual([a["id"] for a in snap["done"]], [2])
+        self.assertIn("finished_since=2026-11-23", fake.calls[2][0])
+        self.assertEqual([c[0] for c in fake.calls[3:]],
+                         ["/quests?info_field=focus:true", "/quests?held_by=2324", "/quests?filter=mine"])
+
+    def test_week_snapshot_raises_other_quest_errors(self):
+        fake = FakeApi(grouped(), grouped(), grouped(), http_error(500))
+        with patch.object(metis_ops, "call", fake), self.assertRaises(HTTPError):
+            metis_ops.week_snapshot("t", CFG, date(2026, 11, 23))
+
+    def test_set_focus_updates_only_the_focus_field(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.set_focus("t", 40, False)
+        self.assertEqual(fake.calls, [("/holons/40/update", {"info_fields": {"focus": False}})])
+
     def test_snapshot_keeps_commitments_beyond_cap(self):
         page = grouped(*[{"id": i, "name": f"a{i}"} for i in range(100)], truncated=True)
         page["total"] = 140
