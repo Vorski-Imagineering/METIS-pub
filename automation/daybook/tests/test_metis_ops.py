@@ -337,6 +337,50 @@ class MetisOpsTests(unittest.TestCase):
             metis_ops.record("t", 8, "note", "progress", due="2026-12-01")
         self.assertEqual(fake.calls[0][1], {"note": "progress", "follow_up_after": "2026-12-01"})
 
+    def test_link_collaborators_uses_collaborators_journey(self):
+        fake = FakeApi({"created": 2, "errors": 0, "items": []})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.link_collaborators("t", 2336, [640, 54])
+        self.assertEqual(fake.calls[0], ("/holons/2336/memberships:bulk-add", {
+            "journey": "collaborators", "items": [{"person_id": 640, "step_slug": "collaborator"},
+                                                 {"person_id": 54, "step_slug": "collaborator"}]}))
+
+    def test_link_collaborators_rejects_bad_ids_before_calls(self):
+        fake = FakeApi()
+        with patch.object(metis_ops, "call", fake), self.assertRaises(ValueError):
+            metis_ops.link_collaborators("t", 2336, ["Pavel"])
+        self.assertEqual(fake.calls, [])
+
+    def test_collaborator_view_splits_shared_work(self):
+        def act(i, step="to-do", finished_at=None, people=(), **kw):
+            return {"id": i, "name": f"a{i}", "url": f"https://x/{i}", "step_slug": step,
+                    "finished_at": finished_at, "people": list(people), "responsible_person_id": 52, **kw}
+        pavel = {"id": 640, "step_slug": "promised-to-them"}
+        memberships = {"items": [
+            {"journey_slug": "collaborators", "holon": {"id": 10, "type": "quest", "name": "Q", "slug": "q"}},
+            # A mission under a linked quest is covered by the quest: not read twice.
+            {"journey_slug": "collaborators", "holon": {"id": 11, "type": "mission", "parent_id": 10, "name": "M"}},
+            {"journey_slug": "team", "holon": {"id": 99, "type": "organisation", "name": "Org"}},
+        ], "has_more": False}
+        quest_actions = grouped(act(1), act(2, "done", "2026-11-20T10:00:00Z"),
+                                act(3, "done", "2026-11-01T10:00:00Z"), act(4, "retired", "2026-11-21T10:00:00Z"),
+                                act(5, people=[pavel]))
+        linked = grouped(act(5, people=[pavel]), act(6, "waiting", people=[{"id": 640, "step_slug": "waiting-on-them"}]))
+        fake = FakeApi({"id": 640, "name": "Pavel", "contact": {"email": "p@x"}}, memberships, quest_actions, linked)
+        with patch.object(metis_ops, "call", fake):
+            view = metis_ops.collaborator_view("t", CFG, 640, date(2026, 11, 15))
+        self.assertEqual([c[0].split("?")[0] for c in fake.calls],
+                         ["/people/640", "/people/640/memberships", "/actions", "/actions"])
+        self.assertEqual(view["person"], {"id": 640, "name": "Pavel", "email": "p@x"})
+        self.assertEqual(len(view["quests"]), 1)
+        q = view["quests"][0]
+        self.assertEqual([a["action_id"] for a in q["open"]], [1, 5])
+        self.assertEqual([a["action_id"] for a in q["done_since"]], [2])  # 3 is too old, 4 was retired
+        self.assertEqual([a["action_id"] for a in view["promised_to_them"]], [5])
+        self.assertEqual([a["action_id"] for a in view["waiting_on_them"]], [6])
+        self.assertEqual([a["action_id"] for a in view["other_open"]], [6])  # outside the linked quests
+        self.assertEqual(q["open"][1]["their_step"], "promised-to-them")
+
 
 if __name__ == "__main__":
     unittest.main()

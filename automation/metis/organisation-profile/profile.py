@@ -122,12 +122,23 @@ def pages(call, endpoint, **params):
         offset += 100
 
 
+def _same_name(a, b):
+    """True when one name contains the other as whole words, ignoring case: "NION" matches
+    "NION Berlin" but not "Gaia Alliance" or "Communion", which the fuzzy name search returns."""
+    a, b = a.casefold().strip(), b.casefold().strip()
+    if not a or not b:
+        return False
+    return any(re.search(rf"(?<!\w){re.escape(x)}(?!\w)", y) for x, y in ((a, b), (b, a)))
+
+
 def org_matches(draft, call):
     found = {}
-    searches = [{"q": draft["meta"]["name"], "class": "organisation"}]
-    searches += [{"link": value} for value in dict.fromkeys(draft["links"].values())]
-    for query in searches:
-        for item in pages(call, "/holons", **query):
+    name = draft["meta"]["name"]
+    for item in pages(call, "/holons", q=name, **{"class": "organisation"}):
+        if _same_name(name, item.get("name") or ""):
+            found[item["id"]] = item
+    for value in dict.fromkeys(draft["links"].values()):
+        for item in pages(call, "/holons", link=value):
             found[item["id"]] = item
     return list(found.values())
 

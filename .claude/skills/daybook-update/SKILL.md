@@ -1,0 +1,91 @@
+---
+name: daybook-update
+description: >
+  Daybook collaborator update: draft one email to one person covering the work shared with
+  them (their quests and missions, what moved since their last update, what the user promised
+  them, what the user is waiting on from them), put it in Gmail as a draft and send it only on
+  the user's word. Also links people to quests and missions as collaborators. Use when the user
+  says "update Pavel", "send Ryo an update", "draft an update for Nadia", "what do I owe
+  Vladimir", "add Moritz to the Tea House quest", or "who is on this quest".
+---
+
+# Daybook update
+
+Read `../daybook-setup/references/rules.md` first. The user decides when an update goes out
+and to whom; never propose a round of updates on your own. Everyone the user works with or
+for is a **collaborator**, all at the same level.
+
+## How people are linked
+
+- **Quest or mission level:** the *Collaborators* journey (step *Collaborator*) on the quest
+  or mission. This is what puts a whole quest in someone's update.
+- **Action level:** the *Action People* journey, as before (*Involved*, *Waiting on them*,
+  *Promised to them*). This is where promises live.
+
+An update covers both: every quest and mission the person is a collaborator on, and any
+action linked to them anywhere.
+
+## Linking a collaborator
+
+Find the person as `AGENTS.md` → Finding a person says (name lookup first). Then:
+
+```bash
+python3 automation/daybook/daybook.py collaborators <<'JSON'
+{"holon_id": 2336, "add": [640]}
+JSON
+```
+
+`holon_id` is the quest or mission. Link at the quest unless the person is in only one of its
+missions. Report `created` and `already_present`. To see who is on one, read
+`GET /holons/{id}/memberships?journey=collaborators` with `scripts/metis_api.py`.
+There is no API to remove a link: send the user to the quest's app page to remove it.
+
+## Drafting an update
+
+1. **Read.** Run `update` with `{"person_id": 640}`. Add `"since": "YYYY-MM-DD"` only when
+   the user names a different starting point. It returns:
+   - `person` (`name`, `email`), `since`, `last_update`, `first_update`;
+   - `quests`: each with `done_since` and `open` actions (`mine` says whether the user is
+     responsible; `their_step` is the person's own link on that action, if any);
+   - `promised_to_them`, `waiting_on_them`, and `other_open` / `other_done_since` for linked
+     actions outside their quests;
+   - `truncated`: say so if true, since lists may be short.
+
+   If `person.email` is empty, say so and ask for the address before drafting (save it with
+   `POST /people/{id}/update` `{"contact": {"email": ...}}` on the user's word). If `quests`
+   is empty and there are no linked actions, say there's nothing shared with them yet and
+   offer to link them to a quest.
+2. **Draft** one email in the user's voice: short, warm, specific. Subject: `Update: <quest
+   names>` (or the one quest). Body, leaving out empty parts:
+   - one opening line;
+   - **What moved** since `since`: the `done_since` items, by quest, in plain words;
+   - **What I'm working on** for them: the open items that matter to this person. Prefer the
+     user's own (`mine`) and anything with a date. Don't list every open action of a big
+     quest: pick the three to five that this person cares about and say "and N more" if useful;
+   - **What I've promised you**, with dates (`promised_to_them`);
+   - **What I'm waiting on from you**, with when the user will check in (`waiting_on_them`);
+   - one line on the next step.
+
+   Rewrite action names as sentences ("I've finished the plan for inviting hosts"), never
+   paste METIS step slugs or internal ids. Links to METIS pages only if the person has a
+   METIS login. Keep out energy, diary, commitments to other people, and any judgement about
+   anyone.
+3. **Show** the full text (To, Subject, body) and take corrections.
+4. **Gmail draft** on the user's yes: create it with the Gmail connector
+   (`create_draft`, To = `person.email`) and say it's waiting in Gmail. Without the
+   connector, give the text to copy.
+5. **Send** only when the user says to send that specific draft. A yes to the draft is not a
+   yes to send.
+6. **Record** once it is sent (by you, or the user says they sent it): run `update-sent`
+   with `{"person_id": 640, "name": "Pavel Luksha"}`. The next update starts from today.
+   Don't record a draft that wasn't sent.
+
+## Common mistakes
+
+| Mistake | Instead |
+|---|---|
+| Listing all 16 open actions of a busy quest | Pick what this person cares about; summarise the rest |
+| Sending after "looks good" | That approves the draft. Send only on "send" |
+| Recording `update-sent` for a draft | Record only after it's actually sent |
+| Linking someone to every mission of a quest | Link once at the quest |
+| Guessing an email address | Ask, then save it to METIS on the user's word |

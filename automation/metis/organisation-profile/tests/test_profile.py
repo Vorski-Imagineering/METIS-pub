@@ -89,6 +89,20 @@ class ProfileTests(unittest.TestCase):
             profile.apply(draft, draft["sha256"], fake, Mock(), Mock())
         self.assertEqual(fake.writes, [])
 
+    def test_fuzzy_name_hit_does_not_block_creation(self):
+        draft = self.draft(name="NION")
+        fake = FakeAPI()
+        unrelated = {"id": 498, "name": "Gaia Alliance", "links": {}, "type": "organisation"}
+        base = fake.__call__
+
+        def call(path, body=None):
+            if body is None and path.startswith("/holons?") and "q=" in path:
+                return {"items": [unrelated, {**unrelated, "id": 7, "name": "NION Berlin"}], "has_more": False}
+            return base(path, body)
+        self.assertEqual([m["id"] for m in profile.org_matches(draft, call)], [7])
+        self.assertTrue(profile._same_name("NION", "nion"))
+        self.assertFalse(profile._same_name("NION", "Communion"))
+
     def test_update_preserves_human_added_links(self):
         draft = self.draft(org_id=42)
         fake = FakeAPI({"id": 42, "name": "Test Foundation", "type": "organisation",

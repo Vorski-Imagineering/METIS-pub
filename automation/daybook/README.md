@@ -22,6 +22,7 @@ For a plain-language guide to using it, see the [Daybook manual](manual/README.m
 | `daybook-morning` | "plan my day" | Proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. |
 | `daybook-focus` | "start" | One action at a time. Say what happened and it records it, then moves on. |
 | `daybook-close` | "close the day" | Done against planned, updates on promises that slipped, energy, a diary line, and one to three learnings. |
+| `daybook-update` | "update Pavel" | One email to one collaborator: what moved since their last update, what you're working on for them, what you promised them and what you're waiting on from them. Gmail draft first; sent only when you say so. |
 | `daybook-weekly` | "weekly review" | Once a week: the week's numbers and patterns, rule changes on your yes, next week's two or three focus quests, and optional drafts of updates to collaborators. |
 
 Codex has the same six skills (`$daybook-setup` and so on), backed by the same files.
@@ -40,6 +41,10 @@ Codex has the same six skills (`$daybook-setup` and so on), backed by the same f
 - **People on an action** are linked through the **Action People** journey, at one of three
   steps: *Involved*, *Waiting on them* (they promised you something), or *Promised to them*.
   The person needs no METIS login.
+- **People on a quest or mission** are its collaborators, linked through the **Collaborators**
+  journey (one step, *Collaborator*): the people the work is for or done with, all at the
+  same level. An update to someone covers every quest and mission they are on, plus any
+  action linked to them.
 - **Focus and commitments are yours, not the work's.** An action can be handed to someone
   else, and a quest is shared by its team, so "this is my focus" and "I promised this" live in
   your private folder, not on the METIS records: `weeks/YYYY-Www.md` lists the week's two or
@@ -52,6 +57,8 @@ The METIS side was set up on 28 Nov 2026 and needs nothing more:
 - the `action-people` journey, offered on the Action class;
 - the `source_link` info field on the Action class (the `commitment` and `focus` fields set up
   on 28 Nov were removed on 29 Nov, when those markers moved to the private folder);
+- the `collaborators` journey (step `collaborator`), offered on the Quest and Mission classes
+  (29 Nov 2026);
 - the `GET /actions` filters `person`, `step`, `info_field` and `finished_since`
   ([#887](https://github.com/Vorski-Imagineering/METIS-pub/issues/887)).
 
@@ -69,6 +76,7 @@ Personal material never goes in this repository. It lives in `$DAYBOOK_DIR`, whi
 | `learned/*.md` | The rules Daybook has learned about how you work. Edit them freely. |
 | `weeks/YYYY-Www.md` | The week's focus quests, one `- Name (#quest id)` line each. A week with no file uses the latest earlier one. |
 | `commitments.md` | Your open promises, one `- Name (#action id): to Ana, since …` line each. Edit freely; keep the `(#id)` tag. |
+| `updates.md` | When each collaborator last got an update, one `- Name (#person id): 2026-11-29` line each. The next update starts from that date. |
 | `estimates.md` | Your own time estimates, one `- Name (#action id): 120 min` line each. The day plan uses them instead of the default in `learned/time.md`. Edit freely; keep the `(#id)` tag and the minutes. |
 | `activity/YYYY-MM-DD.jsonl` | One line per prompt you send to an agent (time, agent, session, project folder; never the text), written by `activity_hook.py`. Talking to an agent counts as working. |
 
@@ -116,6 +124,9 @@ respectively. The reviews include `outreach_error` if the account lacks Outreach
 | `focus --date 2026-12-07` | `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}` (sets the focus quests of the week of `--date` in `weeks/`, starting from the focus in force, on the user's yes; returns `week`, `quests`, `added` and `cleared`) |
 | `commitment` | `{"set": [{"action_id": 12, "name": "Send Ana the contract", "to": "Ana"}], "clear": [15]}` (adds or clears commitments in `commitments.md`; `record` with `done` or `retired` clears one by itself) |
 | `estimate` | `{"set": [{"action_id": 12, "minutes": 120, "name": "Build the Salon app"}], "clear": [15]}` (sets or clears an action's own estimate in `estimates.md`; `record` with `done` or `retired` clears it, and the log keeps the number) |
+| `collaborators` | `{"holon_id": 2336, "add": [640]}` (links people to a quest or mission as collaborators) |
+| `update` | `{"person_id": 640}` (optional `"since": "2026-11-01"`). Everything shared with that person since their last update in `updates.md`, or the last 14 days for a first one: `person` (name, email), `quests` with `done_since` and `open`, `promised_to_them`, `waiting_on_them`, and linked actions outside their quests. Reads only. |
+| `update-sent` | `{"person_id": 640, "name": "Pavel Luksha"}` (records in `updates.md` that the person got an update on `--date`; run it only once the email is sent) |
 | `activity --date 2026-11-29` | (none). When you worked: `first`, `last`, `prompts`, `spans` (a silence over 30 minutes ends one) and `working_min`. `close` includes the same as `activity`. |
 
 Run the tests with `python3 -m unittest discover -s automation/daybook/tests`.

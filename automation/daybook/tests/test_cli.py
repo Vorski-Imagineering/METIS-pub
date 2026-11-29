@@ -184,6 +184,35 @@ class CliTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("person 9", out["error"])
 
+    def test_collaborators_command_links_to_a_quest(self):
+        self.init()
+        with patch.object(daybook.metis_ops, "link_collaborators", return_value={"created": 1, "errors": 0}) as link:
+            status, out = self.run_cli("collaborators", body=json.dumps({"holon_id": 2336, "add": [640]}))
+        self.assertEqual(status, 0)
+        link.assert_called_once_with("tok", 2336, [640])
+
+    def test_update_starts_from_last_update_and_update_sent_records_it(self):
+        self.init()
+        view = {"person": {"id": 640, "name": "Pavel"}, "quests": []}
+        with patch.object(daybook.metis_ops, "collaborator_view", return_value=view) as cv:
+            status, out = self.run_cli("update", body=json.dumps({"person_id": 640}))
+        self.assertEqual(status, 0)
+        self.assertTrue(out["first_update"])
+        self.assertEqual(out["since"], "2026-11-16")  # two weeks before a first update
+        self.assertEqual(cv.call_args[0][3], date(2026, 11, 16))
+        status, out = self.run_cli("update-sent", body=json.dumps({"person_id": 640, "name": "Pavel"}))
+        self.assertEqual((status, out["date"]), (0, DAY))
+        events, _ = df.read_events(date(2026, 11, 30))
+        self.assertEqual(events[-1]["kind"], "update_sent")
+        with patch.object(daybook.metis_ops, "collaborator_view", return_value=view):
+            status, out = self.run_cli("update", body=json.dumps({"person_id": 640}))
+        self.assertEqual((out["since"], out["last_update"], out["first_update"]), (DAY, DAY, False))
+
+    def test_update_needs_integer_person_id(self):
+        self.init()
+        status, out = self.run_cli("update", body=json.dumps({"person_id": "Pavel"}))
+        self.assertEqual(status, 1)
+
     def test_commit_plan_rerun_replaces_not_duplicates(self):
         self.init()
         with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot()):

@@ -46,6 +46,10 @@ Never open `.env` or print credentials. The CLI logs in itself.
   parents). Confirm before doing it.
 - **Finding a person:** check the name lookup first (`AGENTS.md` → Finding a person), then
   search METIS. Add each person the user confirms to it.
+- **People on a quest or mission:** the people it is for or done with are its collaborators.
+  Link them with the `collaborators` command (`{"holon_id": 2336, "add": [640]}`), at the
+  quest unless they are in only one mission. Ask "who is this for, and who's in it?" when a
+  quest is created. `daybook-update` sends them updates.
 - **People on an action:** link them with a step from the `action-people` journey:
   `involved`, `waiting-on-them` (they promised something), or `promised-to-them` (you promised them).
   The person does not need a METIS login.

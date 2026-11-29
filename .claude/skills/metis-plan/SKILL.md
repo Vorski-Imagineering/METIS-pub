@@ -88,6 +88,14 @@ The name lookup first, then `GET /search?q=<name>&types=person`. A LinkedIn URL 
 can be matched against the `linkedin` stored on the person, without visiting LinkedIn. Flag
 any unsure match and ask; never guess. Add each confirmed person to the name lookup.
 
+**Save a link the moment the user gives it.** When the user gives someone's LinkedIn or
+email, create or update the METIS person and the name lookup row right away, even if the rest
+of the plan waits. A link kept only in the plan file is lost to the next session, and the
+user has to give it again.
+
+**Link each quest's people as collaborators** (`collaborators` command, see the rules): the
+people a quest or mission is for or done with, so `daybook-update` can send them updates.
+
 **Add who the plan needs.** When a person or organisation in the plan isn't in METIS, adding
 them is part of writing the plan; the user's yes to the plan covers it, so don't ask again.
 - **Person with a link** (LinkedIn or email from the user): `POST /people`

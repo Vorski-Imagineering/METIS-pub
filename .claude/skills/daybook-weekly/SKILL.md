@@ -62,7 +62,9 @@ they belong to the day and would skew its numbers.
    `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}`. Report `week`,
    `added`, `cleared` and the resulting `quests`.
 4. **Collaborator updates (optional).** Ask whether to draft this week's updates. If yes, take
-   the people in `collaborators` that the user picks. By default, suggest the people with
+   the people in `collaborators` that the user picks, and draft each with the
+   `daybook-update` skill (it covers their whole quests and records when the update is sent).
+   Without it, use the lists below. By default, suggest the people with
    something in `done_this_week` or `promised_to_them`. For each person, draft three to five
    lines:
    - what moved together this week (`done_this_week`);

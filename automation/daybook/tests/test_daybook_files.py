@@ -101,6 +101,19 @@ class DaybookFilesTests(unittest.TestCase):
         df.write_config(cfg)
         self.assertEqual(df.read_config(), cfg)
 
+    def test_updates_round_trip_and_previous_date(self):
+        first = df.set_update(640, "Pavel Luksha", date(2026, 11, 29))
+        self.assertIsNone(first["previous"])
+        again = df.set_update(640, "Pavel Luksha", date(2026, 12, 6))
+        self.assertEqual(again["previous"], "2026-11-29")
+        df.set_update(53, "Vladimir Dolejs", date(2026, 12, 1))
+        updates = df.read_updates()
+        self.assertEqual(updates[640], {"name": "Pavel Luksha", "date": date(2026, 12, 6)})
+        self.assertEqual(updates[53]["date"], date(2026, 12, 1))
+        text = (Path(self.tmp.name) / "updates.md").read_text(encoding="utf-8")
+        self.assertIn("- Pavel Luksha (#640): 2026-12-06", text)
+        self.assertEqual(text.count("(#640)"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

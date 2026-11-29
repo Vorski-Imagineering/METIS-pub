@@ -15,7 +15,7 @@ SECTIONS = ("Plan", "Not today", "Blocks", "Log", "Energy", "Review", "Diary", "
 EVENT_KINDS = {
     "proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred",
     "waiting", "energy", "captured", "sweep_accepted", "sweep_rejected", "day_rating",
-    "learning", "focus_changed", "commitment_changed", "estimate_changed",
+    "learning", "focus_changed", "commitment_changed", "estimate_changed", "update_sent",
 }
 
 DEFAULT_RULES = {
@@ -457,3 +457,40 @@ def activity_spans(times: list) -> dict:
     return {"prompts": len(times), "first": out[0]["start"] if out else None,
             "last": times[-1].strftime("%H:%M") if times else None,
             "spans": out, "working_min": sum(s["minutes"] for s in out)}
+
+
+UPDATES_HEADER = (
+    "# Updates\n\n"
+    "When each collaborator last got an update from you, one person per line. The next\n"
+    "update covers what moved since that date. Edit freely, but keep each line's (#id) tag.\n"
+)
+UPDATE_DATE = re.compile(r":\s*(\d{4}-\d{2}-\d{2})")
+
+
+def _updates_file() -> Path:
+    return daybook_dir() / "updates.md"
+
+
+def read_updates() -> dict:
+    """Last update sent, by person id: {id: {"name", "date"}} (date is a `date`, or None)."""
+    out = {}
+    for line in _file_section(_updates_file(), "Sent"):
+        pid = _line_id(line)
+        if pid is None:
+            continue
+        name = line.lstrip("-* ").rpartition(f"(#{pid})")[0].strip()
+        found = UPDATE_DATE.search(line.rpartition(f"(#{pid})")[2])
+        out[pid] = {"name": name, "date": date.fromisoformat(found.group(1)) if found else None}
+    return out
+
+
+def set_update(person_id: int, name: str, day: date) -> dict:
+    """Record that `person_id` got an update on `day`. Returns the previous date, if any."""
+    current = read_updates()
+    previous = (current.get(person_id) or {}).get("date")
+    current[person_id] = {"name": name or (current.get(person_id) or {}).get("name") or "person", "date": day}
+    lines = [f"- {u['name']} (#{pid}): {u['date'].isoformat() if u['date'] else ''}"
+             for pid, u in sorted(current.items(), key=lambda kv: kv[1]["name"].lower())]
+    _write_file_section(_updates_file(), UPDATES_HEADER, "Sent", lines)
+    return {"person_id": person_id, "date": day.isoformat(),
+            "previous": previous.isoformat() if previous else None}

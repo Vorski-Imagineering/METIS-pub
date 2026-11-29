@@ -354,3 +354,98 @@ def record(token: str, action_id: int, outcome: str, note: str, due=None) -> dic
     if due:
         body["follow_up_after"] = due
     return call(f"/holons/{action_id}/lifecycle/update", token, body=body)
+
+
+# Collaborators: the people a quest or mission is for or done with, linked through the
+# Collaborators journey (offered on Quest and Mission, set up on 29 Nov 2026). An update
+# to one person covers every quest and mission they are on, plus any action naming them.
+COLLABORATOR_JOURNEY = "collaborators"
+COLLABORATOR_STEP = "collaborator"
+WORK_TYPES = ("quest", "mission")
+
+
+def link_collaborators(token: str, holon_id: int, person_ids: list) -> dict:
+    if not person_ids or not all(type(i) is int for i in person_ids):
+        raise ValueError("collaborators needs a list of integer person ids")
+    items = [{"person_id": i, "step_slug": COLLABORATOR_STEP} for i in person_ids]
+    resp = call(f"/holons/{holon_id}/memberships:bulk-add", token,
+                body={"journey": COLLABORATOR_JOURNEY, "items": items})
+    if resp.get("errors"):
+        problems = [f"person {i.get('person_id')}: {i.get('error')}" for i in resp.get("items") or []
+                    if i.get("outcome") == "error"]
+        raise ValueError("could not link " + "; ".join(problems or ["some people"]))
+    return resp
+
+
+def _memberships(token: str, person_id: int) -> list:
+    out, offset = [], 0
+    while True:
+        page = call(f"/people/{person_id}/memberships?limit=200&offset={offset}", token)
+        out += page.get("items") or []
+        if not page.get("has_more") or not page.get("items"):
+            return out
+        offset += len(page["items"])
+
+
+def _is_done(a: dict) -> bool:
+    return a.get("step_slug") == "done"
+
+
+def _is_open(a: dict) -> bool:
+    return a.get("step_slug") not in FINISHED_STEPS
+
+
+def _brief(a: dict, person_id: int, me: int) -> dict:
+    step = next((p.get("step_slug") for p in a.get("people") or [] if p.get("id") == person_id), None)
+    return {"action_id": a["id"], "name": a.get("name"), "url": a.get("url"),
+            "mission_name": a.get("mission_name"), "step_slug": a.get("step_slug"),
+            "due": (a.get("follow_up_after") or "")[:10] or None,
+            "finished_on": str(local_date(a["finished_at"])) if a.get("finished_at") else None,
+            "mine": a.get("responsible_person_id") == me,
+            "their_step": step}
+
+
+def collaborator_view(token: str, cfg: dict, person_id: int, since) -> dict:
+    """Everything shared with one person, for an update: their quests and missions with what
+    is open and what was done on or after `since` (a date, or None for everything), what they
+    are waiting on from the user and the user from them, and linked actions outside those quests."""
+    me = cfg.get("person_id")
+    person = call(f"/people/{person_id}", token)
+    work = [m["holon"] for m in _memberships(token, person_id)
+            if m.get("journey_slug") == COLLABORATOR_JOURNEY and (m.get("holon") or {}).get("type") in WORK_TYPES]
+    linked_ids = {h["id"] for h in work}
+    seen, quests, truncated = set(), [], False
+    # Quests first: a quest's actions include its missions', so a mission under a linked quest is covered.
+    for h in sorted(work, key=lambda h: h["type"] != "quest"):
+        if h["type"] == "mission" and h.get("parent_id") in linked_ids:
+            continue
+        resp = call(f"/actions?within_id={h['id']}&finished=all&responsible=any&group=quest", token)
+        truncated |= bool(resp.get("truncated"))
+        acts = [a for a in _items(resp) if a["id"] not in seen]
+        seen.update(a["id"] for a in acts)
+        quests.append({
+            "holon_id": h["id"], "name": h.get("name"), "type": h["type"],
+            "url": f"{APP}/{h['slug']}/" if h.get("slug") else None,
+            "done_since": [_brief(a, person_id, me) for a in acts if _is_done(a) and a.get("finished_at")
+                           and (since is None or local_date(a["finished_at"]) >= since)],
+            "open": [_brief(a, person_id, me) for a in acts if _is_open(a)],
+        })
+    resp = call(f"/actions?person={person_id}&finished=all&group=quest", token)
+    truncated |= bool(resp.get("truncated"))
+    linked = _items(resp)
+
+    def on_step(step):
+        return [_brief(a, person_id, me) for a in linked if _is_open(a)
+                and any(p.get("id") == person_id and p.get("step_slug") == step for p in a.get("people") or [])]
+    outside = [a for a in linked if a["id"] not in seen]
+    return {
+        "person": {"id": person.get("id", person_id), "name": person.get("name"),
+                   "email": (person.get("contact") or {}).get("email")},
+        "quests": quests,
+        "promised_to_them": on_step("promised-to-them"),
+        "waiting_on_them": on_step("waiting-on-them"),
+        "other_open": [_brief(a, person_id, me) for a in outside if _is_open(a)],
+        "other_done_since": [_brief(a, person_id, me) for a in outside if _is_done(a) and a.get("finished_at")
+                             and (since is None or local_date(a["finished_at"]) >= since)],
+        "truncated": truncated,
+    }

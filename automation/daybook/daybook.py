@@ -20,6 +20,9 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   commitment    (stdin) add or clear commitments (local commitments file)
   estimate      (stdin) set or clear an action's own time estimate (local estimates file)
   activity      when you worked on --date: spans of talking to agents (local activity log)
+  collaborators (stdin) link people to a quest or mission as its collaborators
+  update        (stdin) what is shared with one person, since their last update, for an email
+  update-sent   (stdin) record that a person got an update on --date (local updates file)
 """
 
 import argparse
@@ -604,11 +607,57 @@ def cmd_estimate(args, day):
     return result
 
 
+UPDATE_FIRST_DAYS = 14  # a first update covers the last two weeks
+
+
+def _person_id(body: dict) -> int:
+    pid = body.get("person_id")
+    if type(pid) is not int:
+        raise UsageError("needs an integer person_id")
+    return pid
+
+
+def cmd_collaborators(args, day):
+    body = _stdin()
+    df.read_config()
+    hid, add = body.get("holon_id"), body.get("add")
+    if type(hid) is not int or not isinstance(add, list):
+        raise UsageError("collaborators needs an integer holon_id and an add list of person ids")
+    with metis_session() as token:
+        result = metis_ops.link_collaborators(token, hid, add)
+    return {"holon_id": hid, "metis": result}
+
+
+def cmd_update(args, day):
+    body = _stdin()
+    cfg = df.read_config()
+    pid = _person_id(body)
+    last = (df.read_updates().get(pid) or {}).get("date")
+    if body.get("since"):
+        since = date.fromisoformat(body["since"])
+    else:
+        since = last or day - timedelta(days=UPDATE_FIRST_DAYS)
+    with metis_session() as token:
+        view = metis_ops.collaborator_view(token, cfg, pid, since)
+    return {"since": since.isoformat(), "last_update": last.isoformat() if last else None,
+            "first_update": last is None, **view}
+
+
+def cmd_update_sent(args, day):
+    body = _stdin()
+    df.read_config()
+    pid = _person_id(body)
+    result = df.set_update(pid, body.get("name"), day)
+    df.log_event(day, "update_sent", person_id=pid)
+    return result
+
+
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
     "commitment": cmd_commitment, "estimate": cmd_estimate, "activity": cmd_activity,
+    "collaborators": cmd_collaborators, "update": cmd_update, "update-sent": cmd_update_sent,
 }
 
 
