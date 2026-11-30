@@ -73,8 +73,12 @@ never skip the `start` call, even when the user just wants to get going.
      `action-update` (a verbatim note), before you use it.
    - **Stable facts also go in the description** (the shareable link, the source document, the
      agreed result), keeping the existing `Done when`, so the action page shows them.
-   - **Mistakes and dead ends too,** in one line ("Built a Google Form by mistake, left
-     unpublished; replaced by the METIS invitation page"), so the next person can see why.
+   - **Only what belongs to this action's outcome.** Leave out the system's own business: bugs
+     or requests filed with the developers (GitHub issues), changes to skills, rules or tools,
+     and wrong turns in how we worked (a tool tried by mistake). Those live in their own place,
+     not in the action's notes. A dead end goes on the action only when the next person doing
+     this work needs it to avoid a real trap. If unsure whether something is relevant, leave
+     it out and mention it in chat.
    - If the user switches to another action, run `action-start` for it: its notes go on the new
      one, and say which action you are now logging on.
    New tasks that come up go to `daybook-capture`, not into this action.
