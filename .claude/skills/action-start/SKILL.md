@@ -61,5 +61,7 @@ never skip the `start` call, even when the user just wants to get going.
    Ask which one, then do it. Remember which offer the user took (`help` for `action-done`:
    e.g. `"draft"`, `"research"`, `"doc"`, `"none"`).
 
-6. **During the work,** new tasks that come up go to `daybook-capture`, not into this action.
+6. **During the work,** every link, pasted text or new fact the user gives goes onto this action
+   at once through `action-update` (a verbatim note), before you use it. New tasks that come up
+   go to `daybook-capture`, not into this action.
    When the user says "done", "I'm stopping" or "wrap this up", run `action-done`.
