@@ -14,27 +14,39 @@ every app.
 
 ---
 
-## The strip and the band
+## The frame, its two bars, and the band
 
-Every page has the same two rows at the top.
+Every page sits in a dark frame, like a screen in a cockpit: the page is a light box
+with rounded corners, and the frame holds two dark bars.
 
-**The strip** is the dark row across the very top:
+**The top-right bar** sits above the right-hand side panel when one is open (the panel
+starts under it), or as a dark tab set into the page's top-right corner when none is:
 
-- **The place switcher**, on the left, names the place you are in. Open it to go
-  somewhere else. Its box, **Focus on…**, narrows the list as you type. The list shows
-  **Here** first (the holon on screen, when there is one), then **Home** (your own place),
-  then **your places** (the holons you are a member of, **Active** ones before **Past** ones,
-  the ones you opened most recently first), and **All** (the globe) last. Places are
-  important enough to have [their own guide](focus-and-scoping.md).
-- **Search**, on the right, finds people and holons across everything you can see (see
-  below).
+- **What's happening**, a line of text sliding slowly to the left: what people did
+  recently in the place you are in (the comments they wrote, the people they moved to a
+  new step), or in your team places on Home and All. Hover over it and it stops.
+- **The globe** opens **All**: everything you can see, across every place.
 - **The bug icon** opens the form for reporting a bug or asking for a feature, in a new
   tab.
 - **Admin** (staff only) opens the admin site.
-- **Your picture**, at the right end, takes you Home. There is no menu under it: your
-  profile and your settings are tabs of Home, and **Log out** is on Home.
+- **Your picture**, at the right end, takes you **Home**. There is no menu under it: your
+  profile and your settings are tabs of Home, and **Log out** is on Home. Home's
+  **Places** tab lists the places you are on a team of or a member of, **Active** ones
+  before **Past** ones, the ones you opened most recently first. Places are important
+  enough to have [their own guide](focus-and-scoping.md).
 
-**The band** sits under the strip. On top it has a header: a picture, the name, and
+**The bottom band** runs along the foot of the page. At its left end is your space's
+[agent](../../agents/page-agent.md); beside it, one box: **Search, or ask METIS…**. It
+finds people and holons across everything you can see (see [Search](#search)), and its
+last suggestion asks the agent your question.
+
+The bars name no place: the band at the top of the page does.
+
+On a phone there is no top bar and no frame: one dark bar along the bottom holds the
+agent, a search icon (tap it and the box opens across the screen), the globe and your
+picture.
+
+**The band** is the top of the page. On top it has a header: a picture, the name, and
 under the name what kind of thing it is ("Organisation", "Local Gathering",
 "Everything you can see"); on Home, "Home" is above your name. Under the header are the **tabs**. The tab you are on is
 underlined.
@@ -66,12 +78,17 @@ shows its picture and name at the top: click either to open its full page. Close
 panel with its ✕.
 
 A full page keeps you in the place. For a holon (a quest, a camp), the band takes that
-holon's header and its own tabs, and the switcher reads "<place> › <holon>". To make that
-holon your place, open the switcher and choose it under **Here**: you land on its
-Overview. A person's page works the same way, with their own tabs (Overview, About and,
-if you may edit them, History). Any other record, such as a conversation, opens as a card
-under the place's band, whose top row says what it is and where, for example
+holon's header, which names the place above it, and its own tabs. Someone else's full
+page also keeps you in the place, with their own tabs (below); a person can't be made
+your place. Any other record, such as a conversation,
+opens as a card under the place's band, whose top row says what it is and where, for example
 "Conversation in The Coherence Company › Conversations".
+
+A person has tabs of their own and opens on **About**, their page. If you may edit them
+there are two more: **History**, every change made to the person, and **Settings**, their
+Telegram connections and their login (create it, or email a set-password link, when you
+may manage logins). Your own Telegram and login are under Home's **Settings**, and your
+own **History** is reached from the gear on your own About page (Home › **About**).
 
 A holon's **Settings** tab opens its Configuration, and from there its other settings
 pages, such as Publishing. If you may edit the holon, click its name, on any tab, to change
@@ -140,8 +157,9 @@ importers group.
 Search finds People and Holons (organisations, camps, events, …) by name, across
 everything you can see, wherever you search from. Its results open under **All**, with
 the **Search** tab underlined; results are grouped by kind; pick one to jump to its
-detail page. While you type, the drop-down under the box lists the people of the place
-you are in first.
+detail page. The box is in the bottom band. While you type, the drop-down above it lists
+the people of the place you are in first, and its last row asks your space's agent
+instead (in a place; on Home and All it says to open a place first).
 
 ## Feed
 
@@ -212,7 +230,7 @@ blocks for organising it in two places:
   the gathering's to-do list. Its address is `/<gathering>/`. Your follow-ups due are
   rows of that list (and of your own list on **Home › Today**).
 - **Home › Today** shows the team's week among its Updates, for your one active
-  gathering. If you are on the team of several, open the one you want with the switcher.
+  gathering. If you are on the team of several, open the one you want from Home's **Places**.
 
 A gathering's Overview shows these blocks only to its own team and to people who may edit it.
 
@@ -292,9 +310,10 @@ Who you are — your email addresses (first on the page, with **Add another emai
 address**), your name and contact details — is on **Home › About** (`/me/profile/`). Its
 right-hand panel, **Share**, holds the links to hand out: **Your public page** (only
 when your page is published) and **Your contacts card**, each with its QR code, the
-address and a **Copy link** button. Your own person page — the Overview, as the title of
-your side panel opens it — takes you to Home › About; a list row with your name still
-opens your side panel.
+address and a **Copy link** button. Clicking your own name or picture at the top of a
+side panel, or opening your bare address (`/person/<number>/`), takes you to Home › About.
+Otherwise your own person page is like anyone's, shown under Home's band; a list row with
+your name still opens your side panel.
 
 **All › Settings** (`/all/settings/`) is the system's settings. One **Journeys** card opens
 the journey editor, where you pick the app. Then come the apps' own cards: **Classes**,
@@ -312,7 +331,7 @@ might not be visible to you.
 
 ## Reporting a bug or requesting a feature
 
-The bug icon in the strip opens a form for bugs and feature requests, in a new tab. Use it
+The bug icon in the top-right bar opens a form for bugs and feature requests, in a new tab. Use it
 whenever something's broken or missing.
 
 ---

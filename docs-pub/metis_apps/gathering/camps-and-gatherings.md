@@ -59,16 +59,16 @@ public show on the camp's public page. The how-to is in
 
 Every Local Gathering has an **Active or past** setting, in its **Gathering details**
 section. Set it to **Past** once the gathering has happened. A past gathering stays exactly
-as it was, public page included; what changes is that METIS never picks it as someone's
-starting Focus (see [Focus](../../web/app/focus-and-scoping.md)). Left empty, a gathering
-counts as active. The setting is never shown on the public site.
+as it was, public page included; what changes is that it is listed under **Past** in
+Home's **Places** (see [Places](../../web/app/focus-and-scoping.md)). Left empty, a
+gathering counts as active. The setting is never shown on the public site.
 
 ## The organiser's page
 
 When you are on a Local Gathering's team and it is not Past, the Gathering site opens on
 that gathering's own welcome page: how long until it opens, your follow-ups due, what the
 team did this week and is working on, the people on their way, and every camp's progress.
-Your Focus picks the gathering. Opening a gathering from inside another place (from its
+The page's address picks the gathering. Opening a gathering from inside another place (from its
 parent's page, say) takes you to the gathering's own Overview, so the organiser view is
 always one click away. What each block shows is in
 [Getting started](../../web/app/getting-started.md#the-organisers-welcome-page).

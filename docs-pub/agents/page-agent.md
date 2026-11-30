@@ -1,15 +1,16 @@
 # The agent on every page
 
-Every page you see while signed in has your space's agent floating in its bottom-left
-corner: METIS on The Gathering's pages, in a dark-green hexagon, and CoCo on Coherence's,
-in an orange-and-purple ring. Click it, ask a question in text, and read the answer
-without leaving the page you are on.
+Every page you see while signed in sits in a dark frame, and your space's agent sits in
+the frame's bottom-left corner, on the dark band under the page: METIS on The
+Gathering's pages, in a dark-green hexagon, and CoCo on Coherence's, in an
+orange-and-purple ring. Click it, ask a question in text, and read the answer without
+leaving the page you are on.
 
 ## Asking
 
 - **Open it** with a click, or press <kbd>/</kbd> anywhere outside a text box. A card
-  opens out of the corner with the cursor in its box. The line under the agent's name says
-  which place it is looking at: the place you picked in the top bar.
+  opens above the bottom band with the cursor in its box. The line under the agent's name says
+  which place it is looking at: the place of the page you are on.
 - **Ask** by typing and pressing <kbd>Enter</kbd>. While the agent is thinking its picture
   moves and "Thinking" shows with three dots; the answer then appears as a bubble. One
   question at a time: the box is greyed out until the answer comes. If the agent cannot
@@ -17,11 +18,23 @@ without leaving the page you are on.
   to send again, and the conversation is brought up to date.
 - **Close it** with <kbd>Esc</kbd>, the ×, or a click anywhere outside the card. The
   conversation is still there the next time you open it.
-- With **no place picked**, the box is greyed out and says "Pick a place in the top bar to
-  talk about it": a conversation always belongs to a place.
+- With **no place** (on Home or All), the box is greyed out and says "Open a place to talk
+  about it": a conversation always belongs to a place.
 
 The card never covers the side panel on the right, so a record you have open there stays
-in view while you ask about it. On a phone the card fills the screen.
+in view while you ask about it. On a phone the card fills the screen above the bottom
+bar.
+
+## Asking from the search box
+
+Beside the agent, the bottom band has one box: "Search, or ask METIS…" (or your space's
+agent's name). Type two letters or more and the suggestions open above it: people first,
+then "Search everything", and last "Ask METIS: “…”" with what you typed. Choose that row
+(click it, or move to it with the arrow keys and press <kbd>Enter</kbd>) and the agent's
+card opens with your question already sent.
+
+On Home and All, where there is no place, the last row reads "Open a place to ask METIS"
+and cannot be chosen; the same happens when the agent has no model set up yet.
 
 ## Who sees the conversation
 
@@ -39,16 +52,11 @@ conversations down the left, one for each place you can see, newest first, and t
 place's conversation in the middle. Pick another place on the left to read or continue
 its conversation.
 
-## Moving it
+## Where it sits
 
-Drag the agent anywhere on the screen. Let go near the left, right or bottom edge and it
-tucks about half out of view there, still clickable; hover over it and it slides back
-out. It stays where you leave it, on every page and every device you sign in on.
-
-From the keyboard: with the agent focused (<kbd>Tab</kbd> to it), the arrow keys move it,
-and <kbd>Shift</kbd> with an arrow tucks it into that edge.
-
-On a phone it sits at the left or right edge, and dragging moves it up and down that edge.
+The agent stays in its corner: it cannot be dragged or hidden at an edge. It sits wholly on the
+dark band, so it never covers a row of the page. On a phone it is at the left end of the
+one dark bar along the bottom of the screen.
 
 ## Which agent a space shows
 

@@ -22,7 +22,7 @@
 - [Overview](README.md)
 - Start here
     - [Getting started — navigating METIS](web/app/getting-started.md)
-    - [Focus: the holon scoping model](web/app/focus-and-scoping.md)
+    - [Places and addresses](web/app/focus-and-scoping.md)
     - [Apps](web/app/apps.md)
     - [Concepts diagram](core/concepts-diagram.md)
     - [The agent on every page](agents/page-agent.md)

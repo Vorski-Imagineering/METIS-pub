@@ -206,9 +206,9 @@ never appear, nor moves on relationships to holons you cannot see.
   kind, and **Who** to one person. The filters are in the page's address, so a reload or a
   shared link shows the same list.
 
-A person's history (**History** on their configuration page) is the same list for that
-person: their edits, their memberships' stage moves and the shared notes on them. Only
-people who can edit the holon (or the person) see the button and the page.
+A person's history (their **History** tab) is the same list for that person: their
+edits, their memberships' stage moves and the shared notes on them. Only people who can
+edit the holon (or the person) see the tab and the page.
 
 For any holon that can be public, **Where this appears** says whether it is on the public
 site and why: its stage and whether that stage is public, with **Change stage** (which opens

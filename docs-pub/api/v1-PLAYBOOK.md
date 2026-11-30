@@ -28,6 +28,7 @@ attributed to the Person behind it, so an integration's writes stay auditable to
 human rather than to a shared key. The write endpoints are
 `POST /api/v1/relationships/{relationship_id}/update`,
 `POST /api/v1/memberships/{membership_id}/update`,
+`POST /api/v1/memberships/{membership_id}/delete`,
 `POST /api/v1/holons/{holon_id}/update`, and
 `POST /api/v1/people/{person_id}/update`. Generic bounded Membership creation is
 available at `POST /api/v1/holons/{holon_id}/memberships:bulk-add`, bounded
@@ -123,9 +124,11 @@ exception for Holon classes explicitly configured as private:
   inaccessible private Holon return `404`, and collection/worklist endpoints
   filter it out.
 - **Writes** (`POST /relationships/{id}/update`, `POST /memberships/{id}/update`,
-  `POST /holons/{id}/update`) **are** object-scoped: the caller must be able to
+  `POST /memberships/{id}/delete`, `POST /holons/{id}/update`) **are**
+  object-scoped: the caller must be able to
   edit the relevant holon — `can_update_relationship` (either side of the
-  relationship), `can_update_membership` (the membership's holon), or
+  relationship), `can_update_membership` (the membership's holon, for its update
+  and its delete), or
   `can_edit_holon` (the holon itself) — otherwise the call returns
   `403 permission_denied`. `POST /holons/{id}/update` additionally requires
   global edit access to set `journey_ids`. `POST /people/{id}/update` is
@@ -1479,6 +1482,28 @@ here to reassign an existing one.
 **Permissions:** a caller who can edit the membership's holon may update it.
 
 **Errors:** `400` (empty note, malformed date, invalid step_slug, both step controls supplied, no next step, journey_slug without step_slug, journey_slug not allowed on this holon, duplicate membership on target journey, unknown `responsible_person_id` or a Person with no user account), `403` permission denied, `404` not found.
+
+---
+
+### `POST /api/v1/memberships/{membership_id}/delete` — auth: tokenBearer
+
+Delete one membership: the person is no longer a member of that holon on that
+journey. **This is permanent.** The membership's step history (what
+`GET /api/v1/memberships/{membership_id}/history` lists) is deleted with it, and
+any app access that only this membership gave the person is withdrawn. There is no
+archive. To move someone to another journey, reassign the membership with
+`POST /api/v1/memberships/{membership_id}/update` and `journey_slug` rather than
+adding a second membership and deleting the first.
+
+| Param | In | Required | Default | Description |
+|---|---|---|---|---|
+| `membership_id` | path | yes | — | Membership PK |
+
+No request body.
+
+**Response 200:** `{"deleted": true, "membership_id": <id>}`
+
+**Errors:** the same rule as `POST /api/v1/memberships/{membership_id}/update`: `403` if the caller may not update the membership, `404` if it does not exist or its holon is not viewable.
 
 ---
 

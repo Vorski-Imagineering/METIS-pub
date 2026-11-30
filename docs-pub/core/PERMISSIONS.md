@@ -276,7 +276,7 @@ no editor group. So someone with **Manage logins** at a camp hands out their own
 every login they create.
 
 **It needs Manage people alongside it to be usable.** The Create login and Email a
-set-password link controls live on a person's configuration page, and that page opens for whoever may edit
+set-password link controls live on a person's **Settings** tab, and that tab opens for whoever may edit
 that person — which is what **Manage people** grants. So a step with **Manage logins**
 ticked and **Manage people** not ticked gives its holders no way to reach the controls:
 they open the person and find no login section. Tick both on the same step.

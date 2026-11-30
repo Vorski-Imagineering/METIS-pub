@@ -108,9 +108,10 @@ Sharing an Outreach list with someone gives them that list only, not the network
 ## Why can't I…?
 
 **…see an app's tab?**
-Either you have not been added to that app, or your current Focus has nothing of that kind
-in it. Switch Focus first (see [Focus](../web/app/focus-and-scoping.md)); if the app is
-still missing, ask an administrator to add you to it.
+Either you have not been added to that app, or the place you are in has nothing of that
+kind in it. Open another place first, from Home's **Places** or the globe for **All** (see
+[Places](../web/app/focus-and-scoping.md)); if the app is still missing, ask an
+administrator to add you to it.
 
 **…edit a holon I can open?**
 Seeing is not the same as editing. You are not on that holon's team, or you are on the team

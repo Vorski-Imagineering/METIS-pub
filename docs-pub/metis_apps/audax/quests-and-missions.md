@@ -348,6 +348,43 @@ mission). It returns at most 100 actions and says when there are more. It lists
 Audax actions only; `GET /api/v1/todos` lists every kind, as one list ordered
 by due date.
 
+## What a quest works towards
+
+A quest lives with the team that does the work: under its organisation, camp
+or gathering. When it is for something else, such as an experience, a
+Coherence conversation or another organisation, it links to that with the
+**Works towards** journey. Missions can link the same way.
+
+To link one:
+
+- **An event**: on the quest's **About** tab, the **Events** section's
+  **Connect event**. Works towards is the journey it offers first.
+- **An organisation**: on the quest's **Connections** tab, add the
+  organisation with Works towards.
+- **Through the API**: the relationships bulk add,
+  `POST /api/v1/holons/{holon_id}/relationships:bulk-add`, with
+  `"journey": "works-towards"`.
+
+The linked holon shows the quest in its **Quests** section, under **Working
+towards this**, with the quest's own stage, for people with Audax access.
+That section is on organisations, camps and gatherings, and on experiences
+and Coherence conversations, which show it only when something works towards
+them. Other kinds of holon, such as a client, do not show it: the link is
+still there, on the quest's page and through the API.
+`GET /api/v1/quests?works_towards=<holon id>` lists the quests linked to a
+holon, and each quest in that list says what it works towards
+(`works_towards`).
+
+Three kinds of link are refused, with a sentence saying why:
+
+- **A quest's own stage journey** (Quest Journey, Mission Journey, Action
+  journey) used as a link. That journey is the quest's own status. Choose
+  Works towards instead.
+- **A quest, mission or action linked to another one.** Put one under the
+  other instead.
+- **A quest, mission or action linked to the holon it sits under, or anything
+  above that.** It already belongs there, so it needs no link.
+
 ## Who can see quests, missions and actions
 
 Quests, missions and actions are private. You see one when you are on its team or

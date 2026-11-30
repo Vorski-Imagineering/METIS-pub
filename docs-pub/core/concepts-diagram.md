@@ -60,7 +60,7 @@ different ways depending on where you're looking.
 ## Where this shows up in the app
 
 - **Focus** picks which Holon scopes what you see — see
-  [Focus: the holon scoping model](../web/app/focus-and-scoping.md).
+  [Places and addresses](../web/app/focus-and-scoping.md).
 - **People & Orgs** is where you work with Persons, Holons, Memberships, and Holon
   Relationships day to day — see [Working with people & orgs](../metis_apps/metis/people-and-orgs.md).
 - **Journeys** (the model reference, with the full list of built-in Person/Holon journeys and

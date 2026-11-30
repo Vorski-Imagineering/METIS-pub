@@ -30,7 +30,7 @@ someone you cannot see to a team, type their exact email address into the picker
 
 Use the add control on the relevant list to create a new person or organisation. When you're
 **focused** on a holon, a new organisation you create is parented to that Focus (see
-[Focus → Creating things while focused](../../web/app/focus-and-scoping.md#creating-things-while-focused)).
+[Places → Creating things in a place](../../web/app/focus-and-scoping.md#creating-things-in-a-place)).
 
 ## The detail page
 
