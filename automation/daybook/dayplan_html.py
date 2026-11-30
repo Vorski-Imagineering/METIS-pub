@@ -142,7 +142,8 @@ def render(day: str, text: str) -> str:
 
     parts = []
     for b in blocks:
-        its = "".join(item_li(i, plan[i], times) for i in b["ids"] if i in plan)
+        its = "".join(item_li(i, plan[i], times)
+                      for i in sorted((i for i in b["ids"] if i in plan), key=lambda i: plan[i]["done"]))
         n_done = sum(1 for i in b["ids"] if i in plan and plan[i]["done"])
         n = sum(1 for i in b["ids"] if i in plan)
         parts.append(
@@ -151,7 +152,7 @@ def render(day: str, text: str) -> str:
             f'<div class="what"><div class="meta"><span class="state"></span><span class="count">{n_done}/{n}</span></div>'
             f'<ul>{its}</ul></div></section>')
     if unplaced:
-        its = "".join(item_li(i, plan[i], times) for i in unplaced)
+        its = "".join(item_li(i, plan[i], times) for i in sorted(unplaced, key=lambda i: plan[i]["done"]))
         parts.append(f'<section class="block loose"><div class="when"><span class="t">No slot</span></div>'
                      f'<div class="what"><ul>{its}</ul></div></section>')
     tomorrow = ""
