@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Render a Daybook day file as one self-contained HTML page.
+
+    python3 automation/daybook/dayplan_html.py [--date YYYY-MM-DD] [--out PATH]
+
+Reads `$DAYBOOK_DIR/days/<date>.md` (default `~/Documents/Daybook`, default date today)
+and writes HTML (default: stdout). The page shows the blocks in time order with each
+action's tick state, whatever is in Plan but has no block, the Not today list and the
+done/log lines. Nothing is sent anywhere; the file holds the whole day.
+"""
+import argparse
+import html
+import os
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+APP = "https://app.the-gathering.earth"
+ID = re.compile(r"\(#(\d+)\)")
+
+
+def day_file(day: str) -> Path:
+    root = Path(os.environ.get("DAYBOOK_DIR") or Path.home() / "Documents" / "Daybook")
+    return root / "days" / f"{day}.md"
+
+
+def sections(text: str) -> dict:
+    out, name = {}, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            name = line[3:].strip()
+            out[name] = []
+        elif name is not None and line.strip():
+            out[name].append(line)
+    return out
+
+
+def clean(name: str) -> str:
+    name = re.sub(r"https?://\S+", "", name)
+    return ID.sub("", name).strip(" :-")
+
+
+def parse_items(lines):
+    """Plan or Not today lines -> {id: {name, done, note}}, in file order."""
+    items = {}
+    for line in lines:
+        m = ID.search(line)
+        if not m:
+            continue
+        body = re.sub(r"^- (\[[ xX]\] )?", "", line)
+        head, _, note = body.partition("): ") if "): " in body else (body, "", "")
+        items[int(m.group(1))] = {
+            "name": clean(head),
+            "done": line.startswith("- [x]") or line.startswith("- [X]"),
+            "note": note.strip(),
+        }
+    return items
+
+
+def parse_blocks(lines):
+    blocks = []
+    for line in lines:
+        m = re.match(r"- (\d\d:\d\d)\S(\d\d:\d\d): (.*)", line)
+        if m:
+            blocks.append({"start": m.group(1), "end": m.group(2),
+                           "ids": [int(i) for i in ID.findall(m.group(3))]})
+    return sorted(blocks, key=lambda b: b["start"])
+
+
+def item_li(i, it):
+    cls = " done" if it["done"] else ""
+    box = "✓" if it["done"] else ""
+    return (f'<li class="item{cls}"><span class="box" aria-hidden="true">{box}</span>'
+            f'<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{html.escape(it["name"])}</a>'
+            f'<span class="id">#{i}</span></li>')
+
+
+def render(day: str, text: str) -> str:
+    sec = sections(text)
+    plan = parse_items(sec.get("Plan", []))
+    later = parse_items(sec.get("Not today", []))
+    blocks = parse_blocks(sec.get("Blocks", []))
+    log = [clean(re.sub(r"^- ", "", l)) for l in sec.get("Log", []) if l.startswith("- ")]
+    placed = {i for b in blocks for i in b["ids"]}
+    unplaced = [i for i in plan if i not in placed]
+    done_n = sum(1 for it in plan.values() if it["done"])
+    title = date.fromisoformat(day).strftime("%A %-d %B")
+
+    parts = []
+    for b in blocks:
+        its = "".join(item_li(i, plan[i]) for i in b["ids"] if i in plan)
+        n_done = sum(1 for i in b["ids"] if i in plan and plan[i]["done"])
+        n = sum(1 for i in b["ids"] if i in plan)
+        parts.append(
+            f'<section class="block" data-start="{b["start"]}" data-end="{b["end"]}">'
+            f'<div class="when"><span class="t">{b["start"]}</span><span class="t end">{b["end"]}</span></div>'
+            f'<div class="what"><div class="meta"><span class="state"></span><span class="count">{n_done}/{n}</span></div>'
+            f'<ul>{its}</ul></div></section>')
+    if unplaced:
+        its = "".join(item_li(i, plan[i]) for i in unplaced)
+        parts.append(f'<section class="block loose"><div class="when"><span class="t">No slot</span></div>'
+                     f'<div class="what"><ul>{its}</ul></div></section>')
+    tomorrow = ""
+    if later:
+        rows = "".join(
+            f'<li class="item"><span class="box" aria-hidden="true"></span>'
+            f'<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{html.escape(it["name"])}</a>'
+            f'<span class="id">#{i}</span>'
+            + (f'<span class="why">{html.escape(it["note"])}</span>' if it["note"] else "") + "</li>"
+            for i, it in later.items())
+        tomorrow = f'<h2>Not today</h2><ul class="plain">{rows}</ul>'
+    logh = ""
+    if log:
+        logh = ('<h2>Log</h2><ul class="log">' +
+                "".join(f"<li>{html.escape(l)}</li>" for l in log) + "</ul>")
+
+    return TEMPLATE.format(title=html.escape(title), day=day, done=done_n, total=len(plan),
+                           blocks="".join(parts), tomorrow=tomorrow, log=logh)
+
+
+TEMPLATE = """<title>Day plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a time rail on the left, one card per block. The block that is on now gets the accent. */
+:root {{
+  --bg: #f6f6f3; --surface: #ffffff; --fg: #1d2326; --muted: #667075; --line: #dcdfdb;
+  --accent: #1f6f5c; --accent-soft: #dcefe9; --done: #8b9590;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg: #14181a; --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
+  --accent: #6fcfb4; --accent-soft: #1d3a33; --done: #6c7773; color-scheme: dark; }} }}
+:root[data-theme="dark"] {{
+  --bg: #14181a; --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
+  --accent: #6fcfb4; --accent-soft: #1d3a33; --done: #6c7773; color-scheme: dark; }}
+body {{ background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.45;
+  padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
+main {{ max-width: 780px; margin: 0 auto; }}
+header {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 20px; }}
+h1 {{ font-size: 26px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }}
+.sub {{ color: var(--muted); font-variant-numeric: tabular-nums; }}
+.bar {{ flex-basis: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }}
+.bar i {{ display: block; height: 100%; background: var(--accent); width: calc(100% * {done} / max({total}, 1)); }}
+h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 32px 0 10px; }}
+.block {{ display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; }}
+.when {{ display: flex; flex-direction: column; font-family: var(--font-num); font-size: 13px; color: var(--muted); padding-top: 12px; }}
+.t.end {{ opacity: .6; }}
+.what {{ background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-width: 0; }}
+.block.now .what {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
+.block.now .when {{ color: var(--accent); font-weight: 600; }}
+.block.past .what {{ opacity: .75; }}
+.meta {{ display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); min-height: 16px; }}
+.block.now .state::before {{ content: "Now"; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }}
+.block.next .state::before {{ content: "Next"; text-transform: uppercase; letter-spacing: .06em; }}
+.block.past .state::before {{ content: "Past"; text-transform: uppercase; letter-spacing: .06em; }}
+ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
+.item {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 5px 0; }}
+.item + .item {{ border-top: 1px solid var(--line); }}
+.box {{ flex: none; width: 16px; height: 16px; border: 1.5px solid var(--muted); border-radius: 4px; font-size: 12px; line-height: 13px;
+  text-align: center; align-self: center; color: #fff; }}
+.item.done .box {{ background: var(--accent); border-color: var(--accent); }}
+.item a {{ color: inherit; text-decoration: none; flex: 1 1 14em; min-width: 0; }}
+.item a:hover {{ text-decoration: underline; }}
+.item.done a {{ color: var(--done); text-decoration: line-through; }}
+.id {{ font-family: var(--font-num); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+.why {{ flex-basis: 100%; padding-left: 26px; font-size: 13px; color: var(--muted); }}
+.plain {{ background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; }}
+.log {{ color: var(--muted); font-size: 13px; padding-left: 18px; list-style: disc; }}
+.log li {{ padding: 2px 0; }}
+@media (max-width: 480px) {{ .block {{ grid-template-columns: 1fr; gap: 4px; }} .when {{ flex-direction: row; gap: 6px; padding-top: 0; }}
+  .t.end::before {{ content: "–"; }} }}
+</style>
+<main>
+<header><h1>{title}</h1><span class="sub">{done} of {total} done</span><div class="bar"><i></i></div></header>
+<div id="blocks">{blocks}</div>
+{tomorrow}
+{log}
+</main>
+<script>
+(function () {{
+  var DAY = "{day}";
+  function mark() {{
+    var now = new Date(), today = now.toISOString().slice(0, 10) === DAY || now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") === DAY;
+    var hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    var nextSet = false;
+    document.querySelectorAll(".block[data-start]").forEach(function (b) {{
+      b.classList.remove("now", "next", "past");
+      if (!today) return;
+      var s = b.dataset.start, e = b.dataset.end;
+      if (hhmm >= e) b.classList.add("past");
+      else if (hhmm >= s) b.classList.add("now");
+      else if (!nextSet) {{ b.classList.add("next"); nextSet = true; }}
+    }});
+  }}
+  mark(); setInterval(mark, 60000);
+}})();
+</script>
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--date", default=date.today().isoformat())
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    path = day_file(args.date)
+    if not path.exists():
+        print(f"No day file for {args.date} at {path}. Run the daybook-morning skill first.", file=sys.stderr)
+        return 1
+    page = render(args.date, path.read_text())
+    if args.out:
+        Path(args.out).write_text(page)
+        print(args.out)
+    else:
+        print(page)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

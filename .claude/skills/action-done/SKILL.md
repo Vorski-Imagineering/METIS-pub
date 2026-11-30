@@ -105,6 +105,9 @@ questions, and the outcome question must never be buried. Ask them in the order 
      A no is logged too, with `"accepted": false`.
    - **Ahead:** offer the next planned item or something from Not today.
 
+   After any `commit-plan` or `record`, refresh the day plan page with `daybook-dayplan` (same
+   artifact, same file path) so the user's view stays current.
+
 7. **Close.** One line: what moved, minutes against estimate, what's next. Then offer to
    archive this session (desktop app: `mcp__ccd_session_mgmt__archive_session` on a yes). If the
    user wants to keep going, the next action starts with `action-start`.

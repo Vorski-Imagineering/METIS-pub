@@ -27,7 +27,7 @@ order and an estimate, not a task to begin. Until the user says **start**:
   the plan, such as "does a draft already exist". Report them in a line.
 - Calendar changes only when the user asks for them in words.
 
-Work begins at step 9's hand-over to `daybook-focus`.
+Work begins at step 10's hand-over to `daybook-focus`.
 
 ## Steps
 
@@ -94,4 +94,7 @@ Work begins at step 9's hand-over to `daybook-focus`.
    replan knows which events are Daybook's. On a replan, `replaced_event_ids` lists the
    Daybook events whose blocks are gone: ask, then delete those. Never move, change or delete
    any other event.
-9. **Close the turn** with: "Say **start** when you're ready." That hands over to `daybook-focus`.
+9. **Show the plan page.** Invoke `daybook-dayplan` so the user and you look at the same view
+   of the day, and republish it after every later change to the plan (a replan, a block moved,
+   an item dropped or done), not only the first time.
+10. **Close the turn** with: "Say **start** when you're ready." That hands over to `daybook-focus`.
