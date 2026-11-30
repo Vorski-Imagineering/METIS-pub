@@ -163,7 +163,7 @@ def render(day: str, text: str) -> str:
             f'<span class="id">#{i}</span>'
             + (f'<span class="why">{html.escape(it["note"])}</span>' if it["note"] else "") + "</li>"
             for i, it in later.items())
-        tomorrow = f'<h2>Not today</h2><ul class="plain">{rows}</ul>'
+        tomorrow = f'<h2>Moved off today</h2><ul class="plain">{rows}</ul>'
     logh = ""
     if log:
         logh = ('<h2>Log</h2><ul class="log">' +
