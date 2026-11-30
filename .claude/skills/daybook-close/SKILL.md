@@ -1,8 +1,8 @@
 ---
 name: daybook-close
 description: >
-  Daybook day close: review what got done against the plan, draft updates for promises that
-  slipped, take a short diary and energy and day rating, and record one to three learnings.
+  Daybook day close: review what got done against the plan, bring Google Calendar to what
+  actually happened, draft updates for promises that slipped, take a short diary and energy and day rating, and record one to three learnings.
   Use when the user says "close the day", "end of day", "wrap up my day", "day review",
   "how did today go", or "I'm done for today".
 ---
@@ -27,9 +27,10 @@ Read `../daybook-setup/references/rules.md` first.
 2. **Updates on slipped promises.** For each commitment at risk, draft a two- or three-line
    update to each person in `promised_to`. Show the text and send only on a yes, through the Gmail connector if
    it's present. Otherwise give the user the text to send.
-3. **Bring the calendar to what actually happened.** The morning's Focus blocks are a plan; by
-   evening the calendar no longer matches the day. Read today's events with the Google Calendar
-   connector (connector first, per `CLAUDE.md` → Browser automation). For each of the
+3. **Bring Google Calendar to what actually happened.** The morning's Focus blocks are a plan;
+   by evening Google Calendar no longer matches the day. Read today's events with the Google
+   Calendar connector (connector first, per `CLAUDE.md` → Browser automation), and make the
+   changes there. For each of the
    Daybook's own events (title `Focus: …`, ids in the `Blocks` lines of the day file), compare
    it with what really happened. Take the real times from the day's event log
    (`log/<date>.jsonl`: `started` and `finished` with `ts`, `actual_min`, `wall_min`), the
