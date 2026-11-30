@@ -1,14 +1,36 @@
 ---
 name: ui-proposal
-description: Use when the user finds a METIS page confusing or hard to use and wants ideas to improve it, or wants a UI improvement proposal written up and filed as a GitHub issue — e.g. "this page is confusing, how could we organise it", "give me ideas to make this easier for a regular user", "add info boxes to …", "file an issue with these UI suggestions for Victor". Reviews the page, lists the problems, proposes solutions (optionally with an HTML mockup), and once the user is happy files the proposal as an issue on Vorski-Imagineering/METIS-pub.
+description: >
+  Use this for ANY complaint, question or wish about how METIS looks or behaves, and for
+  anything that should become a GitHub issue. Trigger broadly, on casual wording from
+  non-technical users: "file an issue", "create a bug", "report a bug", "log a request",
+  "feature request", "I want this to work differently", "this should work another way",
+  "I don't understand this", "what does this mean", "this is confusing", "this makes no sense",
+  "this is stupid", "why is it like this", "there's no option here", "this doesn't work",
+  "make this make sense", "tell the developers", "remove this or fix it", "add an info box".
+  It explains the page if asked, writes the problems and proposed fixes, optionally with an
+  HTML mockup, and once the user says go files the issue on Vorski-Imagineering/METIS-pub
+  with `gh`. METIS bugs and ideas go to that GitHub repo, never into the in-app "Report a
+  Bug" form and never opened in the browser unless the user asks.
 ---
 
 # UI improvement proposal → GitHub issue
 
-The user points at a METIS page that is confusing. This skill turns that into a
-proposal a developer can act on: **look → problems → solutions → (mockup) → user
-approves → file the issue.** Never skip to filing; the issue is the last step and
-only happens on the user's go-ahead.
+The user points at a METIS page or setting that is confusing, broken, or should work
+differently. Many are casual users, so take plain wording at face value: "I don't
+understand this" is a request to explain it and, if the page itself is the problem, to
+propose a fix. This skill turns that into a proposal a developer can act on: **look →
+problems → solutions → (mockup) → user approves → file the issue.** Never skip to
+filing; the issue is the last step and only happens on the user's go-ahead (when the user
+has already said "file it", that is the go-ahead).
+
+**Where it goes:** a GitHub issue on `Vorski-Imagineering/METIS-pub` through `gh`. Do not
+use METIS's `/report/` form or any other browser flow for this. Before writing, search
+open issues for the same topic (`gh issue list --repo Vorski-Imagineering/METIS-pub
+--state all --search "<words>"`) and name the nearest ones in the issue as "related, not
+duplicates", or comment on an existing issue if it already covers the point.
+
+If you have already seen the page this session, don't reopen it: reuse what you saw.
 
 ## 1. Look at the page yourself
 
