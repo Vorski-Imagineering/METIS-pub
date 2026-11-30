@@ -68,12 +68,64 @@ def parse_blocks(lines):
     return sorted(blocks, key=lambda b: b["start"])
 
 
-def item_li(i, it):
+def load_times(day: str) -> dict:
+    """{action_id: {"est": minutes or None, "took": minutes or None}} from the day's event log.
+
+    `took` is the `actual_min` (or `wall_min`) given when the action was recorded done, else
+    the time between its `started` and `finished` events. An action without either has no
+    `took`: the page never guesses it from when the action was created.
+    """
+    import json
+    path = day_file(day).parent.parent / "log" / f"{day}.jsonl"
+    times = {}
+    if not path.exists():
+        return times
+    started = {}
+    for line in path.read_text().splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        i, kind = e.get("action_id"), e.get("kind")
+        if not isinstance(i, int):
+            continue
+        t = times.setdefault(i, {"est": None, "took": None})
+        if kind == "estimate_changed" and e.get("minutes") is not None:
+            t["est"] = e["minutes"]
+        elif kind == "started":
+            started[i] = e["ts"]
+            if e.get("estimate_min") is not None:
+                t["est"] = e["estimate_min"]
+        elif kind == "finished":
+            m = e.get("actual_min") or e.get("wall_min")
+            if m is None and i in started:
+                from datetime import datetime
+                m = round((datetime.fromisoformat(e["ts"]) - datetime.fromisoformat(started[i])).total_seconds() / 60)
+            if m is not None:
+                t["took"] = m
+    return times
+
+
+def minutes(m) -> str:
+    return f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d}" if m % 60 else f"{m // 60} h"
+
+
+def item_li(i, it, times=None):
     cls = " done" if it["done"] else ""
     box = "✓" if it["done"] else ""
+    t = (times or {}).get(i) or {}
+    bits = []
+    if t.get("est") is not None:
+        bits.append(f'est {minutes(t["est"])}')
+    if it["done"] and t.get("took") is not None:
+        over = t["est"] is not None and t["took"] > t["est"]
+        bits.append(f'<b class="{"over" if over else "took"}">took {minutes(t["took"])}</b>')
+    elif it["done"]:
+        bits.append('<b class="unknown">took ? min</b>')
+    dur = f'<span class="dur">{" · ".join(bits)}</span>' if bits else ""
     return (f'<li class="item{cls}"><span class="box" aria-hidden="true">{box}</span>'
             f'<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{html.escape(it["name"])}</a>'
-            f'<span class="id">#{i}</span></li>')
+            f'{dur}<span class="id">#{i}</span></li>')
 
 
 def render(day: str, text: str) -> str:
@@ -81,6 +133,7 @@ def render(day: str, text: str) -> str:
     plan = parse_items(sec.get("Plan", []))
     later = parse_items(sec.get("Not today", []))
     blocks = parse_blocks(sec.get("Blocks", []))
+    times = load_times(day)
     log = [clean(re.sub(r"^- ", "", l)) for l in sec.get("Log", []) if l.startswith("- ")]
     placed = {i for b in blocks for i in b["ids"]}
     unplaced = [i for i in plan if i not in placed]
@@ -89,7 +142,7 @@ def render(day: str, text: str) -> str:
 
     parts = []
     for b in blocks:
-        its = "".join(item_li(i, plan[i]) for i in b["ids"] if i in plan)
+        its = "".join(item_li(i, plan[i], times) for i in b["ids"] if i in plan)
         n_done = sum(1 for i in b["ids"] if i in plan and plan[i]["done"])
         n = sum(1 for i in b["ids"] if i in plan)
         parts.append(
@@ -98,7 +151,7 @@ def render(day: str, text: str) -> str:
             f'<div class="what"><div class="meta"><span class="state"></span><span class="count">{n_done}/{n}</span></div>'
             f'<ul>{its}</ul></div></section>')
     if unplaced:
-        its = "".join(item_li(i, plan[i]) for i in unplaced)
+        its = "".join(item_li(i, plan[i], times) for i in unplaced)
         parts.append(f'<section class="block loose"><div class="when"><span class="t">No slot</span></div>'
                      f'<div class="what"><ul>{its}</ul></div></section>')
     tomorrow = ""
@@ -166,6 +219,11 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .item a:hover {{ text-decoration: underline; }}
 .item.done a {{ color: var(--done); text-decoration: line-through; }}
 .id {{ font-family: var(--font-num); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+.dur {{ font-family: var(--font-num); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+.dur b {{ font-weight: 600; color: var(--accent); }}
+.dur b.unknown {{ color: var(--muted); font-weight: 400; font-style: italic; }}
+.dur b.over {{ color: #b4531f; }}
+:root[data-theme="dark"] .dur b.over {{ color: #e8a06b; }}
 .why {{ flex-basis: 100%; padding-left: 26px; font-size: 13px; color: var(--muted); }}
 .plain {{ background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; }}
 .log {{ color: var(--muted); font-size: 13px; padding-left: 18px; list-style: disc; }}
