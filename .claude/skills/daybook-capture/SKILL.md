@@ -19,7 +19,16 @@ Read `../daybook-setup/references/rules.md` first.
 2. **Draft each action.** Apply the shared rules for one outcome and a definition of done.
    Turn vague wording such as “plan outreach” into the intended result. If it could mean a
    written plan or tasks entered in METIS, ask which result the user wants. Decide:
-   - the quest: Inbox if unsure (omit `parent_id`). Find quests with `GET /quests`.
+   - the quest, and the mission inside it if one fits. **Always name the organisation, quest
+     and mission in the preview and in the result** ("Org › Quest X › Mission Y"; the user
+     works with many organisations), and say if you picked them
+     yourself, so the user can catch a wrong placement. If the user says an item belongs in a
+     quest or mission that doesn't exist yet, create it first (`POST /holons` with
+     `metis_class` `quest` or `mission`) and say so. Inbox if unsure (omit `parent_id`). Find
+     quests with `GET /quests`.
+     When the user names an organisation, find its quests and select one only if the context
+     supports it; an organisation may reject actions as direct children. If none is clearly
+     appropriate, ask where to put the action.
    - the people: from the name lookup first, else `GET /search?q=<name>&types=person` (see
      `AGENTS.md` → Finding a person), each with a step.
    - `commitment`, if the user promised it to someone, with `promised_to` naming them. It is
@@ -44,7 +53,7 @@ Read `../daybook-setup/references/rules.md` first.
    counts as done. Omit a redundant `Done when` statement.
    For a teammate's action, include their `responsible_person_id` in the same spec.
 5. **Report the result:**
-   - `created`: give the link.
+   - `created`: give the link and the organisation › quest › mission it landed in.
    - `duplicate` with `finished: false`: "That's already in METIS", with the link. Any details
      that were missing (`completed`: 2 source link, 3 people, 4 stage or date) have now been added.
      Nothing new was made.

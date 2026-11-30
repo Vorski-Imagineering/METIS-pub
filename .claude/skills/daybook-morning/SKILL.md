@@ -11,6 +11,24 @@ description: >
 
 Read `../daybook-setup/references/rules.md` first.
 
+## Organizing mode: plan only, do no work
+
+Triage is **organizing mode**. Everything the user dictates ("first send an update to Pavel",
+"then process the Fathom", "we need to update Vladimir") is a **line on the plan**, with an
+order and an estimate, not a task to begin. Until the user says **start**:
+
+- Don't invoke another skill (`daybook-update`, `daybook-capture` for drafting, `metis`
+  lookups beyond what the plan needs) and don't draft emails or messages, open Gmail, pull
+  Fathom transcripts or file actions from meeting notes.
+- Answer a dictated priority with the reshaped plan list: numbered, in their order, each with
+  the action id (or "not in METIS yet"), an estimate, and a one-line note on what it involves.
+  Say which items have no action yet; capture them only after the user agrees the list.
+- Read-only checks are fine (calendar, the CLI's `propose`, the update list) when they change
+  the plan, such as "does a draft already exist". Report them in a line.
+- Calendar changes only when the user asks for them in words.
+
+Work begins at step 9's hand-over to `daybook-focus`.
+
 ## Steps
 
 1. **Yesterday.** Read yesterday's day file in the Daybook folder (`days/<date>.md`), in
@@ -60,6 +78,10 @@ Read `../daybook-setup/references/rules.md` first.
     "names": {"<id>": "name of an added item"},
     "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [..], "event_id": "<if it has one>"}]}
    ```
+   **Pass `names` for every action that was not in the latest `propose` output, on every
+   run**, not just the first: a later `commit-plan` without them writes those plan lines and
+   log entries as just "action". Also pass each existing block's `event_id` again, and
+   re-read the day file first, since another session may have changed the plan or the blocks.
    This writes Plan, Not today and Blocks into the day file. Running it again (a replan)
    replaces them and keeps ticked items ticked. Pass a block's `event_id` again when it is
    unchanged, so its calendar event is kept.

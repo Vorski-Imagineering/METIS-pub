@@ -43,7 +43,10 @@ Never open `.env` or print credentials. The CLI logs in itself.
   `POST /holons` with `{"metis_class": "quest", "parent_id": <holder_id>, "name": ...}`, then
   `POST /holons/{action_id}/move` with `{"parent_id": <quest_id>, "note": "<why it moves>"}` for
   each of its actions (`note` is required; `GET /holons/{action_id}/move-options` lists valid
-  parents). Confirm before doing it.
+  parents). Confirm before doing it. `POST /holons` returns the new record nested under a
+  `holon` key (`response["holon"]["id"]`), not at the top level. Print the whole response
+  before parsing it. A 409 `conflict` means it already exists: its `existing_holon_ids` is the
+  record to use. Never read an empty parse as "it failed" and retry blindly.
 - **Finding a person:** check the name lookup first (`AGENTS.md` → Finding a person), then
   search METIS. Add each person the user confirms to it.
 - **People on a quest or mission:** the people it is for or done with are its collaborators.
@@ -86,6 +89,20 @@ Never open `.env` or print credentials. The CLI logs in itself.
   `focus` `{"set": [{"quest_id": 2273, "name": "..."}], "clear": [quest ids]}`.
 
 ## Behaviour
+
+- **Name actions by their title, never by number alone.** The user doesn't recognise `#2445`.
+  Write the title first and the id only as a small tag or link after it, and when you ask a
+  question about an action, repeat its title in the question.
+- **Always say where an action lives.** The user works with many organisations. Every time you
+  mention an action (in a plan, a list, a preview, a capture report, an update), give its
+  **organisation, quest and, if it has one, mission**, e.g. "Send the deck with Greg to Jorin
+  (The Coherence Company › 2026 Wrap-up › Sales pipeline session)". The organisation is the
+  quest's holder (`holder_id` in `GET /quests`, or the quest's `parent_id`); it can be an
+  organisation, a local gathering or an experience, so name it as METIS does. For actions
+  you are about to create, name the quest and mission *before* saving, and say when you chose
+  them yourself and why. The user needs this to catch an action filed in the wrong place. Read
+  the parent chain from `GET /holons/{id}` (`parent_id`; a mission's parent is its quest). The
+  same goes for ideas and notes you attach to a holon: name the holon.
 
 - **Draft, then confirm.** For action capture, follow the preview rule in `daybook-capture`.
   For other changes, show exactly what you will create or change and wait for the user's yes

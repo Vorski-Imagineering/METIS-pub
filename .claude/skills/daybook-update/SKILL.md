@@ -146,6 +146,13 @@ them. Removing someone from the list doesn't touch METIS.
 4. **Gmail draft** on the user's yes: create it with the Gmail connector
    (`create_draft`, To = `person.email`) and say it's waiting in Gmail. Without the
    connector, give the text to copy.
+   **Attachments** (any email that sends a file): the connector takes a file reference
+   `sha256:<hash>:<absolute path>` (`shasum -a 256 <file>`), and it only reads files inside the
+   session's folders. A file elsewhere (e.g. another repo) is refused with "does not exist or
+   can't be attached by reference", so copy it into the scratchpad first and reference the copy.
+   The draft reader doesn't list attachments, so confirm one with `list_drafts` and the query
+   `to:<email> has:attachment filename:<name>`. Don't link a private GitHub repository to
+   someone without access; attach the file.
 5. **Send** only when the user says to send that specific draft. A yes to the draft is not a
    yes to send. Send it with `send_message` and the draft's `id`. If Gmail doesn't recognise
    the id, the user may have sent or edited it already: check `list_drafts` (`to:<email>`)
