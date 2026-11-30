@@ -42,6 +42,9 @@ Read `../daybook-setup/references/rules.md` first.
    - **Renamed:** `Focus: …` → `Done: …` for blocks that finished, so the calendar reads as a
      record. Put one line per action with its METIS url in the description, plus minutes taken.
 
+   Every event you add, rename or move stays Tangerine (`colorId: "6"`, see `rules.md` →
+   Calendar colour), so the Daybook's record is visibly separate from the user's own events.
+
    Show the list and change the calendar only on the user's yes. Change only Daybook's own
    events. A meeting that was moved, cancelled or ran long is the user's event: mention it and
    ask, never edit it on your own. Afterwards run `commit-plan` again so the `Blocks` lines

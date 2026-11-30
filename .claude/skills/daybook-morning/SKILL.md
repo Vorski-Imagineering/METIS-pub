@@ -88,7 +88,10 @@ Work begins at step 10's hand-over to `daybook-focus`.
 8. **Calendar.** If a calendar tool is connected, create one event per agreed block that has
    no `event_id` yet:
    - title `Focus: <first action>`, plus `(+n)` when the block has more;
-   - description: one line per action with its METIS url.
+   - description: one line per action with its METIS url;
+   - **colour: Tangerine, `colorId: "6"`**, so Daybook's blocks stand out from the user's own
+     events (see `rules.md` → Calendar colour). Set it on `create_event`, and on any Daybook
+     event you update.
 
    Then run `commit-plan` again with the same plan and each new block's `event_id`, so a
    replan knows which events are Daybook's. On a replan, `replaced_event_ids` lists the

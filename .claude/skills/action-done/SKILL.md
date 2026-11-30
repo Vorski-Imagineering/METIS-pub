@@ -100,7 +100,8 @@ questions, and the outcome question must never be buried. Ask them in the order 
    - **Behind:** one short note ("Took 70 min against 45; you're 40 min behind") and one
      concrete proposal: shift named blocks, or move named items to Not today. On a yes, run
      `commit-plan` with the full plan, `names` for every action and each kept block's
-     `event_id`, move only Daybook's own Focus events in the calendar (never meetings), and
+     `event_id`, move only Daybook's own Focus events in the calendar (never meetings; any event you create or
+     update stays Tangerine, `colorId: "6"`), and
      log `event` `{"kind": "replanned", "behind_min": 40, "accepted": true, "moved": [...]}`.
      A no is logged too, with `"accepted": false`.
    - **Ahead:** offer the next planned item or something from Not today.

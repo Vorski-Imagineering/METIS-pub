@@ -115,6 +115,11 @@ Never open `.env` or print credentials. The CLI logs in itself.
   anything else with it. A hidden `source_link` field is not enough. This
   is a standing instruction: it needs no confirmation.
 
+- **Calendar colour.** Every Google Calendar event the Daybook creates or changes (Focus
+  blocks, `Done:` records) is **Tangerine, `colorId: "6"`**, so it stands out from the user's own
+  events. Pass `colorId` on `create_event` and `update_event`. Never recolour or edit an event
+  the Daybook didn't create.
+
 - **Draft, then confirm.** For action capture, follow the preview rule in `daybook-capture`.
   For other changes, show exactly what you will create or change and wait for the user's yes
   in this turn. Never send an email or message without a yes for that specific text.
