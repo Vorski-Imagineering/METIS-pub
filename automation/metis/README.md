@@ -79,5 +79,5 @@ Full endpoint documentation: [docs-pub/api/v1-PLAYBOOK.md](../../docs-pub/api/v1
 (`docs-pub/api/PLAYBOOK.md`, without the `v1-` prefix, documents the separate `/api/` surface —
 agents, chat, webhooks — not this one.)
 
-Live schema (requires auth): `https://app.the-gathering.earth/api/v1/openapi.json`  
-Swagger UI (requires auth): `https://app.the-gathering.earth/api/v1/docs`
+Live schema: `https://app.the-gathering.earth/api/v1/openapi.json`  
+Swagger UI: `https://app.the-gathering.earth/api/v1/docs`

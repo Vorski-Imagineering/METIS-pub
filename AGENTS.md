@@ -90,9 +90,12 @@ things, and say which you checked:
    `docs-pub/api/` copy can lag the live schema.
 2. **All the keys of a real response**, not just the ones you went looking for. Print
    `list(item.keys())`, and print nested values (e.g. `config_flags` entries) before parsing them.
-3. **A changed result means a supported parameter.** METIS ignores unknown query parameters
-   without an error. If adding `?journey=` or `&offset=` returns the same rows, the parameter
-   isn't supported. It doesn't mean the data is wrong.
+3. **A changed result means a supported parameter.** METIS refuses an unknown query
+   parameter with `400 validation_error`, naming it and listing the ones the endpoint takes.
+   A parameter that is accepted is supported; a refused one is a typo or not supported.
+4. **Some jobs have no API.** Check *Done in the screen, not the API* in
+   `docs-pub/api/v1-PLAYBOOK.md` before saying something can't be done: the job may be done in
+   a screen, and the page says which.
 
 If you still aren't sure after that, say "I couldn't find X" and name what you checked. Don't
 say "X doesn't exist". If you're relaying another agent's claim that something exists or is
