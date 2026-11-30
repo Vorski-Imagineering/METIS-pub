@@ -27,11 +27,30 @@ This applies to all skills — built-in superpowers skills, project skills (like
 
 ## Browser automation
 
-Always use the Chrome connector (`mcp__claude-in-chrome__*` tools) when working with:
-- `linkedin.com` — any LinkedIn page (search, connections, messaging, profiles, invitations)
-- `docs.google.com` — any Google Docs/Sheets/Drive page
+### Google Docs, Drive, Calendar and Sheets: connector first
 
-Never attempt to fetch or scrape these pages with `WebFetch` or `WebSearch`. Always navigate to them in the live browser via `mcp__claude-in-chrome__navigate` and interact using `mcp__claude-in-chrome__javascript_tool`, `mcp__claude-in-chrome__read_page`, etc.
+For anything in Google Docs, Drive, Calendar or Sheets (`docs.google.com`, `drive.google.com`,
+`calendar.google.com`), use the Google connector, not the browser:
+
+1. **Check for the connector first.** Look for its tools (ToolSearch "drive", "calendar",
+   "sheets", "docs"; the Google Workspace skill lists what each one can do). If it is there, use it
+   for reading and for changing the file. Docs draw their text on a canvas, so the browser
+   cannot read them anyway.
+2. **If the connector is not available, ask the user once:** "Would you like to connect the
+   Google connector?" Don't open the browser first, and don't ask about the browser.
+3. **Use Chrome only if the user refuses the connector,** or if the connector has no tool for
+   the one thing needed (for example adding a comment to a Doc): then say so in a line and use
+   the browser for that step only.
+
+Never fetch or scrape these pages with `WebFetch` or `WebSearch`.
+
+### LinkedIn: Chrome connector
+
+Always use the Chrome connector (`mcp__claude-in-chrome__*` tools) for `linkedin.com`: any
+LinkedIn page (search, connections, messaging, profiles, invitations). Never attempt to fetch or
+scrape these pages with `WebFetch` or `WebSearch`. Always navigate to them in the live browser via
+`mcp__claude-in-chrome__navigate` and interact using `mcp__claude-in-chrome__javascript_tool`,
+`mcp__claude-in-chrome__read_page`, etc.
 
 ### Getting more than 1000 characters out of a page
 

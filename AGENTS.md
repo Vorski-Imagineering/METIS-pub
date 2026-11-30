@@ -104,7 +104,12 @@ When reading a Fathom call page and adding its content as a note or message, alw
 
 ## Browser automation
 
-LinkedIn and Google Docs browser workflows require the current client's live Chrome
+**Google Docs, Drive, Calendar and Sheets: connector first.** Check for the client's Google
+connector before anything else and use it. If it is not available, ask the user once whether
+they would like to connect it. Use the browser for these only if the user refuses, or for one
+step the connector has no tool for (say so in a line).
+
+LinkedIn browser workflows require the current client's live Chrome
 connector: Claude in Chrome (`mcp__claude-in-chrome__*`) in Claude Code, or Codex's Chrome
 connector through `mcp__cua_repl` in Codex. Follow that connector's supported APIs and
 restrictions; Claude-specific extraction/injection scripts are not automatically portable
