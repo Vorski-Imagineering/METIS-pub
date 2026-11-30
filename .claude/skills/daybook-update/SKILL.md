@@ -152,6 +152,32 @@ them. Removing someone from the list doesn't touch METIS.
    with `{"person_id": 640, "name": "Pavel Luksha"}`. The next update starts from today.
    Don't record a draft that wasn't sent.
 
+## When the user dictates what to say
+
+Often the user dictates the points ("ask her to check the posts with Wasei, I'm meeting Hels
+on Wednesday") instead of asking for the standard update. Then:
+
+- **Their points lead; METIS fills the list.** Open with the profile's greeting and their
+  points, then the dated, linked action list. Don't drop the footnote.
+- **Soften direct questions** ("What is happening with X?" reads as blunt): "I'd love to hear
+  how X is coming along". Match the profile's tone.
+- **Real names, not dictation spellings.** Names are garbled by voice. Resolve each one in
+  METIS (people, holons, event titles from the action or quest description) and write the
+  record's name ("Wasay", "Gaia Evolution Foundation", "Planetary Adulthood: Global
+  Gathering"). `people.md`'s "I say" column is what the user says, never what to write.
+  Where a phrase can't be resolved, ask; don't leave a guess in the text.
+- **HTML email with links** when the person has a METIS login: each action links to its page.
+- **CC:** look up the CC person's email in METIS and put them on Cc, not To.
+- **No Gmail connector in the session** (the desktop app often has none): ask
+  whether to send through the user's Chrome. Open Gmail, click Compose, fill To, Cc (click
+  the Cc link; typing after the first address puts it in To), Subject. Gmail's Trusted Types
+  block `innerHTML` and `execCommand`: `trustedTypes.createPolicy('goog#html', {createHTML: s => s})`
+  works, then `body.insertAdjacentHTML('afterbegin', policy.createHTML(html))` keeps the
+  links and the user's signature below. Expand the recipient line and look before clicking
+  Send, and confirm "Message sent".
+- **After a send or approval,** save the profile (tone, opening, sign-off, model letter) if
+  there was none, and run `update-sent`.
+
 ## Common mistakes
 
 | Mistake | Instead |
