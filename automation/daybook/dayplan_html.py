@@ -154,7 +154,7 @@ def render(day: str, text: str) -> str:
         parts.append(
             f'<section class="block" data-start="{b["start"]}" data-end="{b["end"]}">'
             f'<div class="when"><span class="t">{b["start"]}</span><span class="t end">{b["end"]}</span></div>'
-            f'<div class="what"><div class="meta"><span class="count">{len(todo)} to do</span></div>'
+            f'<div class="what">'
             f'<ul>{its}</ul></div></section>')
     loose = [i for i in unplaced if not plan[i]["done"]]
     if loose:
@@ -217,16 +217,16 @@ TEMPLATE = """<title>Day plan</title>
 /* Layout: a time rail on the left, one card per block. The block that is on now gets the accent. */
 :root {{
   --bg: #f6f6f3; --surface: #ffffff; --fg: #1d2326; --muted: #667075; --line: #dcdfdb;
-  --accent: #1f6f5c; --accent-soft: #dcefe9; --done: #8b9590;
+  --accent: #1f6f5c; --accent-soft: #cfeadf; --done: #8b9590; --shade: #1d2326;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
   --bg: #14181a; --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
-  --accent: #6fcfb4; --accent-soft: #1d3a33; --done: #6c7773; color-scheme: dark; }} }}
+  --accent: #6fcfb4; --accent-soft: #24473e; --done: #6c7773; --shade: #000000; color-scheme: dark; }} }}
 :root[data-theme="dark"] {{
   --bg: #14181a; --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
-  --accent: #6fcfb4; --accent-soft: #1d3a33; --done: #6c7773; color-scheme: dark; }}
+  --accent: #6fcfb4; --accent-soft: #24473e; --done: #6c7773; --shade: #000000; color-scheme: dark; }}
 body {{ background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.45;
   padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
@@ -241,7 +241,8 @@ h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color:
 .when {{ display: flex; flex-direction: column; font-family: var(--font-num); font-size: 13px; color: var(--muted); padding-top: 12px; }}
 .t.end {{ opacity: .6; }}
 .what {{ background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-width: 0; }}
-.block.now .what {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
+.what {{ background: color-mix(in srgb, var(--surface), var(--shade) calc(var(--k, 0) * 7%)); }}
+.block.now .what {{ background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
 .block.now .when {{ color: var(--accent); font-weight: 600; }}
 .block.past .what {{ opacity: .75; }}
 .meta {{ display: flex; justify-content: flex-end; font-size: 12px; color: var(--muted); min-height: 16px; }}
@@ -299,14 +300,16 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
     var now = new Date(), today = now.toISOString().slice(0, 10) === DAY || now.getFullYear() + "-" +
       String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") === DAY;
     var hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    var nextSet = false;
+    var upcoming = 0, hasNow = false;
     document.querySelectorAll(".block[data-start]").forEach(function (b) {{
-      b.classList.remove("now", "next", "past");
+      b.classList.remove("now", "past"); b.style.removeProperty("--k");
       if (!today) return;
       var s = b.dataset.start, e = b.dataset.end;
-      if (hhmm >= e) b.classList.add("past");
-      else if (hhmm >= s) b.classList.add("now");
-      else if (!nextSet) {{ b.classList.add("next"); nextSet = true; }}
+      var wraps = e <= s;  // a block that runs past midnight, such as 23:50-00:35
+      var inside = wraps ? (hhmm >= s || hhmm < e) : (hhmm >= s && hhmm < e);
+      if (!wraps && hhmm >= e) b.classList.add("past");
+      else if (inside) {{ b.classList.add("now"); hasNow = true; }}
+      else {{ upcoming += 1; b.style.setProperty("--k", Math.min(upcoming - (hasNow ? 0 : 1), 4)); }}
     }});
   }}
   mark(); setInterval(mark, 60000);
