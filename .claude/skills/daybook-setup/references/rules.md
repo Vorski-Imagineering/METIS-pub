@@ -125,6 +125,10 @@ Never open `.env` or print credentials. The CLI logs in itself.
   events. Pass `colorId` on `create_event` and `update_event`. Never recolour or edit an event
   the Daybook didn't create.
 
+- **Email sign-off.** End every email draft with "Kind regards" (the user's own closing), never
+  "Warmly". Add nothing after it: create the Gmail draft with `includeSignature: true` and the
+  signature supplies the name and links. A collaborator profile's own sign-off still wins.
+
 - **Draft, then confirm.** For action capture, follow the preview rule in `daybook-capture`.
   For other changes, show exactly what you will create or change and wait for the user's yes
   in this turn. Never send an email or message without a yes for that specific text.
