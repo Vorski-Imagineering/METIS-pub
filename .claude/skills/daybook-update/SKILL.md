@@ -154,6 +154,15 @@ them. Removing someone from the list doesn't touch METIS.
 6. **Record** once it is sent (by you, or the user says they sent it): run `update-sent`
    with `{"person_id": 640, "name": "Pavel Luksha"}`. The next update starts from today.
    Don't record a draft that wasn't sent.
+7. **Note it on the relationship.** Whenever an update is sent, find the person's
+   membership that fits the update (`GET /holons/{id}/memberships?q=<name>` on the holon the
+   quests belong to: the quest's `gathering_name` / organisation, such as The Gathering Global,
+   or the holon the user names) and add the sent email as a note with
+   `POST /memberships/{membership_id}/update` (`note` only, so step, date and responsible
+   person stay as they are). The note is the full text, verbatim and in plain text: a header
+   line with the send date and account, then To, Cc, Subject and the body. Links don't
+   survive in a note; list the items with their dates. If the person has no membership on
+   that holon, or several could fit, ask which one before writing.
 
 ## When the user dictates what to say
 
