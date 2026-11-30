@@ -32,6 +32,22 @@ duplicates", or comment on an existing issue if it already covers the point.
 
 If you have already seen the page this session, don't reopen it: reuse what you saw.
 
+## 0. Start with the user's goal, before any fix
+
+Every issue opens with **what the user is trying to get done**, in their own words and
+real names (the event, the people, the outcome), and only then what blocks them. Do this
+first, even when the user starts with a complaint about one control.
+
+1. Say the goal back in one or two sentences ("You want people to sign up to the tree
+   planting itself, and still see everyone for Zibreira in one place.") and ask only if it
+   is unclear. A casual user may not have said the goal; infer it from the conversation
+   and confirm in a line.
+2. Separate the goal from the fix they first suggested. Their suggestion ("remove this
+   dropdown") goes under "How we would like it to work", the goal goes first.
+3. Write the issue so a developer who has never seen this conversation understands the
+   goal before reading any solution. Proposals come after, and each should say which part
+   of the goal it serves.
+
 ## 1. Look at the page yourself
 
 Don't propose from the URL alone.
@@ -161,7 +177,17 @@ quoting breaks them. Then give the user the issue link.
 
 ## Issue body template
 
+For a missing capability ("I want it to work differently") use this order: **What we are
+trying to get done** → **What blocks us today** (what you checked, with the endpoint,
+page or class) → **How we would like it to work** (numbered) → **Open questions** (to
+confirm) → **Related issues** → **Mockup** (or "None"). Example: #959.
+
+For a confusing page use the template below, and put the goal first.
+
 ```markdown
+## What we are trying to get done
+<the user's goal in plain words, with the real names involved>
+
 ## Problem
 The <page name> page (`<path>`) is hard to understand for a regular user:
 1. **<problem>.** <one-line detail>
