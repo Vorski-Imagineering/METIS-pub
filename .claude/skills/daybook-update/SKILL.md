@@ -87,13 +87,20 @@ them. Removing someone from the list doesn't touch METIS.
 
 ## Drafting an update
 
+**Check the day's order first.** If today's plan (the Daybook day file's Plan and Blocks) puts
+one person's update before another's and the user asks for the later one, say so before
+starting ("Pavel's update is next in your plan; do you want Vladimir first?"). Don't draft on
+a hunch. If the user is only organising the day, add the update to the plan and stop (see
+`daybook-morning`: organizing mode).
+
 0. **Read the profile** (above).
 1. **Read.** Run `update` with `{"person_id": 640}`. Add `"since": "YYYY-MM-DD"` only when
    the user names a different starting point. It returns:
    - `person` (`name`, `email`), `since`, `last_update`, `first_update`;
    - `quests`: each with `done_since` (each with `done_note`: what was actually done, which
      often says more than the action's name; write the "Done" line from it) and `open` actions (`mine` says whether the user is
-     responsible; `their_step` is the person's own link on that action, if any);
+     responsible; `their_step` is the person's own link on that action, if any; `journey` is
+     the action's journey name, and `Publish a post` marks a communication, see below);
    - `promised_to_them`, `waiting_on_them`, and `other_open` / `other_done_since` for linked
      actions outside their quests;
    - `truncated`: say so if true, since lists may be short.
@@ -105,30 +112,76 @@ them. Removing someone from the list doesn't touch METIS.
 2. **Draft** one email in the user's voice. **What it's for:** the person checks that what the
    user is doing matches what they expect, sees clearly what the user expects from them, and
    sees what happened last week and what's coming further out. So it is a scannable list,
-   not prose. Subject: `Update: <quest names>` (or the one quest). Body:
+   not prose. Subject: `Update: <organisation names>` (for example "Gaia Evolution
+   Foundation and The Gathering Global"). Body:
 
    ```
    <greeting and opening from the profile: a short, warm, personal introduction>
 
-   Here's where we are.
-
-   **This coming week**          ← open items due in the next 7 days, promises first
+   Here's where we are, organised by organisation.
 
    *This update comes from my work system. If anything is unclear or doesn't match what you
    expect, please reply and tell me.*
 
-   **Waiting on you**            ← waiting_on_them
-   **Done this past week**       ← done_since; leave out if nothing the person would care about
-   **Further ahead**             ← later dated items, then "Not yet scheduled: …" in one line
+   ## <Organisation A>                    ← one section per organisation that holds the quests
+     **This coming week**
+       What I'm doing                    ← mine, not a post
+       What the team is doing            ← not mine, not a post, owner in brackets
+       Communications                    ← the posts going out in the next 7 days, with dates
+     **Waiting on you**                  ← waiting_on_them
+     **Done this past week**             ← done_since, no dates
+     **Further ahead**                   ← later items; later posts under "Communications"
+   ## <Organisation B>
+     (same shape)
 
    <sign-off from the profile>
    ```
 
-   - One line per item: what it is, then its date ("NION Bridge concept: sent to you by
-     Wednesday 2 December"). No sentences around the lists, no "next step" paragraph.
-   - **Order matters:** the coming week comes first, because that is what the person should
-     check, with the footnote right under it so a correction is one reply away. The past week
-     and further ahead follow. Never move the past week back to the top.
+   - **Group by organisation first.** The headline sections are the organisations that hold the
+     person's quests (the quest's holder, `GET /holons/{quest id}` → `parent_id`), such as
+     "Gaia Evolution Foundation" and "The Gathering Global". Name an organisation section by
+     the organisation alone. Where one quest carries a distinct name worth keeping, the heading
+     may read "<Organisation>: <Quest>"; ask the user if unsure. A quest whose holder is the
+     user's own organisation (Vorski Imagineering) is the wrong place for it in a person's
+     update: ask the user whether the quest should move to the organisation it really belongs
+     to, and move it only on their yes (`POST /holons/{id}/move`). Quests with no actions yet
+     get one line under their organisation ("New quests, set up and waiting for actions"), not
+     a section of their own. The footnote appears once, at the top, not once per organisation.
+
+   - **Mine and the team's are separate.** The reader must see what the user will do and what
+     others are doing. In **This coming week** and **Further ahead**, put the user's own
+     actions (`mine` true) first under the label "What I'm doing", then the rest (`mine` false)
+     under "What the team is doing", each line naming its owner in brackets: "Organize a
+     Planetary Adulthood Salon in Pakistan (Wasay)". The user's own work is one list: group
+     many sends of one kind into a single line ("Invite my LinkedIn contacts, past camp hosts,
+     … to host a Salon"). Get the owner's name from `responsible_person_id` (name lookup first,
+     then `GET /people/{id}`); never write an id. A label with nothing under it is left out.
+   - **Communications are separate from to-dos, and sit under their time heading.** An action
+     whose `journey` is `Publish a post` is a communication (a post, carousel, announcement);
+     everything else is a to-do. Put the posts going out in the next seven days in a
+     **Communications** block under "This coming week", after the to-dos, one line per post, in
+     date order, naming who publishes it when that isn't the user: "Partnership announcement
+     (Zainab): Monday 30 November". Put later posts in a Communications block under "Further
+     ahead", in one line ("'How a Salon works' (10 Dec), a Telegram post (11 Dec), and four
+     carousels (14–17 Dec)"). Never put posts in the to-do lists, and never a separate
+     Communications section at the end. Leave a block out when it has nothing.
+   - **Dates only on communications.** A day-by-day date goes on a communication that is going
+     out, and nowhere else: not on "This coming week" or "Further ahead" to-dos, not on "Done
+     this past week". The section a to-do sits in already says its timing. That includes
+     "it was due …": don't announce lateness in the line. ("Build the Salon app (promised to
+     you)", not "… it was due Sunday 29 November".) Too many dates is noise.
+   - One line per item: what it is (and its owner when it isn't the user's). No sentences
+     around the lists, no "next step" paragraph.
+   - **Dates in METIS are the only dates.** An action with no date is not "not yet scheduled";
+     the user may have it on today's plan. If the plan says an action goes out this week, tell
+     the user the METIS date is missing or wrong and ask before setting one (the only date
+     field is the follow-up date, shown as "due"). A placeholder date that contradicts the
+     event it belongs to (for example 8 December for a message about a 4 December event)
+     is a question for the user, not a fact for the email.
+   - **Order matters:** the coming week comes first within each organisation, because that is
+     what the person should check; the footnote sits once under the intro so a correction is
+     one reply away. The past week and further ahead follow. Never move the past week back to
+     the top.
    - **Done this past week** is often the most valuable part: name the real result (a plan
      approved, a list built) and what it led to, from `done_note` and the quest's missions,
      not the action's working title.
@@ -142,10 +195,19 @@ them. Removing someone from the list doesn't touch METIS.
    - Rewrite action names in plain words; never paste METIS step slugs or internal ids.
      Links to METIS pages only if the person has a METIS login. Keep out energy, diary,
      commitments to other people, and any judgement about anyone.
-3. **Show** the full text (To, Subject, body) and take corrections.
+3. **Show** the full text (To, Subject, body) **in the conversation first, rendered as the
+   HTML email will look** (headings, bold dates, lists), and take corrections. Nothing goes
+   into Gmail until the user says so. After each correction, show the whole email again. Check
+   that every line comes from METIS, and say what you could not confirm (an owner, a date, a
+   quote already used). Don't ask several yes/no questions about the same line; fix and
+   re-show.
 4. **Gmail draft** on the user's yes: create it with the Gmail connector
-   (`create_draft`, To = `person.email`) and say it's waiting in Gmail. Without the
-   connector, give the text to copy.
+   (`create_draft`, To = `person.email`, **`htmlBody`** with the formatted email and a plain
+   `body` as the text alternative) and say it's waiting in Gmail. Emails are HTML, not plain
+   text: organisation headings as `<h2>`, time headings as `<h3>`, lists as `<ul>`, dates in
+   bold. To change a draft you already made, use `update_draft` with the same ids rather than
+   creating a second one. Never create or change the draft before the user has seen the text
+   here. Without the connector, give the text to copy.
    **Attachments** (any email that sends a file): the connector takes a file reference
    `sha256:<hash>:<absolute path>` (`shasum -a 256 <file>`), and it only reads files inside the
    session's folders. A file elsewhere (e.g. another repo) is refused with "does not exist or
