@@ -89,7 +89,7 @@ def load_times(day: str) -> dict:
         i, kind = e.get("action_id"), e.get("kind")
         if not isinstance(i, int):
             continue
-        t = times.setdefault(i, {"est": None, "took": None})
+        t = times.setdefault(i, {"est": None, "took": None, "at": None})
         if kind == "estimate_changed" and e.get("minutes") is not None:
             t["est"] = e["minutes"]
         elif kind == "started":
@@ -97,6 +97,7 @@ def load_times(day: str) -> dict:
             if e.get("estimate_min") is not None:
                 t["est"] = e["estimate_min"]
         elif kind == "finished":
+            t["at"] = e["ts"]
             m = e.get("actual_min") or e.get("wall_min")
             if m is None and i in started:
                 from datetime import datetime
@@ -142,19 +143,52 @@ def render(day: str, text: str) -> str:
 
     parts = []
     for b in blocks:
-        its = "".join(item_li(i, plan[i], times)
-                      for i in sorted((i for i in b["ids"] if i in plan), key=lambda i: plan[i]["done"]))
-        n_done = sum(1 for i in b["ids"] if i in plan and plan[i]["done"])
-        n = sum(1 for i in b["ids"] if i in plan)
+        todo = [i for i in b["ids"] if i in plan and not plan[i]["done"]]
+        if not todo:
+            continue
+        its = "".join(item_li(i, plan[i], times) for i in todo)
         parts.append(
             f'<section class="block" data-start="{b["start"]}" data-end="{b["end"]}">'
             f'<div class="when"><span class="t">{b["start"]}</span><span class="t end">{b["end"]}</span></div>'
-            f'<div class="what"><div class="meta"><span class="state"></span><span class="count">{n_done}/{n}</span></div>'
+            f'<div class="what"><div class="meta"><span class="state"></span><span class="count">{len(todo)} to do</span></div>'
             f'<ul>{its}</ul></div></section>')
-    if unplaced:
-        its = "".join(item_li(i, plan[i], times) for i in sorted(unplaced, key=lambda i: plan[i]["done"]))
+    loose = [i for i in unplaced if not plan[i]["done"]]
+    if loose:
+        its = "".join(item_li(i, plan[i], times) for i in loose)
         parts.append(f'<section class="block loose"><div class="when"><span class="t">No slot</span></div>'
                      f'<div class="what"><ul>{its}</ul></div></section>')
+    if not parts:
+        parts.append('<p class="empty">Nothing left to do on today\'s plan.</p>')
+
+    done_ids = sorted((i for i, it in plan.items() if it["done"]),
+                      key=lambda i: (times.get(i, {}).get("at") or "~"))
+    known = [(i, times[i]["took"]) for i in done_ids if times.get(i, {}).get("took")]
+    total = sum(m for _, m in known)
+    top = max((m for _, m in known), default=1)
+    donesec = ""
+    if done_ids:
+        strip = "".join(
+            f'<i style="flex:{m}" class="seg s{n % 4}" title="{html.escape(plan[i]["name"])}: {minutes(m)}"></i>'
+            for n, (i, m) in enumerate(known))
+        rows = []
+        for i in done_ids:
+            t = times.get(i, {})
+            took = t.get("took")
+            name = html.escape(plan[i]["name"])
+            if took:
+                over = t.get("est") is not None and took > t["est"]
+                est = f'<span class="est">est {minutes(t["est"])}</span>' if t.get("est") is not None else ""
+                bar = (f'<span class="track"><span class="fill{" over" if over else ""}" '
+                       f'style="width:{max(2, round(100 * took / top))}%"></span></span>')
+                rows.append(f'<li class="drow"><a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{name}</a>'
+                            f'<span class="mins">{minutes(took)}</span>{bar}{est}</li>')
+            else:
+                rows.append(f'<li class="drow nodata"><a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{name}</a>'
+                            f'<span class="mins">time not recorded</span></li>')
+        donesec = (f'<h2>Done today</h2><p class="sum">{minutes(total) if total else "0 min"} recorded across '
+                   f'{len(known)} of {len(done_ids)} done items</p>'
+                   + (f'<div class="strip" aria-hidden="true">{strip}</div>' if known else "")
+                   + f'<ul class="dlist">{"".join(rows)}</ul>')
     tomorrow = ""
     if later:
         rows = "".join(
@@ -170,7 +204,7 @@ def render(day: str, text: str) -> str:
                 "".join(f"<li>{html.escape(l)}</li>" for l in log) + "</ul>")
 
     return TEMPLATE.format(title=html.escape(title), day=day, done=done_n, total=len(plan),
-                           blocks="".join(parts), tomorrow=tomorrow, log=logh)
+                           blocks="".join(parts), donesec=donesec, tomorrow=tomorrow, log=logh)
 
 
 TEMPLATE = """<title>Day plan</title>
@@ -231,10 +265,29 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .log li {{ padding: 2px 0; }}
 @media (max-width: 480px) {{ .block {{ grid-template-columns: 1fr; gap: 4px; }} .when {{ flex-direction: row; gap: 6px; padding-top: 0; }}
   .t.end::before {{ content: "–"; }} }}
+.empty {{ color: var(--muted); }}
+.sum {{ margin: 0 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+.strip {{ display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin-bottom: 12px; }}
+.seg {{ display: block; background: var(--accent); min-width: 3px; }}
+.seg.s1 {{ opacity: .72; }} .seg.s2 {{ opacity: .5; }} .seg.s3 {{ opacity: .32; }}
+.dlist {{ background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; }}
+.drow {{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 7px 0; }}
+.drow + .drow {{ border-top: 1px solid var(--line); }}
+.drow a {{ color: inherit; text-decoration: none; min-width: 0; }}
+.drow a:hover {{ text-decoration: underline; }}
+.mins {{ font-family: var(--font-num); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }}
+.track {{ grid-column: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; align-self: center; }}
+.fill {{ display: block; height: 100%; background: var(--accent); border-radius: 4px; }}
+.fill.over {{ background: #b4531f; }}
+:root[data-theme="dark"] .fill.over {{ background: #e8a06b; }}
+.est {{ font-family: var(--font-num); font-size: 12px; color: var(--muted); text-align: right; }}
+.drow.nodata .mins {{ color: var(--muted); font-style: italic; font-family: var(--font-ui); }}
 </style>
 <main>
 <header><h1>{title}</h1><span class="sub">{done} of {total} done</span><div class="bar"><i></i></div></header>
+<h2>To do</h2>
 <div id="blocks">{blocks}</div>
+{donesec}
 {tomorrow}
 {log}
 </main>
