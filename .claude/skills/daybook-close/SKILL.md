@@ -27,12 +27,30 @@ Read `../daybook-setup/references/rules.md` first.
 2. **Updates on slipped promises.** For each commitment at risk, draft a two- or three-line
    update to each person in `promised_to`. Show the text and send only on a yes, through the Gmail connector if
    it's present. Otherwise give the user the text to send.
-3. **Energy, rating and diary.** Ask in one question for energy 1–5, a day rating 1–5, and a
+3. **Bring the calendar to what actually happened.** The morning's Focus blocks are a plan; by
+   evening the calendar no longer matches the day. Read today's events with the Google Calendar
+   connector (connector first, per `CLAUDE.md` → Browser automation). For each of the
+   Daybook's own events (title `Focus: …`, ids in the `Blocks` lines of the day file), compare
+   it with what really happened. Take the real times from the day's event log
+   (`log/<date>.jsonl`: `started` and `finished` with `ts`, `actual_min`, `wall_min`), the
+   `Log` lines, and `activity --date <today>` spans; where those are missing, ask the user the
+   start and end in one question rather than guessing. Then propose, as one short list:
+   - **Moved or resized:** the block ran 18:45–20:10, not 18:30–20:30.
+   - **Removed:** a block whose work didn't happen (the items are carried over).
+   - **Added:** work done that had no block (an unplanned win), as `Done: <action>`.
+   - **Renamed:** `Focus: …` → `Done: …` for blocks that finished, so the calendar reads as a
+     record. Put one line per action with its METIS url in the description, plus minutes taken.
+
+   Show the list and change the calendar only on the user's yes. Change only Daybook's own
+   events. A meeting that was moved, cancelled or ran long is the user's event: mention it and
+   ask, never edit it on your own. Afterwards run `commit-plan` again so the `Blocks` lines
+   carry the real times and event ids, and refresh the day plan page (`daybook-dayplan`).
+4. **Energy, rating and diary.** Ask in one question for energy 1–5, a day rating 1–5, and a
    line or two about how the day felt. Then:
    - `note` `{"section": "Energy", "lines": ["- close: 3"], "level": 3}`
    - `event` `{"kind": "day_rating", "level": 4}`
    - `note` `{"section": "Diary", "lines": ["..."]}`
-4. **Learnings.** Propose one to three candidates from the metrics and the day, for example:
+5. **Learnings.** Propose one to three candidates from the metrics and the day, for example:
    - `estimate_ratio` above 1.3: "Blocks ran 1.4× the estimate. Plan fewer items."
    - a low `triage_agreement`: "You swapped most of the proposal. What did I miss?"
    - a pattern in the dropped reasons.
@@ -42,4 +60,4 @@ Read `../daybook-setup/references/rules.md` first.
    own: the weekly review (`daybook-weekly`) weighs the week's learnings and proposes rule
    changes. If the user asks to make a learning a rule now, follow the learned-rules line in
    `rules.md` (`rule`, after showing the new text).
-5. **Close** with a one-line summary of the day's progress (done count, and quests that moved).
+6. **Close** with a one-line summary of the day's progress (done count, and quests that moved).
