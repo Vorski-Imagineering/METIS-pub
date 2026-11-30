@@ -147,7 +147,10 @@ them. Removing someone from the list doesn't touch METIS.
    (`create_draft`, To = `person.email`) and say it's waiting in Gmail. Without the
    connector, give the text to copy.
 5. **Send** only when the user says to send that specific draft. A yes to the draft is not a
-   yes to send.
+   yes to send. Send it with `send_message` and the draft's `id`. If Gmail doesn't recognise
+   the id, the user may have sent or edited it already: check `list_drafts` (`to:<email>`)
+   and `search_threads` (`to:<email> newer_than:2d in:anywhere`) before sending anything
+   new, so the person never gets it twice.
 6. **Record** once it is sent (by you, or the user says they sent it): run `update-sent`
    with `{"person_id": 640, "name": "Pavel Luksha"}`. The next update starts from today.
    Don't record a draft that wasn't sent.
