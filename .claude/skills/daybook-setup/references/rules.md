@@ -56,6 +56,11 @@ Never open `.env` or print credentials. The CLI logs in itself.
 - **People on an action:** link them with a step from the `action-people` journey:
   `involved`, `waiting-on-them` (they promised something), or `promised-to-them` (you promised them).
   The person does not need a METIS login.
+- **Link people at the quest too, every time.** Whenever you link a person to an action, or
+  add someone to METIS for work in a quest, also make them a collaborator on that action's quest
+  (or on the mission, if they are in only one mission) with the `collaborators` command. Check
+  first with `GET /holons/{id}/memberships?journey=collaborators`; `already_present` is fine.
+  Without this the person is missing from the quest and from their own `daybook-update`.
 - **Action stages:** To do, **In progress** (someone is working on it right now), Waiting, Done,
   Retired. Only `action-start` moves an action to In progress; `action-done` moves it on, or back
   to To do when the session ends unfinished (`paused`). Notes starting `Started:` mark work
