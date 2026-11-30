@@ -58,7 +58,8 @@ gave; never judgements about the person. Never copy it into the repo or METIS.
   out), add it to the profile and say so.
 - **When the user approves a letter as just right**, save it in the profile under
   `## The model letter` (replacing any older one), and match its length, rhythm and
-  politeness next time. A profile's model letter outranks the generic shape below.
+  politeness next time. A profile's model letter outranks the generic shape below for
+  voice and length, but the section order always follows the shape below.
 - **Gmail account:** the connector drafts in the account it is signed in to (seen:
   victor@vorski.com). Say which account the draft landed in.
 
@@ -111,20 +112,24 @@ them. Removing someone from the list doesn't touch METIS.
 
    Here's where we are.
 
-   **Done this past week**      ← done_since; leave out if nothing the person would care about
    **This coming week**          ← open items due in the next 7 days, promises first
-   **Waiting on you**            ← waiting_on_them
-   **Further ahead**             ← later dated items, then "Not yet scheduled: …" in one line
-
-   <sign-off from the profile>
 
    *This update comes from my work system. If anything is unclear or doesn't match what you
    expect, please reply and tell me.*
+
+   **Waiting on you**            ← waiting_on_them
+   **Done this past week**       ← done_since; leave out if nothing the person would care about
+   **Further ahead**             ← later dated items, then "Not yet scheduled: …" in one line
+
+   <sign-off from the profile>
    ```
 
    - One line per item: what it is, then its date ("NION Bridge concept: sent to you by
      Wednesday 2 December"). No sentences around the lists, no "next step" paragraph.
-   - **Done this past week** is often the most important part: name the real result (a plan
+   - **Order matters:** the coming week comes first, because that is what the person should
+     check, with the footnote right under it so a correction is one reply away. The past week
+     and further ahead follow. Never move the past week back to the top.
+   - **Done this past week** is often the most valuable part: name the real result (a plan
      approved, a list built) and what it led to, from `done_note` and the quest's missions,
      not the action's working title.
    - Leave a section out when it's empty, or when its only items are internal bookkeeping
