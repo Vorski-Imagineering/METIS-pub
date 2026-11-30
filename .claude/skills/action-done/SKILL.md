@@ -2,9 +2,9 @@
 name: action-done
 description: >
   End a work session on one Daybook action: write what was done on the action in METIS, record
-  where it stands (done, paused, waiting, dropped) with the minutes spent, save every document
-  made and commit and push each repo touched, capture the session's learnings, re-plan the rest
-  of the day, and close the session. Use when the user says "action done", "done", "I'm
+  where it stands (done, paused, waiting, dropped) with the minutes spent, save the session's
+  learnings, capture follow-on work as new actions, re-plan the rest of the day, and close the
+  session. Use when the user says "action done", "done", "I'm
   stopping", "wrap this action", "finish this session", or after `action-start` when the work ends.
 ---
 
@@ -14,6 +14,12 @@ Read `../daybook-setup/references/rules.md` first. This closes the **work sessio
 `action-start` opened. The action itself may go on. It is a fast `wrap-up` scoped to this
 action, and its most important part is the learning loop: every session should leave Daybook
 better at planning and the skills better at helping.
+
+**Action-done records; it does not work.** It does three things: records where the action
+stands, saves what was learned, and captures every piece of follow-on work as a new action
+(`daybook-capture`). Setting up a repo, processing a meeting, finishing a draft, fixing a file:
+each becomes an action with a clear title and, if the user names one, a date. None of it is done
+inside action-done.
 
 **One question per message.** A bare "yes" must never have to be guessed against several open
 questions, and the outcome question must never be buried. Ask them in the order below.
@@ -56,29 +62,34 @@ questions, and the outcome question must never be buried. Ask them in the order 
    JSON
    ```
 
-4. **Loose ends: documents and repos.** Run the checks, don't answer from memory.
-   - **Files this session made outside a repo** (scratchpad, `~/Downloads`, `~/Fathom-archive`,
-     the Daybook folder, published artifacts): list them. Their home is the repo of the
-     action's organisation under `~/Holons/<org>/` (a folder named for the quest). If the
-     organisation has no repo, that's the exception: say so, list where the files are now, and
-     offer to capture the action "Set up a repo for <org>". When it isn't clear a file is worth
-     keeping, list it and ask; don't guess. Private material (diary, judgements about people)
-     stays in the Daybook folder.
+4. **Loose ends become actions.** Run the checks, don't answer from memory.
    - **Every git repo touched this session:** `git -C <repo> status --short` and
      `git -C <repo> log @{u}.. --oneline`. Leave changes that were there before the session
-     alone and name them in one line. For this session's changes, propose one commit per repo
-     and push, following that repo's own `AGENTS.md`/`CLAUDE.md` (METIS-pub: `main` only).
+     alone and name them in one line. This session's own changes are saved, not new work:
+     propose one commit per repo and push, following that repo's own `AGENTS.md`/`CLAUDE.md`
+     (METIS-pub: `main` only).
+   - **Files this session made outside a repo** (scratchpad, `~/Downloads`, `~/Fathom-archive`,
+     the Daybook folder, `~/Holons/<org>/` folders that aren't repos, published artifacts):
+     list them with where they are. If their organisation or quest has no repo, capture the
+     action "Set up a repo for <org or quest>", one per repo the user wants, with the files to
+     put in it in the description. Don't set up the repo now. Private material (diary,
+     judgements about people) stays in the Daybook folder.
+   - **Follow-on work:** anything the session left to do (process a meeting's outcome, finish
+     or send a draft, chase a reply, a next step the user named) is captured as an action with
+     `daybook-capture`: in the same quest, a `Done when` line, a link to this action, the people
+     involved, and `due` when the user gives a day.
    - Background work this session started that is still running.
 
-   Put all of this in **one** proposal; the user's yes covers moving, committing and pushing.
+   Put all of this in **one** proposal: the commits, and the list of actions to capture. The
+   user's yes covers committing, pushing and capturing.
 
-5. **Learnings: never skip.** Look back over the session for corrections the user gave
-   (quiet ones too), approaches that worked, facts found, and the numbers. Propose up to
-   three, each with where it goes:
+5. **Learnings: never skip, and save them.** Look back over the session for corrections the
+   user gave (quiet ones too), approaches that worked, facts found, and the numbers. Pick up
+   to three, each with where it goes:
 
    | Kind | Goes to | How |
    |---|---|---|
-   | Planning: time, estimates, energy, time of day | Day file `Learnings` + `learning` event | `note` `{"section": "Learnings", "lines": ["- ..."]}` and `event` `{"kind": "learning", "text": "..."}`; `daybook-weekly` turns them into rules |
+   | Planning: time, estimates, energy, time of day | Day file `Learnings` + `learning` event | Save without asking; name it in the report. `note` `{"section": "Learnings", "lines": ["- ..."]}` and `event` `{"kind": "learning", "text": "..."}`; `daybook-weekly` turns them into rules |
    | How the user wants the agent to work | Agent memory | Save without asking; name it in the report |
    | A skill or doc that misled you | That skill or doc | Show the exact change; on the yes write, commit and push it |
    | A fact about the work (a decision, who owns what) | METIS note on the quest or mission, or the project repo | On the yes |
@@ -122,3 +133,5 @@ questions, and the outcome question must never be buried. Ask them in the order 
 | "The yes covered the learnings; I'll ask again before committing them" | One yes writes and ships them. A second round is friction. |
 | "No numbers worth mentioning" | There are always minutes and an estimate. Look. |
 | "The session was short, skip the repo check" | Run it. Files made outside a repo are lost when the session closes. |
+| "It's quick, I'll set up the repo / process it / finish the draft now" | Capture it as an action. Action-done records and saves; the work happens in its own session. |
+| "Shall I save this learning?" for a planning or memory learning | Save it and say so. Only skill, doc and project-fact changes wait for a yes. |
