@@ -40,19 +40,24 @@ user's private file `~/Documents/METIS/people.md` (or `$METIS_PEOPLE_FILE`), out
 repository. It maps the name the user says ("Alejandra") to one METIS person:
 
 ```markdown
-| I say | METIS person | id | Notes |
-|---|---|---|---|
-| Alejandra | Alejandra Verde Medina | 3 | The only Alejandra I work with. |
+| I say | Also called | METIS person | id | Notes |
+|---|---|---|---|---|
+| Alejandra | Alejandra Verde | Alejandra Verde Medina | 3 | The only Alejandra I work with. |
 ```
+
+The user dictates by voice, so names arrive garbled, respelled or shortened ("Wasei" for Wasay).
+**Also called** holds the alternative spellings, short names and nicknames. Match a name against
+both columns, ignoring case and near-spellings, before searching METIS.
 
 Use it in every skill and task that finds a person (METIS, Daybook, outreach, LinkedIn):
 
-1. **Read it first.** A name listed there means that person: use the id and don't ask which one.
+1. **Read it first.** A name listed there (in either name column) means that person: use the id and don't ask which one.
 2. **Not listed:** search METIS (`GET /search?q=<name>&types=person`) and ask whenever more
    than one record could fit. Never guess. Context the user gives counts: if they say who the
    person works with ("Christine on the Coherence Company team") and exactly one match is on
    that holon's memberships (`GET /holons/{id}/memberships`), that's them: don't ask again.
-3. **When the user confirms who someone is,** add a row with Write or Edit (create the file and
+3. **When the user corrects a name** ("Wasei, I mean Wasay"), add the spelling to **Also called**.
+   **When the user confirms who someone is,** add a row with Write or Edit (create the file and
    its folder if missing) and say you did. A confirmed LinkedIn URL or email counts.
 
 It is the user's file, and theirs to edit. Keep notes factual (who they are, which record,
