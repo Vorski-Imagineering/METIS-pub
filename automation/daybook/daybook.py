@@ -23,6 +23,9 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   collaborators (stdin) link people to a quest or mission as its collaborators
   update        (stdin) what is shared with one person, since their last update, for an email
   update-sent   (stdin) record that a person got an update on --date (local updates file)
+  start         (stdin) start a work session on one action: In progress in METIS, started event
+  current       (stdin) this session's open start and its minutes so far (wall, active, earlier)
+  left          what is left of today's plan: remaining minutes per item, blocks still ahead
 """
 
 import argparse
@@ -31,7 +34,7 @@ import re
 import sys
 from collections import Counter
 from contextlib import contextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -45,7 +48,12 @@ import triage  # noqa: E402
 from metrics import day_metrics, week_metrics  # noqa: E402
 
 CONFIG_KEYS = ("holder_id", "inbox_quest_id", "person_id", "people_journey")
-OUTCOME_EVENTS = {"done": "finished", "waiting": "waiting", "retired": "skipped", "todo": "deferred"}
+OUTCOME_EVENTS = {"done": "finished", "waiting": "waiting", "retired": "skipped", "todo": "deferred",
+                  "paused": "paused"}
+# Events that end a work session on an action (action-done records one of them).
+SESSION_ENDS = {"finished", "waiting", "skipped", "deferred", "paused"}
+LOOKBACK_DAYS = 14
+BLOCK_LINE = re.compile(r"^- (\d{1,2}:\d{2})[–-](\d{1,2}:\d{2}):")
 EVENT_TAG = re.compile(r"· event (\S+)\s*$")
 RESERVED_EVENT_KEYS = {"ts", "day"}
 # A Log line is "- <outcome> (#<id>): <name>, <note>". These outcomes settle a planned item for the
@@ -263,7 +271,8 @@ def cmd_record(args, day):
             else:
                 result = metis_ops.record(token, aid, outcome, note, body.get("due"))
     if outcome in OUTCOME_EVENTS:
-        extra = {k: body[k] for k in ("actual_min", "estimate_min", "due") if body.get(k) is not None}
+        extra = {k: body[k] for k in ("actual_min", "wall_min", "estimate_min", "due", "help")
+                 if body.get(k) is not None}
         df.log_event(day, OUTCOME_EVENTS[outcome], action_id=aid, **extra)
     known = _proposal(day)
     line = _plan_line(day, aid)
@@ -652,12 +661,132 @@ def cmd_update_sent(args, day):
     return result
 
 
+def _now():
+    return datetime.now().astimezone()
+
+
+def _estimate(day: date, aid):
+    own = df.read_estimates().get(aid)
+    return own["minutes"] if own else (_proposal(day).get(aid) or {}).get("estimate_min")
+
+
+def _blocks(day: date) -> list:
+    out = []
+    for line in df.section_lines(day, "Blocks"):
+        m = BLOCK_LINE.match(line)
+        if m:
+            tag = EVENT_TAG.search(line)
+            out.append({"start": m.group(1).zfill(5), "end": m.group(2).zfill(5),
+                        "action_ids": [df.parse_action_id(x.group(1)) for x in df.ACTION_ID_TAG.finditer(line)],
+                        "event_id": tag.group(1) if tag else None})
+    return out
+
+
+def cmd_start(args, day):
+    """Start a work session on one Audax action (action-start)."""
+    body = _stdin()
+    cfg = df.read_config()
+    aid, intent = body.get("action_id"), (body.get("intent") or "").strip()
+    if isinstance(aid, str) and df.is_action_id(aid):
+        raise UsageError("Outreach items are worked in the Outreach queue: " + metis_ops.OUTREACH_URL)
+    if type(aid) is not int or aid <= 0:
+        raise UsageError("start needs a positive integer action_id")
+    note = f"{metis_ops.START_PREFIX} {intent or 'work session'}"
+    with metis_session() as token:
+        brief = metis_ops.action_brief(token, aid, cfg.get("people_journey") or "action-people")
+        moved = metis_ops.start(token, aid, note, brief.get("step_slug"))
+    line = _plan_line(day, aid)
+    block = next((b for b in _blocks(day) if aid in b["action_ids"]), None)
+    estimate = _estimate(day, aid)
+    meta = {k: body.get(k) for k in ("session_id", "agent", "cwd") if body.get(k)}
+    df.log_event(day, "started", action_id=aid, name=brief.get("name"), estimate_min=estimate,
+                 block_start=block["start"] if block else None, **meta)
+    df.append_section(day, "Log", [f"- started (#{aid}): {brief.get('name') or 'action'}, {intent}".rstrip(", ")])
+    commitment = df.read_commitments().get(aid)
+    return {**brief, **moved, "planned": line is not None, "ticked": bool(line and line.startswith("- [x]")),
+            "block": block, "estimate_min": estimate, "commitment": commitment, "started": _now().strftime("%H:%M")}
+
+
+def _recent_events(day: date) -> list:
+    """The last LOOKBACK_DAYS of events, oldest first, in the order they were written."""
+    out = []
+    for back in range(LOOKBACK_DAYS, -1, -1):
+        out += df.read_events(day - timedelta(days=back))[0]
+    return out
+
+
+def _active_min(start, end, prompts) -> int:
+    """Minutes between start and end, leaving out silences longer than ACTIVITY_GAP_MIN."""
+    total, prev = 0.0, start
+    for t in [p for p in prompts if start < p < end] + [end]:
+        gap = (t - prev).total_seconds()
+        if gap <= df.ACTIVITY_GAP_MIN * 60:
+            total += gap
+        prev = t
+    return int(total // 60)
+
+
+def cmd_current(args, day):
+    """The open work session action-done closes: by session id, else working folder, else the newest."""
+    body = _stdin()
+    df.read_config()
+    events = _recent_events(day)
+    open_starts = []
+    for i, e in enumerate(events):
+        if e["kind"] == "started" and not any(x["kind"] in SESSION_ENDS and x.get("action_id") == e["action_id"]
+                                              for x in events[i + 1:]):
+            open_starts.append(e)
+    if body.get("session_id"):
+        open_starts = [e for e in open_starts if e.get("session_id") == body["session_id"]]
+    elif body.get("cwd"):
+        open_starts = [e for e in open_starts if e.get("cwd") == body["cwd"]] or open_starts
+    if not open_starts:
+        raise UsageError("no open work session found: start one with action-start, or name the action")
+    e = open_starts[-1]
+    aid = e["action_id"]
+    started = datetime.fromisoformat(e["ts"])
+    now = _now()
+    prompts = df.read_activity(started.date()) + (df.read_activity(now.date()) if now.date() != started.date() else [])
+    idx = events.index(e)
+    mine = [x for x in events[:idx] if x.get("action_id") == aid]
+    line = _plan_line(day, aid)
+    return {"action_id": aid, "name": e.get("name") or (line and _plan_name(line, aid)) or "action",
+            "started": started.strftime("%Y-%m-%d %H:%M"), "session_id": e.get("session_id"),
+            "wall_min": int((now - started).total_seconds() // 60), "active_min": _active_min(started, now, prompts),
+            "earlier_min": sum(x.get("actual_min") or 0 for x in mine if x["kind"] == "paused"),
+            "sessions": 1 + sum(x["kind"] == "started" for x in mine),
+            "estimate_min": e.get("estimate_min") or _estimate(day, aid), "block_start": e.get("block_start"),
+            "other_open": [x["action_id"] for x in open_starts[:-1]]}
+
+
+def cmd_left(args, day):
+    """What is left of today's plan, for action-done's re-plan."""
+    df.read_config()
+    events = df.read_events(day)[0]
+    settled = {df.parse_action_id(m.group(2)) for m in map(LOG_LINE.match, df.section_lines(day, "Log"))
+               if m and m.group(1) in SETTLING_OUTCOMES}
+    left = []
+    for line in df.section_lines(day, "Plan"):
+        aid = df.tagged_action_id(line)
+        if not line.startswith("- [ ]") or aid is None or aid in settled:
+            continue
+        est = _estimate(day, aid)
+        spent = sum(e.get("actual_min") or 0 for e in events if e["kind"] == "paused" and e.get("action_id") == aid)
+        left.append({"action_id": aid, "name": _plan_name(line, aid), "estimate_min": est, "spent_min": spent,
+                     "remaining_min": max(0, est - spent) if est else None})
+    now = _now().strftime("%H:%M")
+    return {"now": now, "left": left, "left_min": sum(i["remaining_min"] or 0 for i in left),
+            "unestimated": [i["action_id"] for i in left if i["remaining_min"] is None],
+            "blocks": [b for b in _blocks(day) if b["end"] > now]}
+
+
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
     "commitment": cmd_commitment, "estimate": cmd_estimate, "activity": cmd_activity,
     "collaborators": cmd_collaborators, "update": cmd_update, "update-sent": cmd_update_sent,
+    "start": cmd_start, "current": cmd_current, "left": cmd_left,
 }
 
 

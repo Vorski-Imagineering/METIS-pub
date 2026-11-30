@@ -386,6 +386,64 @@ class MetisOpsTests(unittest.TestCase):
         self.assertEqual(q["open"][1]["their_step"], "promised-to-them")
         self.assertEqual(q["done_since"][0]["done_note"], "Done: it is the comms plan, now in this quest.")
 
+    # --- action-start -------------------------------------------------------------
+
+    def test_start_moves_to_in_progress_with_note(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.start("t", 8, "Started: draft it", "to-do")
+        self.assertEqual(fake.calls, [("/holons/8/lifecycle/update",
+                                       {"note": "Started: draft it", "step_slug": "in-progress"})])
+        self.assertEqual((out["moved"], out["step_slug"]), (True, "in-progress"))
+
+    def test_start_on_an_action_already_in_progress_writes_the_note_only(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.start("t", 8, "Started: again", "in-progress")
+        self.assertEqual(fake.calls, [("/holons/8/lifecycle/update", {"note": "Started: again"})])
+        self.assertEqual((out["moved"], out["step_slug"]), (False, "in-progress"))
+
+    def test_start_falls_back_to_a_note_when_the_move_is_refused(self):
+        fake = FakeApi(http_error(400), {})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.start("t", 8, "Started: x", "waiting")
+        self.assertEqual(fake.calls[1], ("/holons/8/lifecycle/update", {"note": "Started: x"}))
+        self.assertEqual((out["moved"], out["step_slug"]), (False, "waiting"))
+        self.assertIn("HTTP 400", out["move_error"])
+
+    def test_record_paused_moves_back_to_to_do(self):
+        fake = FakeApi({})
+        with patch.object(metis_ops, "call", fake):
+            metis_ops.record("t", 8, "paused", "Outline done; next: write")
+        self.assertEqual(fake.calls[0][1]["step_slug"], "to-do")
+
+    def test_done_note_skips_the_start_note(self):
+        fake = FakeApi({"items": [{"body": "Started: draft it"}, {"body": "Sent the deck"}]})
+        with patch.object(metis_ops, "call", fake):
+            self.assertEqual(metis_ops._done_note("t", 8), "Sent the deck")
+
+    def test_action_brief_reads_chain_people_and_notes(self):
+        holon = {"id": 8, "name": "Send Pavel the update", "slug": "send-pavel", "type": "action",
+                 "parent_id": 20, "description": "<p><strong>Done when</strong> sent.</p>",
+                 "lifecycle": {"step_slug": "to-do", "follow_up_after": "2026-12-01T00:00:00Z"}}
+        fake = FakeApi(holon,
+                       {"id": 20, "name": "Comms", "type": "quest", "parent_id": 30},
+                       {"id": 30, "name": "Vorski Imagineering", "type": "organisation", "parent_id": None},
+                       {"items": [{"person": {"id": 640, "name": "Pavel"}, "journey_slug": "action-people",
+                                   "step_slug": "promised-to-them"},
+                                  {"person": {"id": 9, "name": "Other"}, "journey_slug": "x", "step_slug": "y"}]},
+                       {"items": [{"body": "Captured by Daybook", "created_at": "2026-11-29T10:00:00Z"},
+                                  {"body": "Drafted half", "created_at": "2026-11-30T10:00:00Z"}]})
+        with patch.object(metis_ops, "call", fake):
+            b = metis_ops.action_brief("t", 8)
+        self.assertEqual((b["name"], b["step_slug"], b["due"], b["done_when"]),
+                         ("Send Pavel the update", "to-do", "2026-12-01", "Done when sent."))
+        self.assertEqual(b["where"], [{"id": 30, "name": "Vorski Imagineering", "type": "organisation"},
+                                      {"id": 20, "name": "Comms", "type": "quest"}])
+        self.assertEqual(b["people"], [{"person_id": 640, "name": "Pavel", "step": "promised-to-them"}])
+        self.assertEqual([n["body"] for n in b["notes"]], ["Drafted half"])
+        self.assertEqual(b["url"], "https://app.the-gathering.earth/send-pavel/about/")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,11 +21,13 @@ For a plain-language guide to using it, see the [Daybook manual](manual/README.m
 | `daybook-capture` | "add this as an action" | One task, email or promise becomes an action linked to the right quest and people. An existing action is found instead of duplicated. |
 | `daybook-morning` | "plan my day" | Proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. |
 | `daybook-focus` | "start" | One action at a time. Say what happened and it records it, then moves on. |
+| `action-start` | "start <action>" | Opens a work session on one action: moves it to In progress in METIS with a `Started:` note, logs the start, shows what done means, and proposes how the agent can help. |
+| `action-done` | "action done" | Closes the work session: writes what was done on the action, records done / paused / waiting / dropped with the minutes, saves documents and pushes each touched repo, captures learnings, re-plans the rest of the day. |
 | `daybook-close` | "close the day" | Done against planned, updates on promises that slipped, energy, a diary line, and one to three learnings. |
 | `daybook-update` | "update Pavel" | One email to one collaborator: what moved since their last update, what you're working on for them, what you promised them and what you're waiting on from them. Gmail draft first; sent only when you say so. |
 | `daybook-weekly` | "weekly review" | Once a week: the week's numbers and patterns, rule changes on your yes, next week's two or three focus quests, and optional drafts of updates to collaborators. |
 
-Codex has the same six skills (`$daybook-setup` and so on), backed by the same files.
+Codex has the same skills (`$daybook-setup` and so on), backed by the same files.
 
 ## How work is modelled in METIS
 
@@ -115,8 +117,11 @@ respectively. The reviews include `outreach_error` if the account lacks Outreach
 | `propose --minutes 300` | (none). An action listed in `estimates.md` uses its own minutes; the rest use the "N minutes per action, M minutes per chase" line in `learned/time.md`. `estimates.per_action` counts the own estimates. |
 | `commit-plan` | `{"today": [12, 15], "not_today": [9], "reasons": {"9": "blocked"}, "names": {"15": "Call Ana"}, "blocks": [{"start": "09:00", "end": "10:30", "action_ids": [12], "event_id": "abc123"}]}`. Returns `replaced_event_ids`: calendar events of blocks a replan removed. |
 | `capture` | `{"name": "Mark: send the venue budget", "people": [{"person_id": 9, "step": "waiting-on-them"}], "waiting": true, "due": "2026-12-04"}`. With `"commitment": true, "promised_to": "Ana"` the action is also added to `commitments.md`. With `"responsible_person_id": 773` it is that person's action (they need a METIS login), not the user's. |
-| `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `retired`, `note`). Writes `- done (#12): name, note` to Log and, for `done`, ticks the plan line. |
+| `record` | `{"action_id": 12, "outcome": "done", "note": "Sent", "actual_min": 50, "estimate_min": 45}` (outcomes: `done`, `waiting`, `todo`, `paused`, `retired`, `note`; also `wall_min` and `help`). `paused` ends a work session on an unfinished action: back to To do in METIS, a `paused` event with the minutes, and the item stays in today's plan. Writes `- done (#12): name, note` to Log and, for `done`, ticks the plan line. |
 | `next` | (none). The focus run's next planned item not yet settled today, with `done`, `left` and `planned`. A `note` doesn't settle an item. |
+| `start` | `{"action_id": 12, "intent": "outline first", "session_id": "...", "agent": "claude", "cwd": "/repo"}`. Moves the action to In progress with `Started: <intent>` (note only if already In progress; note only, `moved: false` and `move_error`, if METIS refuses the move), logs `started` with the block and estimate, and returns the brief: `where` (organisation › quest › mission), `people`, `notes`, `done_when`, `due`, `planned`, `block`, `commitment`. Refuses Outreach items. |
+| `current` | `{"session_id": "..."}` or `{"cwd": "/repo"}`. The open work session (a `started` event with no end since): `action_id`, `wall_min`, `active_min` (silences over 30 minutes left out), `earlier_min` (paused sessions in the last 14 days), `sessions`, `estimate_min`. |
+| `left` | (none). Today's planned items not yet settled, each with `estimate_min`, `spent_min` and `remaining_min`; `left_min`, `unestimated`, and the blocks still ahead with their `event_id`. |
 | `link` | `{"action_id": 12, "people": [{"person_id": 9, "step": "waiting-on-them"}]}` |
 | `note` | `{"section": "Diary", "lines": ["Good focus in the morning."]}` |
 | `event` | `{"kind": "day_rating", "level": 4}` |

@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -569,6 +569,115 @@ class CliTests(unittest.TestCase):
         status, out = self.run_cli("capture", body="{not json")
         self.assertEqual(status, 1)
         self.assertIn("error", out)
+
+    # --- action-start / action-done -----------------------------------------------
+
+    BRIEF = {"action_id": 7, "name": "Write the brief", "step_slug": "to-do", "url": "https://x/7",
+             "where": [], "people": [], "notes": [], "due": None, "done_when": None}
+
+    def start(self, body):
+        with patch.object(daybook.metis_ops, "action_brief", return_value=dict(self.BRIEF)), \
+                patch.object(daybook.metis_ops, "start",
+                             return_value={"moved": True, "step_slug": "in-progress"}) as st:
+            status, out = self.run_cli("start", body=json.dumps(body))
+        return status, out, st
+
+    def test_start_moves_logs_event_and_log_line_with_block(self):
+        self.init()
+        self.run_cli("commit-plan", body=json.dumps({"today": [7], "names": {"7": "Write the brief"},
+                                                     "blocks": [{"start": "09:00", "end": "10:00", "action_ids": [7]}]}))
+        df.set_estimates([{"action_id": 7, "minutes": 45, "name": "Write the brief"}], [])
+        status, out, st = self.start({"action_id": 7, "intent": "outline first", "session_id": "s1", "cwd": "/r"})
+        self.assertEqual(status, 0)
+        st.assert_called_once_with("tok", 7, "Started: outline first", "to-do")
+        ev = df.read_events(date(2026, 11, 30))[0][-1]
+        self.assertEqual((ev["kind"], ev["session_id"], ev["cwd"], ev["block_start"], ev["estimate_min"]),
+                         ("started", "s1", "/r", "09:00", 45))
+        self.assertTrue(out["planned"])
+        self.assertIn("- started (#7): Write the brief, outline first",
+                      df.ensure_day(date(2026, 11, 30)).read_text(encoding="utf-8"))
+
+    def test_start_off_plan_says_so(self):
+        self.init()
+        _, out, _ = self.start({"action_id": 7})
+        self.assertFalse(out["planned"])
+
+    def test_start_refuses_outreach(self):
+        self.init()
+        status, out = self.run_cli("start", body=json.dumps({"action_id": "outreach:5"}))
+        self.assertEqual(status, 1)
+        self.assertIn("Outreach", out["error"])
+
+    def write_started(self, aid, ts, **kw):
+        path = Path(self.tmp.name) / "log" / f"{DAY}.jsonl"
+        path.parent.mkdir(exist_ok=True)
+        with path.open("a") as f:
+            f.write(json.dumps({"ts": f"{DAY}T{ts}:00+00:00", "kind": "started", "action_id": aid, **kw}) + "\n")
+
+    def test_current_picks_the_session_and_counts_minutes(self):
+        self.init()
+        self.write_started(7, "09:00", session_id="s1", cwd="/r", name="Seven")
+        self.write_started(8, "09:30", session_id="s2", cwd="/r")
+        folder = Path(self.tmp.name) / "activity"
+        folder.mkdir()
+        stamps = ["09:05", "09:20", "10:30", "10:40"]  # 09:20 -> 10:30 is a 70-minute break
+        (folder / f"{DAY}.jsonl").write_text("".join(json.dumps({"ts": f"{DAY}T{t}:00+00:00"}) + "\n" for t in stamps))
+        now = datetime(2026, 11, 30, 10, 45, tzinfo=timezone.utc)
+        with patch.object(daybook, "_now", return_value=now):
+            status, out = self.run_cli("current", body=json.dumps({"session_id": "s1"}))
+            _, newest = self.run_cli("current", body=json.dumps({}))
+        self.assertEqual((status, out["action_id"], out["wall_min"]), (0, 7, 105))
+        self.assertEqual(out["active_min"], 35)  # 09:00-09:20 and 10:30-10:45
+        self.assertEqual(newest["action_id"], 8)
+
+    def test_current_ignores_ended_sessions_and_sums_earlier_pauses(self):
+        self.init()
+        self.write_started(7, "08:00", session_id="s0")
+        with patch.object(daybook.metis_ops, "record", return_value={}):
+            self.run_cli("record", body=json.dumps({"action_id": 7, "outcome": "paused", "note": "half",
+                                                    "actual_min": 20, "wall_min": 30}))
+        self.write_started(7, "09:00", session_id="s1")
+        status, out = self.run_cli("current", body=json.dumps({"session_id": "s0"}))
+        self.assertEqual(status, 1)  # s0 has ended
+        status, out = self.run_cli("current", body=json.dumps({"session_id": "s1"}))
+        self.assertEqual((status, out["earlier_min"], out["sessions"]), (0, 20, 2))
+
+    def test_paused_logs_minutes_and_keeps_the_item_next(self):
+        self.init()
+        self.run_cli("commit-plan", body=json.dumps({"today": [7], "names": {"7": "Seven"}}))
+        with patch.object(daybook.metis_ops, "record", return_value={}) as rec:
+            status, _ = self.run_cli("record", body=json.dumps({"action_id": 7, "outcome": "paused",
+                                                                "note": "outline done", "actual_min": 25}))
+        self.assertEqual(status, 0)
+        rec.assert_called_once_with("tok", 7, "paused", "outline done", None)
+        ev = df.read_events(date(2026, 11, 30))[0][-1]
+        self.assertEqual((ev["kind"], ev["actual_min"]), ("paused", 25))
+        _, nxt = self.run_cli("next")
+        self.assertEqual(nxt["next"]["action_id"], 7)
+
+    def test_left_counts_remaining_minutes_and_blocks(self):
+        self.init()
+        self.run_cli("commit-plan", body=json.dumps({
+            "today": [7, 8, 9], "names": {"7": "Seven", "8": "Eight", "9": "Nine"},
+            "blocks": [{"start": "09:00", "end": "10:00", "action_ids": [7], "event_id": "e1"},
+                       {"start": "17:00", "end": "18:00", "action_ids": [8, 9], "event_id": "e2"}]}))
+        df.set_estimates([{"action_id": 7, "minutes": 60, "name": "Seven"},
+                          {"action_id": 8, "minutes": 30, "name": "Eight"}], [])
+        with patch.object(daybook.metis_ops, "record", return_value={}):
+            self.run_cli("record", body=json.dumps({"action_id": 7, "outcome": "paused", "note": "n", "actual_min": 40}))
+            self.run_cli("record", body=json.dumps({"action_id": 9, "outcome": "done", "note": "n"}))
+        now = datetime(2026, 11, 30, 12, 0).astimezone()
+        with patch.object(daybook, "_now", return_value=now):
+            status, out = self.run_cli("left")
+        self.assertEqual(status, 0)
+        self.assertEqual([(i["action_id"], i["remaining_min"]) for i in out["left"]], [(7, 20), (8, 30)])
+        self.assertEqual(out["left_min"], 50)
+        self.assertEqual([b["event_id"] for b in out["blocks"]], ["e2"])  # the 09:00 block is over
+
+    def test_left_with_no_plan_is_empty(self):
+        self.init()
+        status, out = self.run_cli("left")
+        self.assertEqual((status, out["left"], out["left_min"]), (0, [], 0))
 
 
 if __name__ == "__main__":

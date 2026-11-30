@@ -56,6 +56,10 @@ Never open `.env` or print credentials. The CLI logs in itself.
 - **People on an action:** link them with a step from the `action-people` journey:
   `involved`, `waiting-on-them` (they promised something), or `promised-to-them` (you promised them).
   The person does not need a METIS login.
+- **Action stages:** To do, **In progress** (someone is working on it right now), Waiting, Done,
+  Retired. Only `action-start` moves an action to In progress; `action-done` moves it on, or back
+  to To do when the session ends unfinished (`paused`). Notes starting `Started:` mark work
+  sessions; `daybook-update` doesn't read them as results.
 - **Something someone promised you:** the action is at stage Waiting, the user is responsible,
   the person is linked at `waiting-on-them`, and the due date is **when to chase**.
 - **Work that belongs to someone else:** users also capture actions for teammates, such as

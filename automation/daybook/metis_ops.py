@@ -9,7 +9,9 @@ apply last time are completed, and nothing is created twice.
 """
 
 import json
+import re
 import sys
+from html import unescape
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -20,7 +22,11 @@ from metis_api import REQUEST_ERRORS, call  # noqa: E402
 
 APP = "https://app.the-gathering.earth"
 PEOPLE_STEPS = {"involved", "waiting-on-them", "promised-to-them"}
-OUTCOMES = {"done": "done", "waiting": "waiting", "retired": "retired", "todo": "to-do", "note": None}
+OUTCOMES = {"done": "done", "waiting": "waiting", "retired": "retired", "todo": "to-do", "paused": "to-do",
+            "note": None}
+# The Action journey's stage for "someone is working on it right now" (added 30 Nov 2026).
+IN_PROGRESS = "in-progress"
+START_PREFIX = "Started:"
 FINISHED_STEPS = {"done", "retired"}
 OUTREACH_URL = f"{APP}/all/outreach/"
 
@@ -356,6 +362,58 @@ def record(token: str, action_id: int, outcome: str, note: str, due=None) -> dic
     return call(f"/holons/{action_id}/lifecycle/update", token, body=body)
 
 
+def start(token: str, action_id: int, note: str, current_step) -> dict:
+    """Mark a work session's start: move to In progress with the note, or only add the note when it
+    is already there. A refused move still leaves the note, so every start is on the record."""
+    if current_step == IN_PROGRESS:
+        call(f"/holons/{action_id}/lifecycle/update", token, body={"note": note})
+        return {"moved": False, "step_slug": IN_PROGRESS}
+    try:
+        call(f"/holons/{action_id}/lifecycle/update", token, body={"note": note, "step_slug": IN_PROGRESS})
+        return {"moved": True, "step_slug": IN_PROGRESS}
+    except HTTPError as error:
+        if error.code != 400:
+            raise
+        reason = _error_text(error)
+    call(f"/holons/{action_id}/lifecycle/update", token, body={"note": note})
+    return {"moved": False, "step_slug": current_step, "move_error": reason}
+
+
+def _plain(html_text) -> str:
+    text = re.sub(r"<[^>]+>", " ", html_text or "")
+    return re.sub(r"\s+", " ", unescape(text)).strip()
+
+
+def action_brief(token: str, action_id: int, people_journey: str = "action-people") -> dict:
+    """What action-start shows: the action, where it lives (organisation › quest › mission),
+    its people and their steps, and its latest notes (earlier starts included)."""
+    h = call(f"/holons/{action_id}", token)
+    life = h.get("lifecycle") or {}
+    where, parent = [], h.get("parent_id")
+    for _ in range(5):
+        if not parent:
+            break
+        p = call(f"/holons/{parent}", token)
+        where.insert(0, {"id": p["id"], "name": p.get("name"), "type": p.get("type")})
+        if p.get("type") not in ("mission", "quest"):
+            break
+        parent = p.get("parent_id")
+    people = [{"person_id": m["person"]["id"], "name": m["person"].get("name"), "step": m.get("step_slug")}
+              for m in call(f"/holons/{action_id}/memberships?limit=50", token).get("items") or []
+              if m.get("journey_slug") == people_journey and m.get("person")]
+    notes = []
+    for n in call(f"/holons/{action_id}/notes?limit=10", token).get("items") or []:
+        body = (n.get("body") or "").split("\n\n— via API")[0].strip()
+        if body and not body.startswith(tuple(p for p in SYSTEM_NOTE_PREFIXES if p != START_PREFIX)):
+            notes.append({"body": body, "created_at": n.get("created_at")})
+    text = _plain(h.get("description"))
+    return {"action_id": action_id, "name": h.get("name"), "type": h.get("type"),
+            "url": f"{APP}/{h['slug']}/about/" if h.get("slug") else None,
+            "step_slug": life.get("step_slug"), "due": (life.get("follow_up_after") or "")[:10] or None,
+            "description": text or None, "done_when": text if "done when" in text.lower() else None,
+            "where": where, "people": people, "notes": notes[:3]}
+
+
 # Collaborators: the people a quest or mission is for or done with, linked through the
 # Collaborators journey (offered on Quest and Mission, set up on 29 Nov 2026). An update
 # to one person covers every quest and mission they are on, plus any action naming them.
@@ -399,13 +457,16 @@ def _brief(a: dict, person_id: int, me: int) -> dict:
     step = next((p.get("step_slug") for p in a.get("people") or [] if p.get("id") == person_id), None)
     return {"action_id": a["id"], "name": a.get("name"), "url": a.get("url"),
             "mission_name": a.get("mission_name"), "step_slug": a.get("step_slug"),
+            "journey": a.get("journey_name"),
+            "responsible_person_id": a.get("responsible_person_id"),
             "due": (a.get("follow_up_after") or "")[:10] or None,
             "finished_on": str(local_date(a["finished_at"])) if a.get("finished_at") else None,
             "mine": a.get("responsible_person_id") == me,
             "their_step": step}
 
 
-SYSTEM_NOTE_PREFIXES = ("Action created", "Bulk API", "Captured by Daybook", "Mission created", "Quest created")
+SYSTEM_NOTE_PREFIXES = ("Action created", "Bulk API", "Captured by Daybook", "Mission created", "Quest created",
+                        START_PREFIX)
 
 
 def _done_note(token: str, action_id: int):
