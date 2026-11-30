@@ -405,6 +405,21 @@ def _brief(a: dict, person_id: int, me: int) -> dict:
             "their_step": step}
 
 
+SYSTEM_NOTE_PREFIXES = ("Action created", "Bulk API", "Captured by Daybook", "Mission created", "Quest created")
+
+
+def _done_note(token: str, action_id: int):
+    """The newest note someone wrote on a finished action (what was actually done), or None.
+
+    An action is named as its next step, so its name can undersell the result; the note
+    written when it was finished says what came of it."""
+    for n in call(f"/holons/{action_id}/notes?limit=10", token).get("items") or []:
+        body = (n.get("body") or "").split("\n\n— via API")[0].strip()
+        if body and not body.startswith(SYSTEM_NOTE_PREFIXES):
+            return body
+    return None
+
+
 def collaborator_view(token: str, cfg: dict, person_id: int, since) -> dict:
     """Everything shared with one person, for an update: their quests and missions with what
     is open and what was done on or after `since` (a date, or None for everything), what they
@@ -438,7 +453,7 @@ def collaborator_view(token: str, cfg: dict, person_id: int, since) -> dict:
         return [_brief(a, person_id, me) for a in linked if _is_open(a)
                 and any(p.get("id") == person_id and p.get("step_slug") == step for p in a.get("people") or [])]
     outside = [a for a in linked if a["id"] not in seen]
-    return {
+    result = {
         "person": {"id": person.get("id", person_id), "name": person.get("name"),
                    "email": (person.get("contact") or {}).get("email")},
         "quests": quests,
@@ -449,3 +464,6 @@ def collaborator_view(token: str, cfg: dict, person_id: int, since) -> dict:
                              and (since is None or local_date(a["finished_at"]) >= since)],
         "truncated": truncated,
     }
+    for item in [a for q in quests for a in q["done_since"]] + result["other_done_since"]:
+        item["done_note"] = _done_note(token, item["action_id"])
+    return result

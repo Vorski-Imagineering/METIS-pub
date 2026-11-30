@@ -90,7 +90,8 @@ them. Removing someone from the list doesn't touch METIS.
 1. **Read.** Run `update` with `{"person_id": 640}`. Add `"since": "YYYY-MM-DD"` only when
    the user names a different starting point. It returns:
    - `person` (`name`, `email`), `since`, `last_update`, `first_update`;
-   - `quests`: each with `done_since` and `open` actions (`mine` says whether the user is
+   - `quests`: each with `done_since` (each with `done_note`: what was actually done, which
+     often says more than the action's name; write the "Done" line from it) and `open` actions (`mine` says whether the user is
      responsible; `their_step` is the person's own link on that action, if any);
    - `promised_to_them`, `waiting_on_them`, and `other_open` / `other_done_since` for linked
      actions outside their quests;
@@ -123,6 +124,9 @@ them. Removing someone from the list doesn't touch METIS.
 
    - One line per item: what it is, then its date ("NION Bridge concept: sent to you by
      Wednesday 2 December"). No sentences around the lists, no "next step" paragraph.
+   - **Done this past week** is often the most important part: name the real result (a plan
+     approved, a list built) and what it led to, from `done_note` and the quest's missions,
+     not the action's working title.
    - Leave a section out when it's empty, or when its only items are internal bookkeeping
      (filling in a quest, sweeping METIS).
    - Choose the items this person cares about: the user's own (`mine`) and promised items

@@ -366,11 +366,15 @@ class MetisOpsTests(unittest.TestCase):
                                 act(3, "done", "2026-11-01T10:00:00Z"), act(4, "retired", "2026-11-21T10:00:00Z"),
                                 act(5, people=[pavel]))
         linked = grouped(act(5, people=[pavel]), act(6, "waiting", people=[{"id": 640, "step_slug": "waiting-on-them"}]))
-        fake = FakeApi({"id": 640, "name": "Pavel", "contact": {"email": "p@x"}}, memberships, quest_actions, linked)
+        done_notes = {"items": [{"body": "Bulk API added 1 People"},
+                                {"body": "Done: it is the comms plan, now in this quest.\n\n— via API"},
+                                {"body": "Action created: a2"}]}
+        fake = FakeApi({"id": 640, "name": "Pavel", "contact": {"email": "p@x"}}, memberships, quest_actions, linked,
+                       done_notes)
         with patch.object(metis_ops, "call", fake):
             view = metis_ops.collaborator_view("t", CFG, 640, date(2026, 11, 15))
         self.assertEqual([c[0].split("?")[0] for c in fake.calls],
-                         ["/people/640", "/people/640/memberships", "/actions", "/actions"])
+                         ["/people/640", "/people/640/memberships", "/actions", "/actions", "/holons/2/notes"])
         self.assertEqual(view["person"], {"id": 640, "name": "Pavel", "email": "p@x"})
         self.assertEqual(len(view["quests"]), 1)
         q = view["quests"][0]
@@ -380,6 +384,7 @@ class MetisOpsTests(unittest.TestCase):
         self.assertEqual([a["action_id"] for a in view["waiting_on_them"]], [6])
         self.assertEqual([a["action_id"] for a in view["other_open"]], [6])  # outside the linked quests
         self.assertEqual(q["open"][1]["their_step"], "promised-to-them")
+        self.assertEqual(q["done_since"][0]["done_note"], "Done: it is the comms plan, now in this quest.")
 
 
 if __name__ == "__main__":
