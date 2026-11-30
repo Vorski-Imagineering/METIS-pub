@@ -154,7 +154,7 @@ def render(day: str, text: str) -> str:
         parts.append(
             f'<section class="block" data-start="{b["start"]}" data-end="{b["end"]}">'
             f'<div class="when"><span class="t">{b["start"]}</span><span class="t end">{b["end"]}</span></div>'
-            f'<div class="what"><div class="meta"><span class="state"></span><span class="count">{len(todo)} to do</span></div>'
+            f'<div class="what"><div class="meta"><span class="count">{len(todo)} to do</span></div>'
             f'<ul>{its}</ul></div></section>')
     loose = [i for i in unplaced if not plan[i]["done"]]
     if loose:
@@ -244,10 +244,7 @@ h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color:
 .block.now .what {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
 .block.now .when {{ color: var(--accent); font-weight: 600; }}
 .block.past .what {{ opacity: .75; }}
-.meta {{ display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); min-height: 16px; }}
-.block.now .state::before {{ content: "Now"; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }}
-.block.next .state::before {{ content: "Next"; text-transform: uppercase; letter-spacing: .06em; }}
-.block.past .state::before {{ content: "Past"; text-transform: uppercase; letter-spacing: .06em; }}
+.meta {{ display: flex; justify-content: flex-end; font-size: 12px; color: var(--muted); min-height: 16px; }}
 ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .item {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 5px 0; }}
 .item + .item {{ border-top: 1px solid var(--line); }}
