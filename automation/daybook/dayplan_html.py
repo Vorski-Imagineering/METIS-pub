@@ -92,6 +92,10 @@ def load_times(day: str) -> dict:
         t = times.setdefault(i, {"est": None, "took": None, "at": None})
         if kind == "estimate_changed" and e.get("minutes") is not None:
             t["est"] = e["minutes"]
+        elif kind == "time_estimated":
+            # A reconstructed figure (not measured). A measured `finished` time always wins.
+            if not t.get("exact"):
+                t["took"], t["approx"] = e.get("minutes"), True
         elif kind == "started":
             started[i] = e["ts"]
             if e.get("estimate_min") is not None:
@@ -103,7 +107,7 @@ def load_times(day: str) -> dict:
                 from datetime import datetime
                 m = round((datetime.fromisoformat(e["ts"]) - datetime.fromisoformat(started[i])).total_seconds() / 60)
             if m is not None:
-                t["took"] = m
+                t["took"], t["approx"], t["exact"] = m, False, True
     return times
 
 
@@ -181,12 +185,12 @@ def render(day: str, text: str) -> str:
                 bar = (f'<span class="track"><span class="fill{" over" if over else ""}" '
                        f'style="width:{max(2, round(100 * took / top))}%"></span></span>')
                 rows.append(f'<li class="drow"><a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{name}</a>'
-                            f'<span class="mins">{minutes(took)}</span>{bar}{est}</li>')
+                            f'<span class="mins">{"~" if t.get("approx") else ""}{minutes(took)}</span>{bar}{est}</li>')
             else:
                 rows.append(f'<li class="drow nodata"><a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{name}</a>'
                             f'<span class="mins">time not recorded</span></li>')
-        donesec = (f'<h2>Done today</h2><p class="sum">{minutes(total) if total else "0 min"} recorded across '
-                   f'{len(known)} of {len(done_ids)} done items</p>'
+        donesec = (f'<h2>Done today</h2><p class="sum">{minutes(total) if total else "0 min"} across '
+                   f'{len(known)} of {len(done_ids)} done items{" (~ = estimated, not measured)" if any(times[i].get("approx") for i, _ in known) else ""}</p>'
                    + (f'<div class="strip" aria-hidden="true">{strip}</div>' if known else "")
                    + f'<ul class="dlist">{"".join(rows)}</ul>')
     tomorrow = ""

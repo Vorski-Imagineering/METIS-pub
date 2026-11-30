@@ -16,7 +16,7 @@ EVENT_KINDS = {
     "proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred",
     "waiting", "energy", "captured", "sweep_accepted", "sweep_rejected", "day_rating",
     "learning", "focus_changed", "commitment_changed", "estimate_changed", "update_sent",
-    "paused", "replanned",
+    "paused", "replanned", "time_estimated",
 }
 
 DEFAULT_RULES = {
