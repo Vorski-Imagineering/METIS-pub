@@ -110,9 +110,9 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 - **What the user hands you goes on the action, first.** Actions are the main data store. When
   the user gives a link, pastes a message, a document or a transcript, or says something new
-  about work that has an action, store it on that action at once X
-  sibling skill `action-update` (a verbatim note, plus the description when it is a stable
-  fact), before doing anything else with it. A hidden `source_link` field is not enough. This
+  about work that has an action, store it on that action at once with the `action-update`
+  skill (a verbatim note, plus the description when it is a stable fact), before doing
+  anything else with it. A hidden `source_link` field is not enough. This
   is a standing instruction: it needs no confirmation.
 
 - **Draft, then confirm.** For action capture, follow the preview rule in `daybook-capture`.
