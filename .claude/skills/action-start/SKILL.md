@@ -61,7 +61,21 @@ never skip the `start` call, even when the user just wants to get going.
    Ask which one, then do it. Remember which offer the user took (`help` for `action-done`:
    e.g. `"draft"`, `"research"`, `"doc"`, `"none"`).
 
-6. **During the work,** every link, pasted text or new fact the user gives goes onto this action
-   at once through `action-update` (a verbatim note), before you use it. New tasks that come up
-   go to `daybook-capture`, not into this action.
+6. **Logging mode: from now until `action-done`, the action is the work log.** Say so in one
+   line when you start ("Logging this on <title> as we go."), and keep the action's id in
+   mind for every later step. Write to the action **as each thing happens, not at the end**:
+   - **Every entity created or changed** gets a note on this action the moment it exists: a
+     METIS page, invitation page, journey, holon, action, list or membership; a Google doc,
+     form, sheet or calendar event; a file or repo commit; a Gmail draft or sent email; a
+     GitHub issue. The note says what it is, its **link or id**, where it lives (organisation
+     › quest › mission), and what is still to do on it.
+   - **Every link, pasted text, decision or new fact** the user gives goes on at once through
+     `action-update` (a verbatim note), before you use it.
+   - **Stable facts also go in the description** (the shareable link, the source document, the
+     agreed result), keeping the existing `Done when`, so the action page shows them.
+   - **Mistakes and dead ends too,** in one line ("Built a Google Form by mistake, left
+     unpublished; replaced by the METIS invitation page"), so the next person can see why.
+   - If the user switches to another action, run `action-start` for it: its notes go on the new
+     one, and say which action you are now logging on.
+   New tasks that come up go to `daybook-capture`, not into this action.
    When the user says "done", "I'm stopping" or "wrap this up", run `action-done`.
