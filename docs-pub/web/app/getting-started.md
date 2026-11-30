@@ -157,9 +157,12 @@ importers group.
 Search finds People and Holons (organisations, camps, events, …) by name, across
 everything you can see, wherever you search from. Its results open under **All**, with
 the **Search** tab underlined; results are grouped by kind; pick one to jump to its
-detail page. The box is in the bottom band. While you type, the drop-down above it lists
-the people of the place you are in first, and its last row asks your space's agent
-instead (in a place; on Home and All it says to open a place first).
+detail page. The box is in the bottom band. Click into the empty box and the list above it
+shows **Your places**, the ones you are on, most recently opened first, with a last row to
+all of them. While you type, the drop-down lists people first (the people of the place you
+are in first), then the places you may see, and its last row asks your space's agent
+instead (in a place; on Home and All it says to open a place first). **Enter** opens the
+full search results; it opens a row only when you picked that row with the arrow keys.
 
 ## Feed
 
@@ -168,11 +171,12 @@ spans everything you can see; in a holon, it is scoped to that holon.
 
 ## A place's feed, and Updates on Home
 
-A place's **Activity** tab (`/<place>/`) shows the place's feed under its to-do list,
-under the heading **What's happening**: the comment box on top, then everything that
+A place's **Overview** (`/<place>/`) shows the place's feed in the right-hand panel, under
+the heading **Updates**, as Home does (its main column holds the to-do lists, then
+Coming up and the place's other blocks): the comment box on top, then everything that
 happened in the place, newest first, a page at a time (**Load earlier** shows more). The
 **About** tab keeps its Notes in the side panel, as every holon's does. Who may read the
-place's notes sees the feed on Activity and the Notes on About; anyone else sees neither.
+place's notes sees the feed on Overview and the Notes on About; anyone else sees neither.
 
 In a feed, what one person did many times on one day is one line:
 

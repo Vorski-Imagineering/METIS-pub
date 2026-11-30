@@ -160,6 +160,10 @@ Not every config flag grants access. `public-visible` (below) controls only what
 reach for a capability to make something public. Asking a display flag as if it were a
 permission is refused outright, so the two cannot quietly merge again.
 
+| Display flag | What it does |
+|---|---|
+| **Team candidate** (`team-candidate`) | Lists the step's people under a place's Team on About, as candidates, after the team's own cards. Grants nothing. Set by staff in the Django admin or the open API |
+
 ---
 
 ## Public visibility (`public-visible`)
