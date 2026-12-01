@@ -62,7 +62,34 @@ Calendar (see `CLAUDE.md` → Browser automation).
 - **Agenda.** If the user asks you to prepare one, build it from the person's open actions
   and shared work (METIS: `automation/daybook/daybook.py update` with `{"person_id": …}` lists
   them; `daybook-update` explains the output), and put it in the description as simple HTML
-  (`<b>`, `<br>`). Don't invent items.
+  (`<b>`, `<br>`). Don't invent items. Then run the readiness check below on every item.
+
+### Readiness check: is the work behind each agenda item done before the meeting?
+
+An agenda item is usually work that has to be finished by the meeting. For each item, find the
+METIS action it corresponds to and judge whether it will be done in time:
+
+1. **Match.** Match each item to an action by title and quest, from the same open-actions list
+   the agenda came from (`daybook.py update`; for a topic or group meeting, look in the quest
+   or mission it belongs to). An item with no action is **no action yet**: say so and offer
+   `daybook-capture`; never make one unasked.
+2. **Status.** For each matched action, read its stage and due date (`GET /holons/{id}`; the
+   `update` output has them). Sort it into one of:
+   - **Ready**: Done (or Retired).
+   - **On track**: not done, but planned before the meeting. It is on the Daybook plan of a day
+     on or before the meeting day (`$DAYBOOK_DIR/days/<date>.md`, Plan and Blocks), or in a
+     calendar block that ends before the meeting starts.
+   - **At risk**: not done and **not planned** before the meeting, or its due date falls after
+     the meeting, or it is Waiting on someone with no chase date before the meeting.
+3. **Flag.** Put the result in your report (step 5), not in the event description, as a short
+   list: the meeting, "N of M agenda items ready or on track", then each at-risk item with its
+   action title, quest, stage and the reason ("not planned before Thursday 10:00"). Say how
+   many are ready and how many are on track, so the user can judge whether there is enough
+   done. Don't decide for them what is enough.
+4. **Offer, don't act.** Offer to add the at-risk items to the plan for a day before the
+   meeting (`daybook-morning`) or to move the meeting. Change nothing unasked.
+
+If there is no agenda, or the user only wants a plain entry, skip this section.
 
 ## 4. Create it
 
@@ -93,7 +120,8 @@ name.
 
 One short paragraph: title, date and time in the user's zone (and the guest's, if the user
 gave theirs, e.g. "8am Berlin"), who was invited, the link used, and the agenda if you wrote
-one. Link the event (`htmlLink`). If this is a Daybook day, offer to add the event to the
+one, followed by the readiness result (ready / on track / at risk / no action yet) with the
+at-risk items named. Link the event (`htmlLink`). If this is a Daybook day, offer to add the event to the
 plan or note it on the related action; don't do it unasked.
 
 ## Gotchas

@@ -131,6 +131,23 @@ def two_lines(desc, width=96):
     return lines
 
 
+ME_URL = "https://app.the-gathering.earth/me/"
+
+
+def first_name():
+    """First name from `git config user.name`, or "" when it isn't set."""
+    parts = (git("config", "user.name") or "").split()
+    return parts[0] if parts else ""
+
+
+def greeting(link=False):
+    """`Welcome, Victor!`. With link=True the name links to the user's METIS home page."""
+    n = first_name()
+    if not n:
+        return "Welcome!"
+    return f"Welcome, [{n}]({ME_URL})!" if link else f"Welcome, {n}!"
+
+
 def welcome():
     """Welcome text with one random skill from the repo, described in two lines."""
     names = {}
@@ -139,7 +156,7 @@ def welcome():
             b = skill_blurb(f)
             if b:
                 names.setdefault(b[0], b)
-    out = ["Welcome! I'm here to help with your work in this repo."]
+    out = [f"{greeting()} I'm here to help with your work in this repo."]
     if names:
         name_, desc = random.choice(list(names.values()))
         out += ["", f"Here's one thing I can do: /{name_}", *("  " + l for l in two_lines(desc))]
@@ -278,7 +295,7 @@ def md_table(items, show):
 
 
 def markdown(git_line, incoming, w, err, show):
-    out = ["```text", banner(), "```", "", f"**{date.today():%a %Y-%m-%d}**", "",
+    out = ["```text", banner(), "```", "", greeting(link=True), "", f"**{date.today():%a %Y-%m-%d}**", "",
            f"**GitHub** · {git_line.removeprefix('GitHub').strip()}", ""]
     if incoming:
         out += ["Updates available on origin/main:", "```text", incoming, "```", ""]
@@ -329,7 +346,8 @@ def main():
         return
     report = "\n".join([f"{date.today():%a %Y-%m-%d}", "", welcome(), "", git_line])
     context = ("Session-start status (scripts/session-start.py). Show the user this welcome; "
-               "don't fetch their METIS worklist unless they ask (/metis-start).\n" + report)
+               "don't fetch their METIS worklist unless they ask (/metis-start). Open your own "
+               f"greeting with: {greeting(link=True)}\n" + report)
     if incoming:
         context += "\n\nUpdates available on origin/main:\n" + incoming + "\n" + pull_rule
     if "--text" in sys.argv:

@@ -87,8 +87,18 @@ Work begins at step 10's hand-over to `daybook-focus`.
    log entries as just "action". Also pass each existing block's `event_id` again, and
    re-read the day file first, since another session may have changed the plan or the blocks.
    This writes Plan, Not today and Blocks into the day file. Running it again (a replan)
-   replaces them and keeps ticked items ticked. Pass a block's `event_id` again when it is
-   unchanged, so its calendar event is kept.
+   **replaces the whole plan**: any id you leave out is gone from the day file and the plan
+   page. It keeps ticked items ticked. Pass a block's `event_id` again when it is unchanged,
+   so its calendar event is kept.
+
+   **Never build `today` from what was just discussed.** Start from the ids in the day file's
+   current `Plan` (read it first), apply only the changes the user asked for (add, reorder,
+   drop with a reason), and send the full result. An item leaves the plan only when the user
+   says so. After every `commit-plan`, **check the sync**: read the day file's Plan back and
+   compare it with the plan you meant to save and with METIS (`propose`: every open action
+   that was in the plan is still open there, none missing). Report the check in a line: "Plan:
+   N items, matches METIS" or name the difference. When the user adds an item, say the plan
+   now has N items.
 8. **Calendar.** If a calendar tool is connected, create one event per agreed block that has
    no `event_id` yet:
    - title `Focus: <first action>`, plus `(+n)` when the block has more;
