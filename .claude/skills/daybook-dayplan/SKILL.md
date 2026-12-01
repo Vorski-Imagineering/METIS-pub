@@ -39,6 +39,9 @@ When the plan changes (a block moves, an action is done, something is dropped):
   view, never a reason to start work such as drafting email.
 - **Never put the page anywhere shared.** It contains names and private work. Artifacts start
   private; don't change who can see it.
-- The renderer reads the day file's `Plan`, `Not today`, `Blocks` and `Log` sections. If those
+- The one daily goal lives in the day file's `Goal` section and shows at the top of the page. Set
+  or change it with `echo '{"goal":"..."}' | python3 automation/daybook/daybook.py goal` (`""`
+  clears it), then re-render and republish.
+- The renderer reads the day file's `Goal`, `Plan`, `Not today`, `Blocks` and `Log` sections. If those
   headings or the `- HH:MM–HH:MM: …(#id)` block lines change, update
   `automation/daybook/dayplan_html.py` with them.

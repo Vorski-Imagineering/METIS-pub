@@ -27,7 +27,7 @@ class DaybookFilesTests(unittest.TestCase):
         self.assertTrue(text.startswith("# Monday 30 November 2026\n"))
         positions = [text.index(f"## {name}\n") for name in df.SECTIONS]
         self.assertEqual(positions, sorted(positions))
-        self.assertEqual(len(df.SECTIONS), 8)
+        self.assertEqual(len(df.SECTIONS), 9)
 
     def test_read_sections_reads_without_creating(self):
         self.assertIsNone(df.read_sections(DAY))

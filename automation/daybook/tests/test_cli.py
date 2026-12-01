@@ -169,6 +169,17 @@ class CliTests(unittest.TestCase):
         events, _ = df.read_events(date(2026, 11, 30))
         self.assertEqual((events[-1]["kind"], events[-1]["level"]), ("energy", 2))
 
+    def test_goal_sets_replaces_and_clears(self):
+        self.init()
+        status, out = self.run_cli("goal", body=json.dumps({"goal": "Ship  the Salon app"}))
+        self.assertEqual((status, out["goal"]), (0, "Ship the Salon app"))
+        self.run_cli("goal", body=json.dumps({"goal": "Finish ASA"}))
+        self.assertEqual(df.section_lines(date(2026, 11, 30), "Goal"), ["Finish ASA"])
+        self.run_cli("goal", body=json.dumps({"goal": ""}))
+        self.assertEqual(df.section_lines(date(2026, 11, 30), "Goal"), [])
+        status, out = self.run_cli("goal", body="{}")
+        self.assertEqual(status, 1)
+
     def test_link_command_links_people_with_step_slug(self):
         self.init()
         with patch.object(daybook.metis_ops, "link_people", return_value={"created": 1, "errors": 0}) as link:

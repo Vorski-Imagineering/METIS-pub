@@ -10,7 +10,7 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-SECTIONS = ("Plan", "Not today", "Blocks", "Log", "Energy", "Review", "Diary", "Learnings")
+SECTIONS = ("Goal", "Plan", "Not today", "Blocks", "Log", "Energy", "Review", "Diary", "Learnings")
 
 EVENT_KINDS = {
     "proposed", "chosen", "dropped", "started", "finished", "skipped", "deferred",

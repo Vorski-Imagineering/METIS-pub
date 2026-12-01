@@ -69,6 +69,10 @@ Work begins at step 10's hand-over to `daybook-focus`.
    drop something, in a few words. That is what Daybook learns from. An added item needs an
    action id: capture it first (`daybook-capture`) if it isn't in METIS, and pass its name in
    `names`, because only proposed items are named automatically.
+   **One goal.** Ask once, in a line: "What's the one goal for today?" (offer the top Today item
+   as a suggestion). Save the answer with `echo '{"goal":"..."}' | python3 automation/daybook/daybook.py goal`
+   (`""` clears it). The day plan page shows it at the top. A goal the user gave earlier today
+   stays unless they change it.
 6. **Blocks.** Group today's actions into 60–120 minute blocks in free time, with deep work in
    high-energy hours, and show them. For scheduled Outreach, use the time in `scheduled_for`
    when placing the block. Agree them with the user before saving anything.

@@ -139,6 +139,9 @@ def render(day: str, text: str) -> str:
     later = parse_items(sec.get("Not today", []))
     blocks = parse_blocks(sec.get("Blocks", []))
     times = load_times(day)
+    goal_lines = [re.sub(r"^- ", "", l).strip() for l in sec.get("Goal", [])]
+    goal = (f'<aside class="goal"><span class="gl">Goal for today</span>'
+            f'<p>{html.escape(goal_lines[0])}</p></aside>') if goal_lines else ""
     log = [clean(re.sub(r"^- ", "", l)) for l in sec.get("Log", []) if l.startswith("- ")]
     placed = {i for b in blocks for i in b["ids"]}
     unplaced = [i for i in plan if i not in placed]
@@ -208,7 +211,7 @@ def render(day: str, text: str) -> str:
                 "".join(f"<li>{html.escape(l)}</li>" for l in log) + "</ul>")
 
     return TEMPLATE.format(title=html.escape(title), day=day, done=done_n, total=len(plan),
-                           blocks="".join(parts), donesec=donesec, tomorrow=tomorrow, log=logh)
+                           goal=goal, blocks="".join(parts), donesec=donesec, tomorrow=tomorrow, log=logh)
 
 
 TEMPLATE = """<title>Day plan</title>
@@ -236,6 +239,9 @@ h1 {{ font-size: 26px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 .sub {{ color: var(--muted); font-variant-numeric: tabular-nums; }}
 .bar {{ flex-basis: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }}
 .bar i {{ display: block; height: 100%; background: var(--accent); width: calc(100% * {done} / max({total}, 1)); }}
+.goal {{ background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 0 0 4px; }}
+.goal .gl {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }}
+.goal p {{ margin: 4px 0 0; font-size: 18px; line-height: 1.35; text-wrap: balance; }}
 h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 32px 0 10px; }}
 .block {{ display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; }}
 .when {{ display: flex; flex-direction: column; font-family: var(--font-num); font-size: 13px; color: var(--muted); padding-top: 12px; }}
@@ -287,6 +293,7 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 </style>
 <main>
 <header><h1>{title}</h1><span class="sub">{done} of {total} done</span><div class="bar"><i></i></div></header>
+{goal}
 <h2>To do</h2>
 <div id="blocks">{blocks}</div>
 {donesec}

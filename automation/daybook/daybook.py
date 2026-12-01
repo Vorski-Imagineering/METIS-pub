@@ -345,6 +345,17 @@ def cmd_note(args, day):
     return {"section": section, "lines": len(lines)}
 
 
+def cmd_goal(args, day):
+    """Set the one goal for the day, or clear it with an empty string. Shown at the top of the plan."""
+    body = _stdin()
+    goal = body.get("goal")
+    if not isinstance(goal, str):
+        raise UsageError('goal needs {"goal": "text"}; use "" to clear it')
+    goal = " ".join(goal.split())
+    df.replace_section(day, "Goal", [goal] if goal else [])
+    return {"goal": goal or None}
+
+
 def cmd_event(args, day):
     body = _stdin()
     kind = body.pop("kind", None)
@@ -782,7 +793,7 @@ def cmd_left(args, day):
 
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
-    "record": cmd_record, "link": cmd_link, "note": cmd_note, "event": cmd_event, "close": cmd_close,
+    "record": cmd_record, "link": cmd_link, "note": cmd_note, "goal": cmd_goal, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
     "commitment": cmd_commitment, "estimate": cmd_estimate, "activity": cmd_activity,
     "collaborators": cmd_collaborators, "update": cmd_update, "update-sent": cmd_update_sent,

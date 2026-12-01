@@ -72,7 +72,7 @@ Personal material never goes in this repository. It lives in `$DAYBOOK_DIR`, whi
 | Path | What |
 |---|---|
 | `config.json` | Your holder organisation, Inbox quest, Person id and people journey |
-| `days/YYYY-MM-DD.md` | The day: Plan, Not today, Blocks, Log, Energy, Review, Diary, Learnings |
+| `days/YYYY-MM-DD.md` | The day: Goal, Plan, Not today, Blocks, Log, Energy, Review, Diary, Learnings |
 | `days/YYYY-MM-DD.proposal.json` | The morning proposal, so later steps can name the items |
 | `log/YYYY-MM-DD.jsonl` | One line per event: proposed, chosen, dropped, started, finished, and so on |
 | `learned/*.md` | The rules Daybook has learned about how you work. Edit them freely. |
