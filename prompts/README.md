@@ -6,7 +6,7 @@ Reusable instructions for people and agents writing and editing in METIS-pub. Fo
 | --- | --- |
 | [Article](formats/article.md) | Develop an argument, story, or announcement for a website, publication, or long-form LinkedIn article. |
 | [LinkedIn post](formats/linkedin-post.md) | Write for the feed from a named author or organisation. |
-| [The Gathering LinkedIn post](formats/the-gathering-linkedin-post.md) | Turn notes about The Gathering's work into a feed post for its page or a named contributor's account. |
+| [Personal LinkedIn post](formats/personal-linkedin-post.md) | Develop one idea from an author's point of view in a feed post with the depth of a short article. |
 | [Email invitation](formats/email-invitation.md) | Invite someone to attend, host, or take part, with a clear next step. |
 | [YouTube description](formats/youtube-description.md) | Describe a recorded conversation or talk using the transcript and verified details. |
 | [Tighten weak and vague wording](tighten-weak-wording.md) | Review an article, post, or other draft for filler, imprecise language, and repetition while preserving the author's voice and meaning. |
