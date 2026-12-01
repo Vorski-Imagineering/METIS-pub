@@ -2,6 +2,8 @@
 
 Reusable instructions for people and agents writing and editing in METIS-pub. For The Gathering's writing, give the assistant the [writing standard](writing-standard.md), the prompt that fits the job, and the source material. You can share the files or paste their prompt blocks.
 
+Use the `write` skill to choose a prompt, talk through your ideas, and get a draft.
+
 | Prompt | When to use it |
 | --- | --- |
 | [Article](formats/article.md) | Develop an argument, story, or announcement for a website, publication, or long-form LinkedIn article. |

@@ -13,12 +13,11 @@ Some apps (e.g. the desktop app) run the hook but don't display its `systemMessa
 never sees the banner. `/metis-start` prints the METIS worklist report on demand
 (`scripts/session-start.py --markdown`, as linked tables; `/metis-start 10` or `all` for more rows).
 
-## Writing articles
+## Writing
 
-Before drafting any article, search the [prompt library](prompts/README.md) for a prompt that
-matches its medium and purpose. Read the matching prompt and follow its instructions. If there
-is no exact match, suggest the closest prompt and explain how it can be adapted, or propose
-creating one with the `write-a-prompt` skill.
+When asked to write an article, post, invitation, or similar piece, use the `write` skill. It
+searches the [prompt library](prompts/README.md) before drafting. If there is no exact match,
+it suggests the closest prompt and how to adapt it, or proposes creating one.
 
 ## Skill learning process
 
