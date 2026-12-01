@@ -5,14 +5,14 @@
 ## Session startup
 
 A `SessionStart` hook (in `.claude/settings.json`) runs `scripts/session-start.py`. It shows the
-user a "THE GATHERING" banner, the git sync status, and a summary of their METIS worklist
-(`GET /responsible` filtered to them: overdue, due today, upcoming), and puts the same report into
-your context. If `origin/main` has new commits, the context also says so. When you see that notice,
-tell the user updates are available and ask whether to pull them before doing other work — wait for
-their answer.
+user a "THE GATHERING" banner, a short welcome with one skill picked at random from the repo
+(two-line description), and the git sync status, and puts the same into your context. It does not
+load the METIS worklist. If `origin/main` has new commits, the context also says so. When you see
+that notice, tell the user updates are available and ask whether to pull them before doing other
+work — wait for their answer.
 
 Some apps (e.g. the desktop app) run the hook but don't display its `systemMessage`, so the user
-never sees the banner. `/metis-start` prints the same report on demand
+never sees the banner. `/metis-start` prints the METIS worklist report on demand
 (`scripts/session-start.py --markdown`, as linked tables; `/metis-start 10` or `all` for more rows).
 
 ## Skill learning process
@@ -87,3 +87,10 @@ Two further guards replace a `javascript_tool` return value **wholesale**, not t
 returning cookies or query strings yields `[BLOCKED: Cookie/query string data]`, and a long
 run of repeated characters yields `[BLOCKED: Base64 encoded data]`. Always `.split('?')[0]` a
 URL before returning it.
+
+## Catchphrase
+
+When somebody says "make it so", respond with "Aye aye, captain."
+It also means: proceed with high independence and confidence. Take the plan as approved, make
+the reasonable calls yourself and carry it through without stopping to ask for confirmation on
+routine decisions.
