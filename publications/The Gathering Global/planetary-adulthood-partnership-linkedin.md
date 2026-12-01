@@ -1,4 +1,4 @@
-I’m excited to announce The Gathering’s first global partnership. We’re joining Gaia Evolution Foundation in its work on Planetary Adulthood.
+I’m excited to announce [The Gathering](https://www.linkedin.com/company/the-gathering-earth/)’s first global partnership. We’re joining [Gaia Evolution Foundation](https://www.linkedin.com/company/gaiaevolve/) in its work on Planetary Adulthood.
 
 The Gathering can be hard to explain. In education, finance, health and welfare, human rights, animal rights and the rights of nature, people are already building movements and changing systems. What interests me is what becomes possible when those movements come together. The work starts in each place, with the people who live there and with ways of gathering that make sense to them.
 
