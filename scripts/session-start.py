@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Session-start banner, git sync status and METIS worklist summary.
+"""Session-start welcome: banner, git sync status and one skill picked at random.
 
 Run by the SessionStart hook in .claude/settings.json. Prints hook JSON:
-`systemMessage` (banner + report) is shown to the user; `additionalContext`
-(report only) is given to Claude. `--codex-hook` checks only Git for Codex startup.
-`--text` prints the full report as plain text. `--markdown [--show N|all]` prints
-the full report with linked worklist tables for either client.
+`systemMessage` (banner + welcome) is shown to the user; `additionalContext`
+is given to Claude. `--codex-hook` checks only Git for Codex startup.
+`--text` prints the welcome as plain text. `--markdown [--show N|all]` prints the
+METIS worklist report with linked tables (used by /metis-start); only that path
+reads the worklist.
 
 Read-only and bounded: every network call has a short timeout, and any failure
 degrades to a one-line note instead of breaking session start. METIS
@@ -14,6 +15,8 @@ without them the METIS section is skipped.
 """
 import json
 import os
+import random
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -81,6 +84,66 @@ def git_status():
         bits = ([f"{dirty} uncommitted path(s)"] if dirty else []) + ([f"{ahead} unpushed commit(s)"] if ahead else [])
         return f"GitHub     local changes ({', '.join(bits)}){on}", ""
     return f"GitHub     up to date 👍🏼{on}", ""
+
+
+# --- welcome ----------------------------------------------------------------
+SKILL_DIRS = (".claude/skills", ".agents/skills")
+
+
+def skill_blurb(path):
+    """(name, description) from a SKILL.md frontmatter, or None. Handles `>` folded blocks."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = re.match(r"---\n(.*?)\n---", text, re.S)
+    if not m:
+        return None
+    front = m.group(1)
+    n = re.search(r"^name:\s*(.+)$", front, re.M)
+    d = re.search(r"^description:\s*(.*?)(?=^\w+:|\Z)", front, re.M | re.S)
+    if not (n and d):
+        return None
+    desc = re.sub(r"^[>|][-+]?\s*", "", d.group(1).strip())
+    desc = re.sub(r"\s+", " ", desc).strip().strip("\"'")
+    return n.group(1).strip().strip("\"'"), desc
+
+
+def two_lines(desc, width=96):
+    """Wrap to at most two lines, ending on a sentence boundary when one fits."""
+    first = re.split(r"(?<=[.!?])\s+", desc)
+    short = ""
+    for sentence in first:
+        if len(short) + len(sentence) + 1 > width * 2 and short:
+            break
+        short = f"{short} {sentence}".strip()
+    short = short or desc
+    words, lines, cur = short.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > width and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    lines.append(cur)
+    if len(lines) > 2:
+        lines = [lines[0], lines[1].rstrip(" ,;:") + "…"]
+    return lines
+
+
+def welcome():
+    """Welcome text with one random skill from the repo, described in two lines."""
+    names = {}
+    for d in SKILL_DIRS:
+        for f in sorted((ROOT / d).glob("*/SKILL.md")):
+            b = skill_blurb(f)
+            if b:
+                names.setdefault(b[0], b)
+    out = ["Welcome! I'm here to help with your work in this repo."]
+    if names:
+        name_, desc = random.choice(list(names.values()))
+        out += ["", f"Here's one thing I can do: /{name_}", *("  " + l for l in two_lines(desc))]
+    return "\n".join(out)
 
 
 # --- METIS ------------------------------------------------------------------
@@ -260,13 +323,13 @@ def main():
         print(json.dumps(output, ensure_ascii=False))
         return
 
-    w, err = load_worklist()
     if "--markdown" in sys.argv:
+        w, err = load_worklist()
         print(markdown(git_line, incoming, w, err, parse_show(sys.argv)))
         return
-    lines = [f"{date.today():%a %Y-%m-%d}", "", git_line, *metis_summary(w, err)]
-    report = "\n".join(lines).rstrip()
-    context = "Session-start status (scripts/session-start.py):\n" + report
+    report = "\n".join([f"{date.today():%a %Y-%m-%d}", "", welcome(), "", git_line])
+    context = ("Session-start status (scripts/session-start.py). Show the user this welcome; "
+               "don't fetch their METIS worklist unless they ask (/metis-start).\n" + report)
     if incoming:
         context += "\n\nUpdates available on origin/main:\n" + incoming + "\n" + pull_rule
     if "--text" in sys.argv:

@@ -19,3 +19,7 @@ site/
 # superpowers plan/spec artifacts — dev-process notes, not published docs
 docs/superpowers/
 scratch/
+
+# Personal settings (preferences, people): private to each user, never committed
+settings/*
+!settings/README.md

@@ -33,11 +33,21 @@ After using a skill, capture any demonstrated issue or missing instruction in th
 affected skill or its relevant reference. Use the skill-authoring workflow available in
 the current client and tell the user what improved.
 
+## Settings: the user's preferences and people
+
+Personal settings live in the `settings/` folder at the repository root, git-ignored and never
+committed: `my_preferences.md` (the user's choices) and `people.md` (the name lookup below).
+Secrets (passwords, keys) stay in `.env`; preferences never go there. Casual users don't know
+these files exist: when a skill needs a preference that isn't set, ask for it once in plain
+words, store the answer, and carry on. Read and write preferences with `scripts/settings.py`
+(`get`, `set`, `list`), and use the `settings` skill when the user asks to see or change them.
+Don't put personal settings outside the repository.
+
 ## Finding a person: check the local name lookup first
 
 Everyone works with a small set of people they call by first name. The name lookup is the
-user's private file `~/Documents/METIS/people.md` (or `$METIS_PEOPLE_FILE`), outside this
-repository. It maps the name the user says ("Alejandra") to one METIS person:
+user's private file `settings/people.md` in this repository (git-ignored; see
+`settings/README.md`). It maps the name the user says ("Alejandra") to one METIS person:
 
 ```markdown
 | I say | Also called | METIS person | id | Notes |

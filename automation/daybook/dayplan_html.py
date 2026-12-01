@@ -18,6 +18,8 @@ from pathlib import Path
 
 APP = "https://app.the-gathering.earth"
 ID = re.compile(r"\(#(\d+)\)")
+# One accent per weekday: greens from spring yellow-green (Mon) to blue-green (Fri), purples for the weekend.
+DAY_COLORS = ["#5f8f10", "#3f9226", "#1f8244", "#0f6b57", "#0a4f4f", "#8453d6", "#4a1f85"]
 
 
 def day_file(day: str) -> Path:
@@ -115,7 +117,44 @@ def minutes(m) -> str:
     return f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d}" if m % 60 else f"{m // 60} h"
 
 
-def item_li(i, it, times=None):
+def lookup_where(ids) -> dict:
+    """{action_id: ["Holon", "Quest", "Mission"]} read from METIS (names, top first).
+
+    Follows each action's parent chain, up through its mission and quest to the holon. Each parent is
+    read once. Needs credentials; on any failure the page is drawn without locations (a line on
+    stderr says so) rather than not at all.
+    """
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+        import metis_api
+        out, cache = {}, {}
+        with metis_api.session(metis_api.read_credentials()) as (token, _person):
+            def holon(hid):
+                if hid not in cache:
+                    cache[hid] = metis_api.call(f"/holons/{hid}", token)
+                return cache[hid]
+            for i in ids:
+                names, parent = [], holon(i).get("parent_id")
+                for _ in range(5):
+                    if not parent:
+                        break
+                    p = holon(parent)
+                    names.insert(0, p.get("name") or "?")
+                    if p.get("type") not in ("mission", "quest"):
+                        break
+                    parent = p.get("parent_id")
+                out[i] = names
+        return out
+    except Exception as e:  # network, credentials, schema: the page still renders
+        print(f"Locations not shown: {e}", file=sys.stderr)
+        return {}
+
+
+def where_text(names) -> str:
+    return " › ".join(names)
+
+
+def item_li(i, it, times=None, where=None):
     cls = " done" if it["done"] else ""
     box = "✓" if it["done"] else ""
     t = (times or {}).get(i) or {}
@@ -128,12 +167,14 @@ def item_li(i, it, times=None):
     elif it["done"]:
         bits.append('<b class="unknown">took ? min</b>')
     dur = f'<span class="dur">{" · ".join(bits)}</span>' if bits else ""
+    wh = f'<small class="wh">{html.escape(where_text(where))}</small>' if where else ""
     return (f'<li class="item{cls}"><span class="box" aria-hidden="true">{box}</span>'
-            f'<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{html.escape(it["name"])}</a>'
-            f'{dur}<span class="id">#{i}</span></li>')
+            f'<span class="main">{wh}<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">'
+            f'{html.escape(it["name"])}</a></span>{dur}<span class="id">#{i}</span></li>')
 
 
-def render(day: str, text: str) -> str:
+def render(day: str, text: str, where=None) -> str:
+    where = where or {}
     sec = sections(text)
     plan = parse_items(sec.get("Plan", []))
     later = parse_items(sec.get("Not today", []))
@@ -153,7 +194,7 @@ def render(day: str, text: str) -> str:
         todo = [i for i in b["ids"] if i in plan and not plan[i]["done"]]
         if not todo:
             continue
-        its = "".join(item_li(i, plan[i], times) for i in todo)
+        its = "".join(item_li(i, plan[i], times, where.get(i)) for i in todo)
         parts.append(
             f'<section class="block" data-start="{b["start"]}" data-end="{b["end"]}">'
             f'<div class="when"><span class="t">{b["start"]}</span><span class="t end">{b["end"]}</span></div>'
@@ -161,9 +202,15 @@ def render(day: str, text: str) -> str:
             f'<ul>{its}</ul></div></section>')
     loose = [i for i in unplaced if not plan[i]["done"]]
     if loose:
-        its = "".join(item_li(i, plan[i], times) for i in loose)
+        groups = {}
+        for i in loose:  # one group per Holon › Quest › Mission, in the order the plan first names them
+            groups.setdefault(where_text(where.get(i) or []), []).append(i)
+        its = "".join(
+            (f'<h3 class="grp">{html.escape(g)}</h3>' if g else (f'<h3 class="grp">No mission known</h3>' if where else ""))
+            + f'<ul>{"".join(item_li(i, plan[i], times, where.get(i)) for i in ids)}</ul>'
+            for g, ids in groups.items())
         parts.append(f'<section class="block loose"><div class="when"><span class="t">No slot</span></div>'
-                     f'<div class="what"><ul>{its}</ul></div></section>')
+                     f'<div class="what">{its}</div></section>')
     if not parts:
         parts.append('<p class="empty">Nothing left to do on today\'s plan.</p>')
 
@@ -210,7 +257,8 @@ def render(day: str, text: str) -> str:
         logh = ('<h2>Log</h2><ul class="log">' +
                 "".join(f"<li>{html.escape(l)}</li>" for l in log) + "</ul>")
 
-    return TEMPLATE.format(title=html.escape(title), day=day, done=done_n, total=len(plan),
+    day_color = DAY_COLORS[date.fromisoformat(day).weekday()]
+    return TEMPLATE.format(title=html.escape(title), day=day, day_color=day_color, done=done_n, total=len(plan),
                            goal=goal, blocks="".join(parts), donesec=donesec, tomorrow=tomorrow, log=logh)
 
 
@@ -219,17 +267,17 @@ TEMPLATE = """<title>Day plan</title>
 <style>
 /* Layout: a time rail on the left, one card per block. The block that is on now gets the accent. */
 :root {{
-  --bg: #f6f6f3; --surface: #ffffff; --fg: #1d2326; --muted: #667075; --line: #dcdfdb;
-  --accent: #1f6f5c; --accent-soft: #cfeadf; --done: #8b9590; --shade: #1d2326;
+  --bg: color-mix(in srgb, var(--day) 24%, #ffffff); --surface: #ffffff; --fg: #1d2326; --muted: #4a555a; --line: #dcdfdb;
+  --day: {day_color}; --accent: var(--day); --accent-soft: color-mix(in srgb, var(--day) 16%, var(--surface)); --done: #8b9590; --shade: #1d2326;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
-  --bg: #14181a; --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
-  --accent: #6fcfb4; --accent-soft: #24473e; --done: #6c7773; --shade: #000000; color-scheme: dark; }} }}
+  --bg: color-mix(in srgb, var(--day) 32%, #0e1112); --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
+  --accent: color-mix(in srgb, var(--day) 55%, white); --accent-soft: color-mix(in srgb, var(--day) 30%, var(--surface)); --done: #6c7773; --shade: #000000; color-scheme: dark; }} }}
 :root[data-theme="dark"] {{
-  --bg: #14181a; --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
-  --accent: #6fcfb4; --accent-soft: #24473e; --done: #6c7773; --shade: #000000; color-scheme: dark; }}
+  --bg: color-mix(in srgb, var(--day) 32%, #0e1112); --surface: #1c2225; --fg: #e8ecea; --muted: #9aa5a1; --line: #2c3437;
+  --accent: color-mix(in srgb, var(--day) 55%, white); --accent-soft: color-mix(in srgb, var(--day) 30%, var(--surface)); --done: #6c7773; --shade: #000000; color-scheme: dark; }}
 body {{ background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.45;
   padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
@@ -239,9 +287,9 @@ h1 {{ font-size: 26px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 .sub {{ color: var(--muted); font-variant-numeric: tabular-nums; }}
 .bar {{ flex-basis: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }}
 .bar i {{ display: block; height: 100%; background: var(--accent); width: calc(100% * {done} / max({total}, 1)); }}
-.goal {{ background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 0 0 4px; }}
-.goal .gl {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }}
-.goal p {{ margin: 4px 0 0; font-size: 18px; line-height: 1.35; text-wrap: balance; }}
+.goal {{ background: var(--day); color: #fff; border-radius: 8px; padding: 14px 18px; margin: 0 0 4px; }}
+.goal .gl {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; opacity: .85; font-weight: 600; }}
+.goal p {{ margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 1.35; text-wrap: balance; }}
 h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 32px 0 10px; }}
 .block {{ display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; }}
 .when {{ display: flex; flex-direction: column; font-family: var(--font-num); font-size: 13px; color: var(--muted); padding-top: 12px; }}
@@ -258,7 +306,11 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .box {{ flex: none; width: 16px; height: 16px; border: 1.5px solid var(--muted); border-radius: 4px; font-size: 12px; line-height: 13px;
   text-align: center; align-self: center; color: #fff; }}
 .item.done .box {{ background: var(--accent); border-color: var(--accent); }}
-.item a {{ color: inherit; text-decoration: none; flex: 1 1 14em; min-width: 0; }}
+.item .main {{ flex: 1 1 14em; min-width: 0; display: flex; flex-direction: column; gap: 1px; }}
+.item a {{ color: inherit; text-decoration: none; min-width: 0; }}
+.wh {{ font-size: 11px; color: var(--muted); letter-spacing: 0.01em; }}
+.grp {{ font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 12px 0 2px; }}
+.grp:first-child {{ margin-top: 0; }}
 .item a:hover {{ text-decoration: underline; }}
 .item.done a {{ color: var(--done); text-decoration: line-through; }}
 .id {{ font-family: var(--font-num); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
@@ -334,7 +386,9 @@ def main():
     if not path.exists():
         print(f"No day file for {args.date} at {path}. Run the daybook-morning skill first.", file=sys.stderr)
         return 1
-    page = render(args.date, path.read_text())
+    text = path.read_text()
+    plan = parse_items(sections(text).get("Plan", []))
+    page = render(args.date, text, lookup_where([i for i, it in plan.items() if not it["done"]]))
     if args.out:
         Path(args.out).write_text(page)
         print(args.out)

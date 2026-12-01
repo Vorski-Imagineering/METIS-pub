@@ -15,7 +15,8 @@ Keep client configuration in its client directory and put shared scripts in `aut
 
 .agents/skills/  Codex project skills ($metis, $metis-start)
 .codex/hooks.json  Codex startup hook configuration
-scripts/         Shared startup report and METIS API client
+scripts/         Shared startup report, METIS API client and the settings helper (settings.py)
+settings/        The user's own preferences and people file (git-ignored; see settings/README.md)
 
 automation/                       All module code, scripts, and setup examples live here
   linkedin-automation/            LinkedIn module: README, scripts/, setup/ examples
