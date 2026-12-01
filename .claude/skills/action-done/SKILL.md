@@ -48,6 +48,8 @@ questions, and the outcome question must never be buried. Ask them in the order 
 3. **Record it.** `actual_min` is this session's `active_min`; for `done`, add `earlier_min`
    so the estimate is judged on the whole action. Pass `wall_min` and `help` (the offer taken
    in `action-start`).
+   If the current client did not log its prompts, `active_min` may count activity from another
+   client. Record `wall_min`, leave `actual_min` unset, and report that active time was unavailable.
 
    | Answer | outcome | Stage | Also |
    |---|---|---|---|
