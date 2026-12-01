@@ -19,7 +19,9 @@ through the shared local `/api/v1/` client in `scripts/metis_api.py`.
 
 1. **First-time / setup** ("set up METIS", "save my credentials") → run the `/metis-setup` command.
 2. **Help / what can I ask** ("what can I do with METIS", "metis help") → run the `/metis-help` command.
-3. **Any actual query or update** → run the `/metis` command, which performs the auth flow and the API call.
+3. **Adding missions or actions to a quest** ("add a mission…", "underneath it add an action…") → use the `metis-create-work` skill: ask, show the plan, create only after a yes.
+4. **"What is X responsible for / what does X have?"** → use the `metis-responsible` skill (one grouped report with links).
+5. **Any actual query or update** → run the `/metis` command, which performs the auth flow and the API call.
 
 Read the relevant command file in `.claude/commands/` before starting work.
 

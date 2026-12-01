@@ -59,6 +59,12 @@ Read `../daybook-setup/references/rules.md` first.
    Otherwise, show the proposed action or split first, with each title and any completion
    criteria needed to understand it. Ask about any outcome that is still unclear and wait for
    the user to approve the proposed capture before saving it.
+   **Format the description for reading.** Never one run-on paragraph. Give `description_html`
+   real structure: a short lead sentence, then bullet lists (`<ul><li>`) for parts or steps,
+   `<strong>` for the labels, `<a href>` links with readable text, and **Done when** as its own
+   paragraph. Plain Markdown also works in `description` or `description_html` (blank line =
+   paragraph, `- ` = bullet, two spaces deeper = nested bullet, `**bold**`, `[text](url)`):
+   `capture` turns it into tidy HTML (`metis_ops.rich_text`). Use the user's words, split up.
 4. **Run `capture`** with the spec:
    ```json
    {"name": "Review the venue budget with Ana", "parent_id": 123,

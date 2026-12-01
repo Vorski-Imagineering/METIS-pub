@@ -58,3 +58,14 @@ Read with the main `metis` skill. Notes for finding and listing records.
   with `contact` (a partial merge: `null` removes a key) and an optional `note`. A person with
   a login can't have their email changed here (`403`). An email or LinkedIn already held by
   another Person is a `409`. Afterwards, check `contact` with `GET /people/{id}`.
+
+- **"What actions does X have?" is `responsible=<id>`, not `person=<id>`.** On `GET /actions`,
+  `responsible` keeps the actions that person is responsible for (what they own);
+  `person` keeps only actions they are *linked to through a membership*, whoever is
+  responsible, which is usually a handful of recipients or collaborators. Using `person`
+  alone answered "Zainab has 1 action" when she owns 5 (2026-12-01). Run both and label them
+  ("responsible for" / "linked to"). The default scope is the caller's own; `within_id` alone
+  returned 0 for a mission, so combine it with `responsible`. The endpoint refuses `limit`.
+- **Quests of an organisation:** `GET /quests?held_by=<holon id>` lists its quests with their
+  missions and counts. `works_towards` is a different relation and returned nothing for
+  Gathering Global. There is no `/missions` list: missions come inside each quest.

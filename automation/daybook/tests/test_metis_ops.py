@@ -39,6 +39,24 @@ class FakeApi:
         return r
 
 
+class RichTextTests(unittest.TestCase):
+    def test_lists_paragraphs_and_inline(self):
+        html = metis_ops.rich_text("Goals\n- Who we need\n- **Requirements**:\n  - Sales\n  - Partners\n\nDone when [sent](https://x.io/a).")
+        self.assertEqual(
+            html,
+            '<p>Goals</p><ul><li>Who we need</li><li><strong>Requirements</strong>:<ul><li>Sales</li>'
+            '<li>Partners</li></ul></li></ul><p>Done when <a href="https://x.io/a">sent</a>.</p>')
+
+    def test_html_with_blocks_is_kept(self):
+        self.assertEqual(metis_ops.rich_text("<p>ok</p><ul><li>a</li></ul>"), "<p>ok</p><ul><li>a</li></ul>")
+
+    def test_plain_line_becomes_a_paragraph_and_escapes(self):
+        self.assertEqual(metis_ops.rich_text("a & b <c>"), "<p>a &amp; b &lt;c&gt;</p>")
+
+    def test_empty(self):
+        self.assertEqual(metis_ops.rich_text("  "), "")
+
+
 class MetisOpsTests(unittest.TestCase):
     def test_snapshot_merges_and_flags_truncated(self):
         fake = FakeApi(

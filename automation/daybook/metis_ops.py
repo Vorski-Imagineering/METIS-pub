@@ -393,6 +393,60 @@ def _duplicate(token: str, cfg: dict, existing: dict, spec: dict) -> dict:
     return out
 
 
+def rich_text(text) -> str:
+    """Turn a description into tidy rich-text HTML for METIS.
+
+    HTML that already has block tags (<p>, <ul>, <h3>, ...) is kept as it is. Anything else is read
+    as light Markdown: blank lines split paragraphs, lines starting `- ` or `* ` become a bullet
+    list (two more spaces of indent nest it), `1. ` lines a numbered list, `## ` a heading,
+    `**bold**`, `*italic*` and `[text](https://...)` links. Never one run-on paragraph.
+    """
+    text = (text or "").strip()
+    if not text:
+        return ""
+    if re.search(r"<(p|ul|ol|h[1-6]|blockquote|pre)[\s>]", text, re.I):
+        return text
+
+    def inline(t):
+        t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
+        t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+        return re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
+
+    out, stack = [], []  # stack: open list tags, one per nesting level
+
+    def close_lists(depth=0):
+        while len(stack) > depth:
+            out.append(f"</li></{stack.pop()}>")
+
+    for block in re.split(r"\n\s*\n", text):
+        for raw in block.split("\n"):
+            line = raw.rstrip()
+            m = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)$", line)
+            if m:
+                depth = len(m.group(1).replace("\t", "  ")) // 2 + 1
+                tag = "ol" if m.group(2)[0].isdigit() else "ul"
+                if depth > len(stack):
+                    while len(stack) < depth:
+                        out.append(f"<{tag}><li>")
+                        stack.append(tag)
+                else:
+                    close_lists(depth)
+                    out.append("</li><li>")
+                out.append(inline(m.group(3)))
+                continue
+            close_lists()
+            h = re.match(r"^(#{1,3})\s+(.*)$", line)
+            if h:
+                n = min(len(h.group(1)) + 2, 4)
+                out.append(f"<h{n}>{inline(h.group(2))}</h{n}>")
+            elif line.strip():
+                out.append(f"<p>{inline(line.strip())}</p>")
+        close_lists()
+    html = "".join(out)
+    return html.replace("<ul><li></li><li>", "<ul><li>").replace("<ol><li></li><li>", "<ol><li>")
+
+
 def capture(token: str, cfg: dict, spec: dict) -> dict:
     name = (spec.get("name") or "").strip()
     if not name:
@@ -419,8 +473,9 @@ def capture(token: str, cfg: dict, spec: dict) -> dict:
     body = {"parent_id": parent, "type_slug": type_slug or "action", "name": name}
     if journey_slug:
         body["journey_slug"] = journey_slug
-    if spec.get("description_html"):
-        body["description_html"] = spec["description_html"]
+    description = spec.get("description_html") or spec.get("description")
+    if description:
+        body["description_html"] = rich_text(description)
     if owner is not None and owner != cfg.get("person_id"):
         # Work for someone else: they are accountable, and it leaves the user's own list.
         body["responsible_person_id"] = owner

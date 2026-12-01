@@ -232,6 +232,10 @@ a hunch. If the user is only organising the day, add the update to the plan and 
    line with the send date and account, then To, Cc, Subject and the body. Links don't
    survive in a note; list the items with their dates. If the person has no membership on
    that holon, or several could fit, ask which one before writing.
+8. **Note it on the mission or quest.** Also add a short note on each mission (or quest, when
+   there is no mission) the update covered, with `POST /holons/{id}/lifecycle/update` and
+   `{"note": "Update email sent to <name> on <date>. Subject: <subject>.\n\n<what it said>"}`.
+   No confirmation needed. See `metis-create-work` step 5.
 
 ## When the user dictates what to say
 

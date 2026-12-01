@@ -13,8 +13,9 @@ description: >
 Read `../daybook-setup/references/rules.md` first. This review is where learnings become
 rules and where focus is chosen. It takes about 20 minutes, once a week.
 
-It changes three kinds of things, each only on a yes: `learned/` files (`rule`), the week's
-focus quests in the private `weeks/` file (`focus`), and messages to people (drafts only). Don't run `propose` or `close` here:
+It changes four kinds of things, each only on a yes: `learned/` files (`rule`), the week's
+focus quests in the private `weeks/` file (`focus`), agenda actions for next week's meetings
+(`meeting-agenda-check`), and messages to people (drafts only). Don't run `propose` or `close` here:
 they belong to the day and would skew its numbers.
 
 ## Steps
@@ -61,7 +62,13 @@ they belong to the day and would skew its numbers.
    to week until changed), e.g. `focus --date 2026-12-07` with
    `{"set": [{"quest_id": 2273, "name": "Closed Beta"}], "clear": [2280]}`. Report `week`,
    `added`, `cleared` and the resulting `quests`.
-4. **Collaborator updates (optional).** Ask whether to draft this week's updates. If yes, take
+4. **Next week's meeting agendas.** Run `meeting-agenda-check` for **Monday to Sunday of the
+   week being planned** (the same Monday as `focus --date`). It shows one table of next week's
+   meetings and asks "Are all of these agendas correct?"; on a no it captures one `Agenda: …`
+   action per meeting the user names, due on the meeting's date. Only decide which actions are
+   needed: don't write or edit any agenda in the review. If the calendar isn't connected, say
+   so in a line and go on.
+5. **Collaborator updates (optional).** Ask whether to draft this week's updates. If yes, take
    the people in `collaborators` that the user picks, and draft each with the
    `daybook-update` skill (it covers their whole quests and records when the update is sent).
    Without it, use the lists below. By default, suggest the people with
@@ -76,8 +83,8 @@ they belong to the day and would skew its numbers.
    each text. On a yes for that text, create a draft through the Gmail connector if it's
    present, and say the draft is waiting in Gmail. Otherwise give the text to copy. Never send
    unless the user says to send that specific text.
-5. **Close.** Write the review into today's day file with `note`
-   `{"section": "Review", "lines": ["- Week to <end>: <done> done, hit rate <n>%. Focus: A, B. Rules changed: time."]}`.
+6. **Close.** Write the review into today's day file with `note`
+   `{"section": "Review", "lines": ["- Week to <end>: <done> done, hit rate <n>%. Focus: A, B. Rules changed: time. Agenda actions: 2."]}`.
    End with one line on what the week moved and what next week is for.
 
 ## Common mistakes

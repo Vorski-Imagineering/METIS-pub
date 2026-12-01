@@ -39,3 +39,7 @@ sanitized rich-text HTML on both create and update; no new rich-text field is ne
 - **METIS autolinks `word.Word` in descriptions** (e.g. "world.In" became a link to
   `http://world.In`). Put a space after sentence ends in text you send, and compare
   descriptions as text, not HTML, since METIS adds markup on save.
+
+- **`POST /holons` replies `{"holon": {...}}`.** The id is `reply["holon"]["id"]`. Reading
+  `reply["id"]` raises KeyError even though the record was created. Check before retrying.
+  To add missions/actions, use the `metis-create-work` skill (plan, approval, then create).

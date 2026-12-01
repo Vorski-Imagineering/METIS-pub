@@ -13,19 +13,47 @@ Read `../daybook-setup/references/rules.md` first.
 
 ## Organizing mode: plan only, do no work
 
-Triage is **organizing mode**. Everything the user dictates ("first send an update to Pavel",
-"then process the Fathom", "we need to update Vladimir") is a **line on the plan**, with an
-order and an estimate, not a task to begin. Until the user says **start**:
+Triage is **organizing mode**. Its only output is a plan: the actions that need doing, captured
+in METIS, put in order, estimated and placed in blocks. **Nothing on the plan gets done during
+triage, however small, quick or tempting.** Everything the user dictates ("first send an update
+to Pavel", "then process the Fathom", "we need to update Vladimir", "the script is broken") is
+a **line on the plan**, not a task to begin.
 
-- Don't invoke another skill (`daybook-update`, `daybook-capture` for drafting, `metis`
-  lookups beyond what the plan needs) and don't draft emails or messages, open Gmail, pull
-  Fathom transcripts or file actions from meeting notes.
-- Answer a dictated priority with the reshaped plan list: numbered, in their order, each with
-  the action id (or "not in METIS yet"), an estimate, and a one-line note on what it involves.
-  Say which items have no action yet; capture them only after the user agrees the list.
-- Read-only checks are fine (calendar, the CLI's `propose`, the update list) when they change
-  the plan, such as "does a draft already exist". Report them in a line.
-- Calendar changes only when the user asks for them in words.
+**The only things you may do until the user says "start":**
+
+| Allowed | How |
+|---|---|
+| Read to inform the plan | calendar, day files, `propose`, the update list, METIS lookups. Report in a line |
+| Check meeting agendas | `meeting-agenda-check`, which only asks whether an agenda action is needed |
+| Capture an action for something that needs doing | `daybook-capture`, after the user agrees the list |
+| Order, estimate, drop, set the goal | `estimate`, `commit-plan`, `goal` |
+| Make focus blocks | calendar events for agreed blocks only (step 8) |
+| Show the plan | `daybook-dayplan` |
+
+**Everything else is work, and waits for "start":** writing or editing code, scripts, skills
+or docs in any repo; fixing a bug or a broken tool you hit along the way; drafting emails,
+messages, agendas or documents; opening Gmail, Fathom or LinkedIn for anything but a read the
+plan needs; invoking `daybook-update`, `action-start` or any other doing skill; changing METIS
+records beyond capturing actions.
+
+When you notice something that needs doing, including a fix the agent itself could make in a
+minute, **capture it as an action** (a tooling fix goes to the repo's quest, or the Inbox) and
+put it on the plan or Not today. Then carry on organizing. If a tool the plan depends on fails,
+say so in one line and plan around it; don't debug it now.
+
+Answer a dictated priority with the reshaped plan list: numbered, in their order, each with
+its title, where it lives, an estimate and a one-line note on what it involves. Say which items
+have no action yet; capture them once the user agrees the list.
+
+### Red flags: you have started working
+
+| Thought | Reality |
+|---|---|
+| "It's only a two-line fix" | Capture it. Triage has no small exceptions |
+| "I'll draft it so it's ready" | Drafting is the work. It's an action on the plan |
+| "Let me just check why this failed" | Debugging is work. One line, plan around it |
+| "The user mentioned it, so they want it now" | Dictated means planned. Wait for "start" |
+| "I'll improve the skill while I'm here" | Capture an action for it |
 
 Work begins at step 10's hand-over to `daybook-focus`.
 
@@ -40,6 +68,13 @@ Work begins at step 10's hand-over to `daybook-focus`.
    only." **Don't ask for a working window.** Talking to an agent counts as working: plan from
    now, and take the usual day length from past `activity --date <day>` results (`first`,
    `last`) or `learned/energy.md`. Ask only if neither has anything yet.
+
+   **Agendas.** With the calendar connected, run `meeting-agenda-check` for **today and
+   tomorrow**. It shows one table and asks "Are all of these agendas correct?"; on a no it
+   captures one `Agenda: …` action per meeting the user names. Do it before `propose`, so
+   those actions are in the proposal. An agenda action for a meeting today or tomorrow goes on
+   today's plan (add it with its name in `names` if `propose` left it out). Don't write any
+   agenda here: that is the action's work, after "start".
 3. **Propose.** Run `propose --minutes <free minutes>`. Use `rules` from the output: if
    `how-i-choose` says something the default order doesn't, adjust the proposal and say why.
    When reading the CLI through a tool with an output limit, parse its JSON before printing it.

@@ -19,13 +19,14 @@ For a plain-language guide to using it, see the [Daybook manual](manual/README.m
 |---|---|---|
 | `daybook-setup` | "set me up" | Sets up Daybook, then runs the `metis-plan` workshop over all your work: overview, one quest at a time, then people, in a live plan file. It writes the plan to METIS on your yes. |
 | `daybook-capture` | "add this as an action" | One task, email or promise becomes an action linked to the right quest and people. An existing action is found instead of duplicated. |
-| `daybook-morning` | "plan my day" | Proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. |
+| `daybook-morning` | "plan my day" | Checks today's and tomorrow's meeting agendas, proposes today and not today, takes your comments, saves the plan and adds focus blocks to the calendar. Organizing only: no work until you say "start". |
 | `daybook-focus` | "start" | One action at a time. Say what happened and it records it, then moves on. |
 | `action-start` | "start <action>" | Opens a work session on one action: moves it to In progress in METIS with a `Started:` note, logs the start, shows what done means, and proposes how the agent can help. |
 | `action-done` | "action done" | Closes the work session: writes what was done on the action, records done / paused / waiting / dropped with the minutes, saves documents and pushes each touched repo, captures learnings, re-plans the rest of the day. |
 | `daybook-close` | "close the day" | Done against planned, updates on promises that slipped, energy, a diary line, and one to three learnings. |
 | `daybook-update` | "update Pavel" | One email to one collaborator: what moved since their last update, what you're working on for them, what you promised them and what you're waiting on from them. Gmail draft first; sent only when you say so. |
-| `daybook-weekly` | "weekly review" | Once a week: the week's numbers and patterns, rule changes on your yes, next week's two or three focus quests, and optional drafts of updates to collaborators. |
+| `meeting-agenda-check` | "check my agendas" | Shows the meetings in a date range and whether each has an agenda, asks if they're all correct, and on a no captures one action per meeting to prepare its agenda. Used by morning and weekly. |
+| `daybook-weekly` | "weekly review" | Once a week: the week's numbers and patterns, rule changes on your yes, next week's two or three focus quests, an agenda check of next week's meetings, and optional drafts of updates to collaborators. |
 
 Codex has the same skills (`$daybook-setup` and so on), backed by the same files.
 

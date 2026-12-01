@@ -42,6 +42,8 @@ and it needs no confirmation: the user's standing instruction covers notes. Read
    history. Use `POST /holons/{id}/update` with the unchanged `name` and the new `description`
    (keep the existing `Done when`). A `source_link` field alone is hidden on the action page,
    so it is never enough.
+   Write the description as rich text, not one paragraph: lead sentence, `<ul><li>` lists,
+   `<strong>` labels, `<a href>` links (see `daybook-capture` → Format the description).
    For a local file, use its readable title in the description and keep the exact path in the
    note. METIS can turn a bare Markdown filename in the description into a web link.
 4. **If it changes the work,** say so and propose the change; don't make it silently: a new
