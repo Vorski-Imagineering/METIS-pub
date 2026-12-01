@@ -39,8 +39,10 @@ questions, and the outcome question must never be buried. Ask them in the order 
    `sessions`, `estimate_min`. If it errors (no open start), ask which action this was, by
    title, and work from `GET /holons/{id}` without minutes.
 
-2. **Where it stands: the one question.** Draft the note first, from the conversation: 2–5
-   lines on what was produced, sent or decided, with links (files, docs, PRs, drafts). Then ask,
+2. **Where it stands: the one question.** Review the conversation and the action's work log.
+   Draft a concise account of everything done for the action, including what was produced, sent
+   or decided. Inventory every artifact created or materially updated and give each its own
+   verified, durable URL where available. Then ask,
    naming the action's title: finished, not finished (stopping for now), waiting on someone, or
    not doing it. Show the draft note with the question so the user can correct it in the same
    answer.
@@ -63,6 +65,15 @@ questions, and the outcome question must never be buried. Ask them in the order 
    {"action_id": 2446, "outcome": "paused", "note": "...", "actual_min": 35, "wall_min": 50, "estimate_min": 45, "help": "draft"}
    JSON
    ```
+
+   **Record the results in both places.** Put the work summary and the full artifact list in
+   the `record` note. Also read the current action and add or merge a **Results** section in
+   its visible description through `POST /holons/{id}/update`, using the unchanged name.
+   Preserve the existing description, including **Done when** and any prior results. Use the
+   same verified artifact URLs in the description and note. For a local-only artifact, put
+   its readable title and local-only status in the description and its exact path in the note.
+   If a link becomes available later in the wrap-up, add it to the description and a follow-up
+   note. Check the saved description and notes before reporting the close.
 
 4. **Loose ends become actions.** Run the checks, don't answer from memory.
    - **Every git repo touched this session:** `git -C <repo> status --short` and
