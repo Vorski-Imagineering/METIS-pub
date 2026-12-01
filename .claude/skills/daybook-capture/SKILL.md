@@ -37,9 +37,25 @@ Read `../daybook-setup/references/rules.md` first.
    - `waiting` and `due` = the chase date, if someone promised it to the user.
    - `responsible_person_id`, if it is someone else's work, not the user's (see the rules:
      "Work that belongs to someone else"). Show the owner in the one-line summary.
-   - `due`, only if there's a real deadline.
+   - `due`, only if there's a real deadline. Turn "today" or "tomorrow" into an ISO date.
+   - the **class and workflow** (METIS: `type_slug` and `journey_slug`; say "type" and "workflow"
+     to the user). Run `capture-options` with `{"parent_id": <quest or mission id>}`: it lists the
+     classes that parent accepts and each class's workflows. Match the user's wording and the
+     intended outcome to one ("publish my LinkedIn post" → class `action`, workflow
+     `publish-a-post`).
+     - The user names a type or workflow: check it against `capture-options` and use it.
+     - Nothing specialised fits: leave both out. That is the standard action workflow; show it as
+       "Standard action".
+     - Two choices would lead to meaningfully different workflows: show them, recommend one and
+       say the practical difference (the steps each goes through). Ask once.
+     - Keep class and workflow separate: pass `type_slug` for the class and `journey_slug` for the
+       workflow. A specialised class may have its own workflows. A workflow alone means class
+       `action`.
 3. **Preview when the request goes beyond one clear, direct action.** If the user directly asks
    to capture one action and the intended outcome is clear, save it and report the result.
+   Either way, the preview or the confirmation shows the **type and workflow next to the title,
+   location (Org › Quest › Mission) and due date**, e.g. "Type: Action · Workflow: Publish a post ·
+   Due: today". For one clear, direct request, keep the fast path: save it, then report all five.
    Otherwise, show the proposed action or split first, with each title and any completion
    criteria needed to understand it. Ask about any outcome that is still unclear and wait for
    the user to approve the proposed capture before saving it.
@@ -51,9 +67,20 @@ Read `../daybook-setup/references/rules.md` first.
    ```
    For a title such as `Send the signed venue contract to Ana`, the title already says what
    counts as done. Omit a redundant `Done when` statement.
+   Add `"type_slug"` and `"journey_slug"` only when a specialised one was chosen. Without them
+   the call is unchanged. Add `"dry_run": true` to check a choice without saving anything.
    For a teammate's action, include their `responsible_person_id` in the same spec.
 5. **Report the result:**
-   - `created`: give the link and the organisation › quest › mission it landed in.
+   - `created`: give the link, the organisation › quest › mission it landed in, and the `class`
+     and `workflow` METIS reports back (they are read from the new action, not echoed).
+   - `unavailable`: nothing was created. Say what the parent does not offer (`error`), name the
+     `nearest` class or workflow, and list `options`. Ask whether to use the nearest one or the
+     standard action.
+   - `partial` with `failed_step: "verify"`: METIS made a different workflow than requested. Say
+     so; the action exists, so move it with `POST /holons/{id}/lifecycle/update` (`journey_slug`
+     and `step_slug`) only on the user's yes.
+   - `duplicate` with `requested_differs: true`: the existing action runs another type or workflow
+     (`type_slug`, `journey_slug`). It is not changed. Tell the user and ask.
    - `duplicate` with `finished: false`: "That's already in METIS", with the link. Any details
      that were missing (`completed`: 2 source link, 3 people, 4 stage or date) have now been added.
      Nothing new was made.
@@ -63,7 +90,7 @@ Read `../daybook-setup/references/rules.md` first.
    - `partial`: the action exists, but step `failed_step` did not apply. Say which, and retry.
 6. **If a call fails or times out, retry with the identical spec JSON.** Capture is safe to
    repeat: it finds the action by its source link in any quest, or by its name in the same
-   quest, and adds only what is missing. Don't reword the name on a retry.
+   quest, and adds only what is missing. Don't reword the name on a retry, and send the same `type_slug` and `journey_slug`.
 
 ## Several at once
 

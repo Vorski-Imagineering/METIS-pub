@@ -159,6 +159,107 @@ class MetisOpsTests(unittest.TestCase):
         self.assertEqual(fake.calls[0][1]["parent_id"], 2325)
         self.assertEqual(out["status"], "created")
 
+    # --- class (type_slug) and workflow (journey_slug) -------------------------------------------
+
+    def options_calls(self):
+        """The four reads that check a class and workflow against the parent."""
+        return [{"id": 2289, "name": "Gaia Evolution Foundation Partnership", "type": "quest"},
+                {"config": {"allowed_child_class_slugs": ["mission", "action"]}},
+                [{"slug": "quest", "ancestors": ["holon"]},
+                 {"slug": "action", "label": "Action", "ancestors": ["holon"]},
+                 {"slug": "fancy_action", "label": "Fancy", "ancestors": ["action", "holon"]},
+                 {"slug": "mission", "ancestors": ["holon"]}],
+                {"items": [{"slug": "action_journey", "name": "Action journey", "step_count": 5},
+                           {"slug": "publish-a-post", "name": "Publish a post", "step_count": 8},
+                           {"slug": "chat", "name": "Chat", "is_conversation": True}]},
+                {"items": []}]
+
+    def made(self, action_id=2600, type_="action", flow="publish-a-post"):
+        return {"id": action_id, "slug": "pub", "type": type_, "lifecycle": {"journey_slug": flow}}
+
+    def test_capture_options_lists_classes_the_parent_accepts_with_their_workflows(self):
+        fake = FakeApi(*self.options_calls())
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture_options("t", 2289)
+        self.assertEqual([c["slug"] for c in out["classes"]], ["action", "fancy_action"])
+        self.assertEqual([w["slug"] for w in out["classes"][0]["workflows"]], ["action_journey", "publish-a-post"])
+        self.assertEqual(out["classes"][1]["workflows"], [])
+        self.assertEqual(out["parent_name"], "Gaia Evolution Foundation Partnership")
+
+    def test_capture_with_class_and_workflow_passes_both_and_reads_them_back(self):
+        fake = FakeApi(*self.options_calls()[:4], self.made())
+        spec = {"name": "Publish my LinkedIn post about the Planetary Adulthood partnership", "parent_id": 2289,
+                "type_slug": "action", "journey_slug": "publish-a-post", "due": "2026-12-01"}
+        # the class check reads journeys once per class; only the chosen class is looked up after create
+        fake.responses.insert(4, {"items": []})
+        fake.responses.append({})  # lifecycle/update for the due date
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, spec)
+        create = next(c for c in fake.calls if c[0] == "/actions")
+        self.assertEqual(create[1]["type_slug"], "action")
+        self.assertEqual(create[1]["journey_slug"], "publish-a-post")
+        self.assertEqual(out["status"], "created")
+        self.assertEqual((out["class"], out["workflow"]), ("action", "publish-a-post"))
+        self.assertEqual(fake.calls[-1], ("/holons/2600/lifecycle/update",
+                                          {"note": "Captured by Daybook", "follow_up_after": "2026-12-01"}))
+
+    def test_capture_without_class_or_workflow_is_unchanged(self):
+        fake = FakeApi({"id": 5, "slug": "x"})
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x"})
+        self.assertEqual(fake.calls[0][1], {"parent_id": 2325, "type_slug": "action", "name": "x"})
+        self.assertEqual(out, {"status": "created", "action_id": 5, "url": "https://app.the-gathering.earth/x/about/"})
+
+    def test_workflow_alone_means_the_action_class(self):
+        fake = FakeApi(*self.options_calls()[:5], self.made())
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "parent_id": 2289, "journey_slug": "publish-a-post"})
+        self.assertEqual(out["class"], "action")
+
+    def test_unknown_workflow_is_unavailable_and_offers_the_nearest(self):
+        fake = FakeApi(*self.options_calls()[:5])
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "parent_id": 2289, "journey_slug": "publish-post"})
+        self.assertEqual(out["status"], "unavailable")
+        self.assertEqual(out["nearest"], {"workflow": ["publish-a-post"]})
+        self.assertNotIn("/actions", [c[0] for c in fake.calls])  # nothing was created
+
+    def test_class_the_parent_does_not_accept_is_unavailable(self):
+        fake = FakeApi(*self.options_calls()[:5])
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "parent_id": 2289, "type_slug": "organisation"})
+        self.assertEqual(out["status"], "unavailable")
+        self.assertIn("does not accept", out["error"])
+        self.assertEqual(out["nearest"]["class"], ["action"])
+
+    def test_dry_run_validates_and_writes_nothing(self):
+        fake = FakeApi(*self.options_calls()[:5])
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "parent_id": 2289, "journey_slug": "publish-a-post",
+                                               "due": "2026-12-01", "dry_run": True})
+        self.assertEqual(out["status"], "preview")
+        self.assertEqual((out["class"], out["workflow"], out["due"]), ("action", "publish-a-post", "2026-12-01"))
+        self.assertEqual(len(fake.calls), 5)
+
+    def test_silent_fallback_to_another_workflow_is_reported_not_hidden(self):
+        fake = FakeApi(*self.options_calls()[:5], self.made(flow="action_journey"))
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "parent_id": 2289, "journey_slug": "publish-a-post"})
+        self.assertEqual((out["status"], out["failed_step"]), ("partial", "verify"))
+        self.assertEqual(out["workflow"], "action_journey")
+
+    def test_retry_finds_the_action_and_does_not_convert_it(self):
+        existing = {"id": 2489, "name": "x", "url": "u", "type_slug": "action", "journey_slug": "action_journey",
+                    "step_slug": "to-do"}
+        fake = FakeApi(*self.options_calls()[:5], http_error(409, b'{"code":"duplicate","existing_ids":[2489]}'),
+                       grouped(existing), grouped())
+        with patch.object(metis_ops, "call", fake):
+            out = metis_ops.capture("t", CFG, {"name": "x", "parent_id": 2289, "journey_slug": "publish-a-post"})
+        self.assertEqual(out["status"], "duplicate")
+        self.assertTrue(out["requested_differs"])
+        self.assertEqual(out["journey_slug"], "action_journey")
+        self.assertFalse([c for c in fake.calls if c[0].endswith("/update")])
+
     def test_capture_for_someone_else_sets_responsible(self):
         fake = FakeApi({"id": 6, "slug": "y"})
         with patch.object(metis_ops, "call", fake):

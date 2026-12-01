@@ -7,7 +7,10 @@ from stdin. Exit codes: 0 ok, 1 error, 2 no Daybook config yet (run daybook-setu
   init          (stdin) write config.json and seed learned/ rules
   propose       --minutes N   rank open actions into today / not today
   commit-plan   (stdin) save the agreed plan, blocks and reasons for drops
-  capture       (stdin) create one action in METIS (see metis_ops.capture)
+  capture       (stdin) create one action in METIS (see metis_ops.capture). Optional "type_slug"
+                (class) and "journey_slug" (workflow) are checked against the parent, passed to
+                METIS and read back; "dry_run": true validates without writing
+  capture-options (stdin) {"parent_id": n} the action classes and workflows that parent accepts
   record        (stdin) record an outcome on an action
   link          (stdin) link people to an existing action
   note          (stdin) append lines to a section of the day file
@@ -239,6 +242,8 @@ def cmd_capture(args, day):
     cfg = df.read_config()
     with metis_session() as token:
         result = metis_ops.capture(token, cfg, spec)
+    if result["status"] in ("preview", "unavailable"):
+        return result  # nothing was written
     df.log_event(day, "captured", action_id=result.get("action_id"), status=result["status"],
                  source=spec.get("source_link"))
     if spec.get("commitment") and isinstance(result.get("action_id"), int) and not result.get("finished"):
@@ -248,6 +253,17 @@ def cmd_capture(args, day):
             df.log_event(day, "commitment_changed", action_id=result["action_id"], commitment=True)
         result["commitment"] = True
     return result
+
+
+def cmd_capture_options(args, day):
+    """The action classes and workflows the parent (default: the Inbox) accepts."""
+    body = _stdin()
+    cfg = df.read_config()
+    parent = body.get("parent_id") or cfg["inbox_quest_id"]
+    if not isinstance(parent, int) or isinstance(parent, bool):
+        raise UsageError("parent_id must be an integer holon id")
+    with metis_session() as token:
+        return metis_ops.capture_options(token, parent)
 
 
 def cmd_record(args, day):
@@ -793,6 +809,7 @@ def cmd_left(args, day):
 
 COMMANDS = {
     "init": cmd_init, "propose": cmd_propose, "commit-plan": cmd_commit_plan, "capture": cmd_capture,
+    "capture-options": cmd_capture_options,
     "record": cmd_record, "link": cmd_link, "note": cmd_note, "goal": cmd_goal, "event": cmd_event, "close": cmd_close,
     "rule": cmd_rule, "next": cmd_next, "week": cmd_week, "focus": cmd_focus,
     "commitment": cmd_commitment, "estimate": cmd_estimate, "activity": cmd_activity,

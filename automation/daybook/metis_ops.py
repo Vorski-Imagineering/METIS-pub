@@ -8,6 +8,7 @@ Capture is safe to retry with the identical spec: if the action already exists
 apply last time are completed, and nothing is created twice.
 """
 
+import difflib
 import json
 import re
 import sys
@@ -232,6 +233,7 @@ def _holon_as_action(token: str, holon_id: int) -> dict:
     return {"id": h.get("id", holon_id), "name": h.get("name"),
             "url": f"{APP}/{h['slug']}/about/" if h.get("slug") else None,
             "info_fields": h.get("info_fields") or {}, "step_slug": life.get("step_slug"),
+            "type_slug": h.get("type"), "journey_slug": life.get("journey_slug"),
             "follow_up_after": life.get("follow_up_after"), "finished": life.get("finished") is True}
 
 
@@ -250,6 +252,82 @@ def _find_existing(token: str, parent_id: int, name: str, ids: list):
         if error.code == 404:
             return None
         raise
+
+
+def capture_options(token: str, parent_id: int) -> dict:
+    """The action classes the parent accepts and the workflows (journeys) each offers.
+
+    Class = the `type_slug` of POST /actions (`action` or a class beneath it that the parent's class
+    allows). Workflow = its `journey_slug`. METIS does not publish a class's `allowed_journeys`, so
+    the workflows are the journeys that apply to the class; an omitted workflow is the class default.
+    METIS still refuses any pair it does not accept (400), which `capture` reports.
+    """
+    parent = call(f"/holons/{parent_id}", token)
+    parent_class = parent.get("type")
+    allowed = set(((call(f"/classes/holon/{parent_class}", token).get("config") or {})
+                   .get("allowed_child_class_slugs")) or [])
+    classes = []
+    for c in call("/classes?object_kind=holon", token):
+        chain = [c["slug"], *(c.get("ancestors") or [])]
+        if "action" not in chain or not c.get("is_active", True):
+            continue
+        if c["slug"] in allowed or any(a in allowed for a in chain[1:]):
+            classes.append(c)
+    out = []
+    for c in sorted(classes, key=lambda c: (c["slug"] != "action", c["slug"])):
+        found = call(f"/journeys?applies_to={quote(c['slug'])}&object_kind=holon&limit=200", token)
+        workflows = [{"slug": j["slug"], "name": j.get("name"), "description": j.get("description") or "",
+                      "steps": j.get("step_count")}
+                     for j in found.get("items") or [] if not j.get("is_conversation")]
+        out.append({"slug": c["slug"], "label": c.get("label"), "description": c.get("description") or "",
+                    "workflows": workflows})
+    return {"parent_id": parent_id, "parent_name": parent.get("name"), "parent_class": parent_class,
+            "classes": out}
+
+
+def _unavailable(options: dict, type_slug: str, journey_slug, why: str) -> dict:
+    """Say what the parent does not offer and the nearest thing it does."""
+    names = [c["slug"] for c in options["classes"]]
+    nearest = {}
+    if type_slug not in names:
+        nearest["class"] = difflib.get_close_matches(type_slug, names, n=1, cutoff=0.6) or names[:1]
+    else:
+        cls = next(c for c in options["classes"] if c["slug"] == type_slug)
+        flows = [w["slug"] for w in cls["workflows"]]
+        nearest["workflow"] = difflib.get_close_matches(journey_slug or "", flows, n=1, cutoff=0.6) or flows[:1]
+    return {"status": "unavailable", "error": why, "requested": {"class": type_slug, "workflow": journey_slug},
+            "nearest": nearest, "options": options["classes"]}
+
+
+def _check_choice(token: str, parent: int, type_slug: str, journey_slug):
+    """None when the parent offers this class and workflow, else the `unavailable` answer."""
+    options = capture_options(token, parent)
+    cls = next((c for c in options["classes"] if c["slug"] == type_slug), None)
+    where = f"'{options['parent_name']}' ({options['parent_class']})"
+    if cls is None:
+        return None, _unavailable(options, type_slug, journey_slug, f"{where} does not accept '{type_slug}' actions.")
+    if journey_slug and journey_slug not in [w["slug"] for w in cls["workflows"]]:
+        return None, _unavailable(options, type_slug, journey_slug,
+                                  f"'{type_slug}' actions have no '{journey_slug}' workflow under {where}.")
+    return options, None
+
+
+def _choice(spec: dict) -> tuple:
+    """(class, workflow) the caller asked for, either may be None."""
+    out = []
+    for key in ("type_slug", "journey_slug"):
+        value = spec.get(key)
+        if value is not None and (not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", value)):
+            raise ValueError(f"{key} must be a slug such as 'action' or 'publish-a-post'")
+        out.append(value)
+    if out[1] and not out[0]:
+        out[0] = "action"  # a workflow without a class means the plain action class
+    return tuple(out)
+
+
+def _differs(existing: dict, type_slug, journey_slug) -> bool:
+    return bool((type_slug and existing.get("type_slug") not in (None, type_slug))
+                or (journey_slug and existing.get("journey_slug") not in (None, journey_slug)))
 
 
 def _steps(action_id: int, spec: dict, existing=None) -> list:
@@ -301,6 +379,11 @@ def _duplicate(token: str, cfg: dict, existing: dict, spec: dict) -> dict:
                 or existing.get("step_slug") in FINISHED_STEPS)
     out = {"status": "duplicate", "action_id": existing.get("id"), "url": existing.get("url"),
            "step_slug": existing.get("step_slug"), "finished": finished, "completed": []}
+    if existing.get("type_slug") or existing.get("journey_slug"):
+        out.update(type_slug=existing.get("type_slug"), journey_slug=existing.get("journey_slug"))
+    if _differs(existing, *_choice(spec)):
+        # Never convert someone's existing action: say so and let the user decide.
+        out["requested_differs"] = True
     if finished or existing.get("id") is None:
         return out
     completed, failure = _apply(token, cfg, existing["id"], _steps(existing["id"], spec, existing))
@@ -319,13 +402,23 @@ def capture(token: str, cfg: dict, spec: dict) -> dict:
     if owner is not None and (not isinstance(owner, int) or isinstance(owner, bool)):
         raise ValueError("responsible_person_id must be an integer Person id")
     parent = spec.get("parent_id") or cfg["inbox_quest_id"]
+    type_slug, journey_slug = _choice(spec)
+    if type_slug:
+        _, refused = _check_choice(token, parent, type_slug, journey_slug)
+        if refused:
+            return refused
+        if spec.get("dry_run"):
+            return {"status": "preview", "parent_id": parent, "name": name, "class": type_slug,
+                    "workflow": journey_slug, "due": spec.get("due")}
     if spec.get("source_link") and not spec.get("allow_duplicate"):
         # In every quest, not only `parent`: the action may have moved out of the Inbox since.
         same = _items(call("/actions?finished=all&responsible=any&" + _filter("source_link", spec["source_link"]),
                            token))
         if same:
             return _duplicate(token, cfg, same[0], spec)
-    body = {"parent_id": parent, "type_slug": "action", "name": name}
+    body = {"parent_id": parent, "type_slug": type_slug or "action", "name": name}
+    if journey_slug:
+        body["journey_slug"] = journey_slug
     if spec.get("description_html"):
         body["description_html"] = spec["description_html"]
     if owner is not None and owner != cfg.get("person_id"):
@@ -345,10 +438,24 @@ def capture(token: str, cfg: dict, spec: dict) -> dict:
         return _duplicate(token, cfg, existing, spec)
     action_id = created["id"]
     url = f"{APP}/{created['slug']}/about/" if created.get("slug") else None
+    chosen = {}
+    if type_slug:
+        # Read back what METIS actually made, so a silent fallback to the default workflow shows.
+        actual_class = created.get("type") or created.get("type_slug")
+        actual_flow = (created.get("lifecycle") or {}).get("journey_slug")
+        if actual_class is None or actual_flow is None:
+            again = _holon_as_action(token, action_id)
+            actual_class, actual_flow = again["type_slug"], again["journey_slug"]
+        chosen = {"class": actual_class, "workflow": actual_flow}
     completed, failure = _apply(token, cfg, action_id, _steps(action_id, spec))
     if failure:
-        return {"status": "partial", "action_id": action_id, "url": url, "completed": completed, **failure}
-    return {"status": "created", "action_id": action_id, "url": url}
+        return {"status": "partial", "action_id": action_id, "url": url, "completed": completed, **chosen, **failure}
+    if type_slug and (chosen["class"] != type_slug or (journey_slug and chosen["workflow"] != journey_slug)):
+        return {"status": "partial", "action_id": action_id, "url": url, "completed": completed, **chosen,
+                "failed_step": "verify",
+                "error": f"asked for {type_slug}/{journey_slug or 'default'}, METIS made "
+                         f"{chosen['class']}/{chosen['workflow']}"}
+    return {"status": "created", "action_id": action_id, "url": url, **chosen}
 
 
 def record(token: str, action_id: int, outcome: str, note: str, due=None) -> dict:
