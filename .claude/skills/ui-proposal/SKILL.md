@@ -113,9 +113,8 @@ After the solutions, offer a visual mockup. If the user wants one:
 ## 5. Wait for the user to be happy
 
 Ask whether they want changes or are ready to file. When they say file it,
-confirm in one line: the repo, the title, and who it is assigned to. Ask who
-to assign if they haven't said. Victor is `vvorski`. Check the name against
-the assignee list (step 6); never guess an `@`-mention.
+confirm the repo, title, and verified GitHub assignee in one line. Ask who to
+assign if they haven't said. Resolve the assignee using step 6 before filing.
 
 ## 6. File the issue
 
@@ -147,7 +146,13 @@ the browser. Wait for them to say it's done, then re-run `gh auth status`.
 ### Create it
 
 - Repo: `Vorski-Imagineering/METIS-pub` (its README says METIS issues go there).
-- Check the assignee exists: `gh api repos/Vorski-Imagineering/METIS-pub/assignees --jq '.[].login'`.
+- For “assign it to me,” use the signed-in GitHub login from
+  `gh api --hostname github.com user --jq '.login'`. For a person named without a
+  GitHub handle, follow the [private people lookup](../../../settings/README.md#finding-a-person)
+  first. If you still lack a confirmed GitHub handle, ask for it.
+- Verify the login is assignable with
+  `gh api --hostname github.com repos/Vorski-Imagineering/METIS-pub/assignees --paginate --jq '.[].login'`.
+  If the login is missing from the list, ask for an eligible assignee.
 - Write the body to a file in the scratchpad and pass `--body-file`. Never put
   it in a command-line argument.
 - **GitHub rejects `.html` attachments**, so embed the mockup in the body:
@@ -219,4 +224,4 @@ Save it as `<name>.html` and open it in a browser.
 | "I'll attach the .html file" | GitHub refuses it. Embed it in `<details>` or use a gist. |
 | Stating how the backend works from a guess | Check `docs-pub/`; otherwise mark it as an assumption to confirm. |
 | Mockup with made-up counts or names | Use `[PLACEHOLDERS]` instead. |
-| `@victor` in the body | Assign the issue to `vvorski` instead of `@`-mentioning a guessed username. |
+| An assignee named in the issue body | Use the verified login with `--assignee`. |
