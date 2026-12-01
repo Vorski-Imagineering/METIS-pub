@@ -11,6 +11,11 @@ Read with the main `metis` skill. Notes for finding and listing records.
   Count people once per group, report overlap separately, and describe the counts as
   the saved roster, since the originating journeys and steps can change.
 
+- **Contact coverage:** Read `GET /people/{id}` and check the values in `contact` before
+  counting available channels. A field can hold a value of the wrong type, for example
+  a shared email address in `phone`. Count usable numbers for phone coverage and flag
+  misplaced values without changing the source record during a lookup.
+
 - **Finding a person by first name:** check the user's name lookup first, then search. See
   [Finding a person](../../../../settings/README.md#finding-a-person).
 
