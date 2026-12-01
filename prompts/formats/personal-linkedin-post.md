@@ -24,5 +24,5 @@ For a partnership, say why the work matters to the author and what the partners 
 
 Cut qualifiers that only soften a point. Preserve qualifiers that describe the facts. For example, “I’m maybe going to look into hosting a Salon” can become “I’m considering hosting a Salon.”
 
-Use provided links and mentions. Put any essential gaps after the post as short questions, outside the copy the user can paste.
+Use provided mentions. Include URLs as plain text in the post so they survive copy and paste into LinkedIn. Place each organisation’s LinkedIn URL on its own line below its description when there is one. Avoid Markdown link syntax in the post. Put any essential gaps after the post as short questions, outside the copy the user can paste.
 ```

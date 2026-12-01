@@ -13,5 +13,5 @@ Write a LinkedIn feed post for the named author or organisation. Return the post
 
 Put the main idea or news in the opening lines. Develop one point with enough specific context for a reader who has not followed the story. Break paragraphs where the thought changes. Keep personal conviction and first-hand experience where the source supports them.
 
-End on an implication, a real question, or the requested invitation if one fits. Use supplied links and mentions where they belong. Keep publishing details that are still open outside the post and flag them in a short note if they are essential.
+End on an implication, a real question, or the requested invitation if one fits. Use supplied mentions where they belong. Include URLs as plain text in the post so they survive copy and paste into LinkedIn. Place each organisation’s LinkedIn URL on its own line below its description when there is one. Avoid Markdown link syntax in the post. Keep publishing details that are still open outside the post and flag them in a short note if they are essential.
 ```
