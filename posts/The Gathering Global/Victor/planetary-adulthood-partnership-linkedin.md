@@ -10,7 +10,7 @@ We have extraordinary wisdom as individuals and in our organisations. Yet as a s
 
 Our first step is to invite you to the Planetary Adulthood Conference and to host Planetary Adulthood Salons this month.
 
-Gaia Evolution Foundation is developing this work through the Planetary Adulthood Conference and the Salons, two ways to bring people into the same inquiry.
+Gaia Evolution Foundation brings together people working in education, technology, regeneration and governance around a shared question. How can humanity learn to use its planetary power wisely? Through the Planetary Adulthood Fellowship, participants develop their own projects, test ideas with peers and find collaborators across fields.
 
 https://www.linkedin.com/company/gaiaevolve/
 
