@@ -2,6 +2,15 @@
 
 Read with the main `metis` skill. Notes for finding and listing records.
 
+- **Counting groups in a shared Outreach list:** Follow the list link in the action or
+  mission and resolve the slug with `GET /holons/by-slug/{slug}`. Page through the list
+  holon's `/memberships` and count unique Person IDs. When groups are recorded in the
+  candidate intake notes, cross-check `GET /holons/{id}/notes` with each listed Person's
+  `/notes` to identify who belongs to each group. The holon note feed caps at 200 with
+  no offset, so older candidate notes may only be reachable from the Person feeds.
+  Count people once per group, report overlap separately, and describe the counts as
+  the saved roster, since the originating journeys and steps can change.
+
 - **Finding a person by first name:** check the user's name lookup first, then search. See
   [Finding a person](../../../../settings/README.md#finding-a-person).
 
