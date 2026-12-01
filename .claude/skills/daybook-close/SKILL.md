@@ -21,6 +21,13 @@ Read `../daybook-setup/references/rules.md` first.
      line on what happens next (tomorrow, a date, or drop).
    - **At risk:** items in `planned_not_done` with `commitment: true` (`promised_to` names the
      people), and every item in `chase_due` (`waiting_on` names who to chase).
+   - **Time ledger.** For every done item, planned and unplanned, show the minutes it took
+     (`log/<date>.jsonl`: `finished` with `actual_min`, a `time_estimated` figure marked `~`)
+     next to its estimate, and say plainly which have no time recorded. Then compare the sum with
+     `activity.working_min`: the gap is work that no action accounts for (tool building,
+     conversations, work with no METIS action). Name that gap, and offer to capture or log the
+     big pieces. Planned and unplanned work get the same ledger, so the day shows how much
+     time went to what the plan didn't expect.
    Report `outreach_error` if present. For a carried-over Outreach entry, show its queue
    status if available. If it is missing from current open work, check the queue before
    proposing a new date.
