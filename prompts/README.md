@@ -9,6 +9,7 @@ Use the `write` skill to choose a prompt, talk through your ideas, and get a dra
 | [Article](formats/article.md) | Develop an argument, story, or announcement for a website, publication, or long-form LinkedIn article. |
 | [LinkedIn post](formats/linkedin-post.md) | Write for the feed from a named author or organisation. |
 | [Personal LinkedIn post](formats/personal-linkedin-post.md) | Develop one idea from an author's point of view in a feed post with the depth of a short article. |
+| [Personal LinkedIn invitation](formats/personal-linkedin-invitation.md) | Invite one person to attend, host, or take part via a LinkedIn direct message. |
 | [Email invitation](formats/email-invitation.md) | Invite someone to attend, host, or take part, with a clear next step. |
 | [YouTube description](formats/youtube-description.md) | Describe a recorded conversation or talk using the transcript and verified details. |
 | [METIS UI issue](formats/metis-ui-issue.md) | Draft a GitHub issue for a confusing screen, bug, or missing capability. |
