@@ -47,7 +47,7 @@ Never open `.env` or print credentials. The CLI logs in itself.
   `holon` key (`response["holon"]["id"]`), not at the top level. Print the whole response
   before parsing it. A 409 `conflict` means it already exists: its `existing_holon_ids` is the
   record to use. Never read an empty parse as "it failed" and retry blindly.
-- **Finding a person:** check the name lookup first (`AGENTS.md` → Finding a person), then
+- **Finding a person:** check the name lookup first ([Finding a person](../../../../settings/README.md#finding-a-person)), then
   search METIS. Add each person the user confirms to it.
 - **People on a quest or mission:** the people it is for or done with are its collaborators.
   Link them with the `collaborators` command (`{"holon_id": 2336, "add": [640]}`), at the

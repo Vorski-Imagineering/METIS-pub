@@ -28,7 +28,7 @@ action linked to them anywhere.
 
 ## Linking a collaborator
 
-Find the person as `AGENTS.md` → Finding a person says (name lookup first). Then:
+Use the [person lookup](../../../settings/README.md#finding-a-person) first. Then:
 
 ```bash
 python3 automation/daybook/daybook.py collaborators <<'JSON'

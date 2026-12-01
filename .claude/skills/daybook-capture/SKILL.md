@@ -30,7 +30,7 @@ Read `../daybook-setup/references/rules.md` first.
      supports it; an organisation may reject actions as direct children. If none is clearly
      appropriate, ask where to put the action.
    - the people: from the name lookup first, else `GET /search?q=<name>&types=person` (see
-     `AGENTS.md` → Finding a person), each with a step.
+     [Finding a person](../../../settings/README.md#finding-a-person)), each with a step.
    - `commitment`, if the user promised it to someone, with `promised_to` naming them. It is
      kept in the private `commitments.md`, not in METIS, because it is the user's own marker.
      Also link the person at `promised-to-them`.

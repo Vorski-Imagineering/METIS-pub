@@ -5,7 +5,8 @@ description: >
   (holon/person/journey/space/step classes): renaming a class or its plural label, changing
   its icon or description, offering or removing journeys on a class, creating a new class or
   subclass, editing a class's config (info_field_groups / additional fields, detail_sections,
-  views, link_fields, allowed child classes), or "why does every <class> show/lack X".
+  views, link_fields, allowed child classes), or investigating why every record of a class
+  shows or omits a field.
   Trigger on: "manage classes", "add a field to the camp class", "offer journey X on class Y",
   "create a subclass for ...", "change the class icon", "edit class config".
 ---
@@ -36,7 +37,7 @@ Add a row and a new `references/<area>.md` as further admin areas are covered.
 ## Rules for every admin change
 
 0. **Show the user app pages, not the Django admin.** Point people to the journey or class page
-   in the app (`AGENTS.md` → Showing a METIS page). The admin is staff-only: use it yourself only
+   using the [shared app links](../../../automation/metis/agent-reference.md#app-links). The admin is staff-only: use it yourself only
    for a change the app and API can't make.
 
 1. **Read before you write.** Capture the current value (label, selected journeys, or the full

@@ -13,7 +13,7 @@ Turn what the user tells you into a METIS tree (organisation, quest, mission, ac
 live Markdown file, agree it one part at a time, and write it to METIS only on their yes.
 
 Read `.claude/skills/daybook-setup/references/rules.md` → Modelling for how actions, people,
-dates, commitments and the Inbox work. Find people as `AGENTS.md` → Finding a person says.
+dates, commitments and the Inbox work. Follow [Finding a person](../../../settings/README.md#finding-a-person).
 
 ## The workshop: three steps
 

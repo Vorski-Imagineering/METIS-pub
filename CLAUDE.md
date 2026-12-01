@@ -7,9 +7,7 @@
 A `SessionStart` hook (in `.claude/settings.json`) runs `scripts/session-start.py`. It shows the
 user a "THE GATHERING" banner, a short welcome with one skill picked at random from the repo
 (two-line description), and the git sync status, and puts the same into your context. It does not
-load the METIS worklist. If `origin/main` has new commits, the context also says so. When you see
-that notice, tell the user updates are available and ask whether to pull them before doing other
-work — wait for their answer.
+load the METIS worklist. If `origin/main` has new commits, the context also says so.
 
 Some apps (e.g. the desktop app) run the hook but don't display its `systemMessage`, so the user
 never sees the banner. `/metis-start` prints the METIS worklist report on demand
@@ -24,40 +22,14 @@ creating one with the `write-a-prompt` skill.
 
 ## Skill learning process
 
-After executing any skill, evaluate whether it worked well. If a skill produced errors, required workarounds, gave incomplete results, or needed clarification mid-execution, **always update it before ending the conversation**:
-
-1. Identify what went wrong or could be clearer (missing context, wrong assumptions, broken steps, edge cases not handled)
-2. Invoke the `superpowers:writing-skills` skill to update the affected skill with the fix
-3. Briefly tell the user what was improved
-
-This applies to all skills — built-in superpowers skills, project skills (like `metis`, `message-person`), and any others. The goal is that each execution makes the next one smoother.
+Use `superpowers:writing-skills` when applying the shared skill-improvement rule in Claude Code.
 
 ## Browser automation
 
 ### Google Docs, Drive, Calendar and Sheets: connector first
 
-For anything in Google Docs, Drive, Calendar or Sheets (`docs.google.com`, `drive.google.com`,
-`calendar.google.com`), use the Google connector, not the browser:
-
-1. **Check for the connector first.** Look for its tools (ToolSearch "drive", "calendar",
-   "sheets", "docs"; the Google Workspace skill lists what each one can do). If it is there, use it
-   for reading and for changing the file. Docs draw their text on a canvas, so the browser
-   cannot read them anyway.
-2. **If the connector is not available, ask the user once:** "Would you like to connect the
-   Google connector?" Don't open the browser first, and don't ask about the browser.
-3. **Use Chrome only if the user refuses the connector,** or if the connector has no tool for
-   the one thing needed (for example adding a comment to a Doc): then say so in a line and use
-   the browser for that step only.
-
-Never fetch or scrape these pages with `WebFetch` or `WebSearch`.
-
-### LinkedIn: Chrome connector
-
-Always use the Chrome connector (`mcp__claude-in-chrome__*` tools) for `linkedin.com`: any
-LinkedIn page (search, connections, messaging, profiles, invitations). Never attempt to fetch or
-scrape these pages with `WebFetch` or `WebSearch`. Always navigate to them in the live browser via
-`mcp__claude-in-chrome__navigate` and interact using `mcp__claude-in-chrome__javascript_tool`,
-`mcp__claude-in-chrome__read_page`, etc.
+Use ToolSearch for "drive", "calendar", "sheets" or "docs" to find the connector tools called
+for by the shared rule. Keep these pages out of `WebFetch` and `WebSearch`.
 
 ### Getting more than 1000 characters out of a page
 
@@ -94,10 +66,3 @@ Two further guards replace a `javascript_tool` return value **wholesale**, not t
 returning cookies or query strings yields `[BLOCKED: Cookie/query string data]`, and a long
 run of repeated characters yields `[BLOCKED: Base64 encoded data]`. Always `.split('?')[0]` a
 URL before returning it.
-
-## Catchphrase
-
-When somebody says "make it so", respond with "Aye aye, captain."
-It also means: proceed with high independence and confidence. Take the plan as approved, make
-the reasonable calls yourself and carry it through without stopping to ask for confirmation on
-routine decisions.

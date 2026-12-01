@@ -1,25 +1,18 @@
 ---
 name: linkedin-automation
 description: >
-  LinkedIn automation workflows for accepting connection invitations, messaging connections,
-  listing pending invites, extracting people search results to a Google Sheet or a JSON file,
-  and sending connection requests from a Google Sheet. Use this skill whenever the user wants
-  to do anything with LinkedIn — accepting invites, bulk accepting, messaging connections,
-  checking pending invitations, scraping search results to a spreadsheet, capturing a filtered
-  people search by keyword/location/degree, enriching a profile with its full About text and
-  recent activity, or sending outreach connection requests from a spreadsheet.
-  Trigger on phrases like: "accept LinkedIn invites", "message my connections", "check my pending invitations",
-  "how many invites do I have", "save LinkedIn search results", "bulk accept", "send connection requests
-  from my sheet", "connect with people in the spreadsheet", "search LinkedIn for people in
-  <place>", "find my connections in <place>", "capture this LinkedIn search", "enrich this
-  profile", "get their About / bio / recent post", or any request involving LinkedIn
-  connection management or outreach automation.
+  Use for LinkedIn connection and outreach workflows. Check or accept pending invitations,
+  message connections, send connection requests from a Google Sheet, capture people search
+  results to a Google Sheet or JSON, enrich a profile, or read recent posts. Examples include
+  "check my pending invitations", "message my connections", "find my connections in Portugal",
+  "save this LinkedIn search", and "get their About and recent posts".
 ---
 
 # LinkedIn Automation
 
 This skill automates LinkedIn connection management and outreach using the Chrome browser connector.
-All workflows require the Chrome extension to be active with a LinkedIn session open.
+Use a signed-in LinkedIn session. Claude Code uses the Chrome extension. In Codex, follow the
+connector instructions in the pacing section.
 
 ## Workspace paths
 
@@ -54,6 +47,15 @@ and the throttled response is silent: it returns HTTP 200 with the right name, h
 location, and simply omits About, follower counts, company and school. A fast run therefore
 *looks* successful while writing empty fields for most people. Pacing is what keeps the data
 honest, not just what keeps the account safe.
+
+Use the live Chrome connector for the current client. In Claude Code, use
+`mcp__claude-in-chrome__*`. In Codex, use `mcp__cua_repl` and the [Codex adapter](../../../automation/metis/organisation-profile/README.md#browser-research-in-each-client).
+
+Apply the workflow's pacing during live testing and debugging. Pace every profile revisit and
+page transition, combine selector checks into a single visit, and count each scroll-hydration
+round toward the burst limit. A profile visit can notify the person. Before bulk enrichment,
+state how many profiles will be visited and that visits are visible. Use small batches and
+save results incrementally so the run can resume.
 
 ### The delay function
 

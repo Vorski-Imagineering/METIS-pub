@@ -32,7 +32,7 @@ Read the relevant command file in `.claude/commands/` before starting work.
   which documents the separate `/api/` surface (agents, chat, webhooks) and has no mention of
   holons/people/memberships at all. Three similarly-named files, only one has what you need — always
   read `v1-PLAYBOOK.md` for `/api/v1/` questions.
-- **Live schema** (public, no login): `https://app.the-gathering.earth/api/v1/openapi.json`
+- **App links and API capability checks**: [shared METIS reference](../../../automation/metis/agent-reference.md), including the live schema.
 - **Configuration, not data** (classes: labels, journeys on a class, config/info-field
   schemas, new classes): use the `metis-admin` skill. That work is done in the browser, and
   the API can't change it.
@@ -60,9 +60,6 @@ that apply to *every* METIS call belong in this file.
   with one initial Membership + note), `POST /holons` (a holon of **any** class under a parent, or a top-level Organisation; ask `GET /holons/{parent}/creatable` first),
   `POST /camps` (a Camp under a gathering) and `POST /experiences` (an Experience holon, but
   only as a child of an existing Camp/Gathering). See `v1-PLAYBOOK.md` for the per-kind id semantics.
-- **The live schema can change mid-session.** It's the authoritative source, not the docs in
-  this repo — if a field the docs describe (e.g. `journeys` on a class) seems to be missing,
-  re-fetch `/api/v1/openapi.json` before concluding it doesn't exist.
 - **`info_fields` are per-class admin config, not API schema.** They're set on each class in
   admin and change without a deploy, so neither the docs nor `openapi.json` list them — read
   the full `config.info_field_groups` of every relevant class from `GET /api/v1/classes`

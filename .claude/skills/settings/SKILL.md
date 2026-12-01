@@ -17,7 +17,7 @@ preference in `.env` (that file is for secrets).
 | File | Holds | How to use it |
 |---|---|---|
 | `settings/my_preferences.md` | the user's choices, one `- Setting name: value` line each | `python3 scripts/settings.py get\|set\|list` |
-| `settings/people.md` | name lookup: what the user says → one METIS person | see `AGENTS.md` → Finding a person |
+| `settings/people.md` | name lookup: what the user says → one METIS person | [Finding a person](../../../settings/README.md#finding-a-person) |
 
 Casual users don't know these files exist. Talk about "your preferences", not files, paths
 or `.env`.
@@ -44,21 +44,10 @@ not set), asks the question once, stores the answer with `set`, and carries on.
   then read it back with `get` and tell them the new value. Keep the value exactly as given.
 - **"Forget my …" / "clear …"** Remove that line from `settings/my_preferences.md` with Edit
   and say it will be asked again next time.
-- **People and names** (`settings/people.md`: one row per person, columns `I say`, `Also
-  called`, `METIS person`, `id`, `Notes`). The user dictates by voice, so names arrive garbled.
-  - **"Show my people":** list them as short lines: the name they say, who that is in METIS,
-    and the nicknames.
-  - **A correction** ("Wasei, I mean Wasay", "call Samuel Sam", "Sam is also Sammy"): add the
-    spelling, short name or nickname to that row's **Also called**, comma separated. Check it
-    isn't already on another row; if it is, ask which person it is.
-  - **A confirmed person** ("Sam is Samuel Okafor, id 4210"; a confirmed LinkedIn URL or email
-    counts): add a row, find the id with the METIS skill if the user doesn't give it, and ask
-    if more than one record could fit. Create the file with the header row if it is missing.
-  - **Remove or merge** ("Sam is the same as Samuel"): edit the rows and say what changed.
-  - Edit with Edit or Write, then say what you changed in one line. Keep notes factual (who they
-    are, which record, known duplicates), never judgements about the person.
-  - Lookups themselves (match a name against `I say` and `Also called`, ignoring case and
-    near-spellings, before searching METIS) are described in `AGENTS.md` → Finding a person.
+- **People and names:** follow [Finding a person](../../../settings/README.md#finding-a-person)
+  for lookups, corrections and confirmed identities.
+  - **"Show my people":** list the names the user says, who they are in METIS, and their nicknames.
+  - **Remove or merge:** edit the rows and say what changed.
 - **A setting that isn't in the table.** Ask what it is for; if it's a real, lasting
   preference, store it with `set` and add a row to the table above. If it's a secret, tell
   them it belongs in `.env` and offer to put it there, never in the preferences file.

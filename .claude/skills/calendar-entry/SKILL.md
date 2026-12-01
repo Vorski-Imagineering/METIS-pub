@@ -48,7 +48,7 @@ Calendar (see `CLAUDE.md` → Browser automation).
 
 ## 3. Work out the event
 
-- **Who.** Find each person with the name lookup first (`AGENTS.md` → Finding a person); the
+- **Who.** Find each person with the name lookup first ([Finding a person](../../../settings/README.md#finding-a-person)); the
   email comes from METIS (`GET /people/{id}`) or the lookup notes. If there is no email, ask.
   The user dictates by voice, so a garbled name is a name to match, not a new person.
 - **When.** Take the time in the user's own words ("tomorrow, my 7 a.m."). Pass local time
