@@ -7,11 +7,13 @@ The gathering is part of a meta-movement to bring together the many movements in
 Planetary Adulthood asks: What would it take for humanity to act, at the scale of the whole planet, as a mature steward of its home?
 
 We have extraordinary wisdom as individuals and in our organisations. Yet as a species we still make decisions that damage the home we depend on. I find this framing useful because it gives me a way to ask what “better” means. Are we getting better at taking responsibility together for the consequences of what we do?
+
 Our first step is to invite you to the Planetary Adulthood Conference and to host Planetary Adulthood Salons this month.
 
 Gaia Evolution Foundation is developing this work through the Planetary Adulthood Conference and the Salons, two ways to bring people into the same inquiry.
 
 https://www.linkedin.com/company/gaiaevolve/
+
 The Gathering brings together movements working for systems change. It starts locally and explores ways for people working in different fields to learn from each other and work together.
 
 https://www.linkedin.com/company/the-gathering-earth/
