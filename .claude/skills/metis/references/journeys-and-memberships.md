@@ -2,6 +2,11 @@
 
 Read with the main `metis` skill. Notes for creating journeys, offering them on holons, and placing or moving people.
 
+- **Excluding someone from an Outreach invitation roster:** On the `outreach-list-candidate`
+  journey, move that list membership to `excluded` via `POST /memberships/{id}/update`.
+  This preserves the intake notes and history. Filter out `excluded` memberships when
+  counting recipients. The list’s total membership count still includes them.
+
 - **Creating a journey: the API can't, the browser can.** `/api/v1/journeys` is read-only, so
   use the web journey editor via the Chrome connector. The agent's tab is normally
   `document.hidden`: typed text doesn't land, and htmx forms (Add Step) send nothing ("Transition
