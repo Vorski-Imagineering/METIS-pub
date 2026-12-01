@@ -13,6 +13,12 @@ python3 automation/daybook/daybook.py <command> [--date YYYY-MM-DD] [--minutes N
 JSON
 ```
 
+**On Windows,** if `python3` and `python` only print "Python was not found" (Microsoft Store
+stubs), use `py -3` in their place. Run POST calls with piped JSON from Git Bash, because a
+Windows PowerShell pipe can fail with "Pass a JSON object on stdin". In Git Bash, prefix
+`scripts/metis_api.py request` with `MSYS_NO_PATHCONV=1`, or the API path is rewritten into a
+Windows path.
+
 Every command prints one JSON object. Exit 2 means there is no Daybook config yet: run the
 `daybook-setup` skill. Exit 1 prints `{"error": ...}`: tell the user what failed in plain words.
 Never open `.env` or print credentials. The CLI logs in itself.

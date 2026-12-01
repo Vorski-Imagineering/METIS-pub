@@ -47,7 +47,7 @@ The gotchas are split by task so you only load what applies. Read the matching f
 | Task | Read |
 |---|---|
 | Finding/listing holons, people, relationships (paging, journey filter); step public flags; where a journey is used; "who's for outreach" counts; editing a person's contact details | `references/lookups.md` |
-| Creating or editing Organisations, Camps, Experiences; links, logos, cancelling, host orgs, descriptions | `references/holons.md` |
+| Creating or editing Organisations, Camps, Experiences; links, logos, cancelling, host orgs, descriptions; creating or assigning quests, missions and actions | `references/holons.md` |
 | Creating journeys, offering a journey on a holon, which class/journeys a new 2027 gathering gets, where a journey is offered, moving people between journeys, `journey_not_offered`, adding a person to two holons, class list in the web app | `references/journeys-and-memberships.md` |
 
 When you learn a new gotcha, add it to the matching reference file, not here. Only notes
@@ -100,3 +100,6 @@ that apply to *every* METIS call belong in this file.
   `T=$(… | python3 …)`. Pick the interpreter once at the top of the command and use `"$PY"` in
   every pipe: `PY=$(command -v py || command -v python3 || command -v python)`. Also set
   `PYTHONIOENCODING=utf-8`, or accented names print as `M�xico` in the cp1252 console.
+- **Git Bash mangles API paths.** In the Bash tool on Windows, `scripts/metis_api.py request GET '/people/6547'`
+  fails with "use an API-relative path" because MSYS rewrites `/people/…` into a Windows path
+  (paths with a `?` happen to survive). Set `export MSYS_NO_PATHCONV=1` first, or call from PowerShell.

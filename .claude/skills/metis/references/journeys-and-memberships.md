@@ -7,20 +7,35 @@ Read with the main `metis` skill. Notes for creating journeys, offering them on 
   This preserves the intake notes and history. Filter out `excluded` memberships when
   counting recipients. The list’s total membership count still includes them.
 
-- **Creating a journey: the API can't, the browser can.** `/api/v1/journeys` is read-only, so
-  use the web journey editor via the Chrome connector. The agent's tab is normally
+- **Creating a journey: the API can't, the browser can.** `/api/v1/journeys` is read-only
+  (write endpoints requested in METIS-pub#850; re-check the live schema), so use the web journey
+  editor in whichever browser this device is set to use. The agent's tab can be
   `document.hidden`: typed text doesn't land, and htmx forms (Add Step) send nothing ("Transition
   was aborted") yet clear the input, so it looks like it worked. Instead, drive it with
   `javascript_tool`:
-  1. `/journey/new/`: set `select` (class; Person = `5`), `input[name=name]`,
-     `input[name=slug]` (it isn't auto-filled from script), then `form.requestSubmit()`. This
-     is a plain POST and redirects to `/app/metis/journey/{pk}/`. **Note the pk**.
+  1. `/journey/new/?app={app_slug}` (e.g. `audax`; without `?app=` the form's hidden `app`
+     field is empty). The page's first form is the search box. In the second, set
+     `class_pk` (Person = `5`, Action = `69`), `name` and `slug` (it isn't auto-filled from
+     script), then `form.requestSubmit()`. This is a plain POST and redirects to
+     `/app/metis/journey/{pk}/`. **Note the pk**.
   2. Steps: `await fetch('/journey/{pk}/step/create/', {method:'POST', body: FormData{csrfmiddlewaretoken, title}, headers:{'X-CSRFToken':csrf,'HX-Request':'true'}})`,
      one at a time in order. The slug comes from the title (`Bought Ticket` → `bought-ticket`).
      New steps always go **last**.
   3. Reorder: POST `/journey/{pk}/step/reorder/` with FormData `step_ids[]` (the step PKs from
      `.step-row[data-step-id]`, in the new order) and an `X-CSRFToken` header. It returns 204.
   4. Verify with `GET /journeys/{slug}`. The editor page stays stale until reloaded.
+- **Marking a step Finished** (lists of open work leave it out): staff only, in Django admin at
+  `/admin/core/journeystep/{step_pk}/change/`, checkbox `flag_finished` (the step pk is in the
+  editor's `/journey-step/{pk}/…` links). Set an empty `config` to `{}` or the save is refused,
+  with a `200` and an `.errornote` in the page. Confirm in the step's `config_flags` from
+  `GET /journeys/{slug}`.
+- **Letting a type use a journey** (e.g. actions): on `/journey/{pk}/configuration/`,
+  "+ Add to a type" has two forms posting to `/journey/{pk}/uses/add/`: `way=runs_on` (the
+  holon's own stage, as for quests, missions and actions) and `way=offered` (people and links),
+  each with `class_pk`. This changes the choices on **every** holon of that type, so confirm
+  first. Verify an action journey with `GET /holons/{quest_id}/creatable`.
+- **Listing journeys:** `GET /journeys?limit=500` returns `422`; page with `limit=100` and
+  `offset`. List items carry `step_count`, not steps: read `GET /journeys/{slug}` for those.
 - **Offering a new person journey on one holon:** `POST /holons/{id}/update` with
   `journey_ids: [pk, …]` + `note` (global edit access). This is a **full replace of the
   directly assigned journeys**, so first list

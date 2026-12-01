@@ -36,6 +36,23 @@ sanitized rich-text HTML on both create and update; no new rich-text field is ne
 - **Host orgs of a camp:** relationship camp → org on `26-camp-lead`, step `active`, via
   `POST /holons/{camp_id}/relationships:bulk-add` (safe to re-run: an existing pair returns
   `already_present`).
+- **Quests, missions and actions:** create a mission with `POST /holons`
+  (`metis_class: mission`, `parent_id` the quest) and an action with `POST /actions`
+  (`parent_id` the quest or mission; text goes in `description_html`). Actions can't hold
+  child actions. To assign, move or date one, use `POST /holons/{id}/lifecycle/update` with a
+  required `note` plus `responsible_person_id`, `step_slug` or `follow_up_after`. Check who
+  may be assigned with `GET /holons/{id}/responsible-options`. Omitting
+  `responsible_person_id` on create assigns the caller.
+  - `POST /actions` takes `journey_slug` but no due date: set `follow_up_after` afterwards. The
+    journeys it accepts are listed by `GET /holons/{quest_id}/creatable`.
+  - To change an action's journey, send `journey_slug` **with** `step_slug` to
+    `lifecycle/update`. Rename with `name` on `POST /holons/{id}/update`.
+  - List them with `GET /holons?class=quest` (or `mission`, `action`); `metis_class=` returns
+    `400` there. The web page is `/overview/holon/{id}/`.
+  - **The API can't move one to another parent** (checked 2026-11-27, requested in
+    METIS-pub#851). In the web app, the action's side panel on the quest's Actions tab has
+    "In … ▾" (`POST /app/audax/holon/{id}/move/`, form field `to` = parent id, with the CSRF
+    token). It offered only the action's own quest and that quest's missions.
 - **METIS autolinks `word.Word` in descriptions** (e.g. "world.In" became a link to
   `http://world.In`). Put a space after sentence ends in text you send, and compare
   descriptions as text, not HTML, since METIS adds markup on save.

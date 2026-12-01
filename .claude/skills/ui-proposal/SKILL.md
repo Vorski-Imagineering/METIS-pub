@@ -57,7 +57,11 @@ Don't propose from the URL alone.
   then `computer` screenshot **and** `get_page_text` in one `browser_batch`.
   Scroll if the page is long. Close your tab when done.
 - If the user is not signed in, ask them to sign in in that tab; never enter
-  credentials.
+  credentials. When the user already gave a screenshot, you can skip the browser
+  and check the data behind it with the API instead (`py -3 scripts/metis_api.py
+  request GET "/holons?class=holon&parent=<id>&limit=50"` lists a quest's missions
+  and actions; the response's rows are under `items`). Say in the issue that you
+  checked the API.
 - For behaviour you can't see (what a setting does, where data goes), check
   `docs-pub/` first (`Grep`). If the docs don't say, write it as an assumption
   for the developer to confirm, never as fact.

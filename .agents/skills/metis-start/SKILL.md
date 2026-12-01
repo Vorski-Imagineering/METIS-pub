@@ -5,8 +5,9 @@ description: Show The Gathering startup report with Git sync status and the sign
 
 From the repository root, run `python3 scripts/session-start.py --markdown`.
 The report lists five rows per section by default. If the user supplies a positive
-row count or `all`, pass `--show N` or `--show all`. On Windows use `py -X utf8`
-if `python3` is unavailable. Read `automation/metis/README.md` for setup if the
+row count or `all`, pass `--show N` or `--show all`. On Windows, `python3` is often
+the Microsoft Store stub and `py` can fail inside the Codex sandbox: try
+`py -X utf8`, then `python -X utf8`, then the full path from `where.exe python`. Read `automation/metis/README.md` for setup if the
 report says credentials are missing.
 
 Return the report as Markdown so the tables and METIS links render. For a request
