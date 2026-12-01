@@ -40,6 +40,12 @@ Read the user's message and pick the right workflow:
 
 Read the appropriate command file before starting work.
 
+For one explicitly named recipient, use their confirmed LinkedIn profile URL when
+available. The message recipient picker can return several people with the same
+name. Open **Message** from the confirmed profile, verify the conversation header,
+send the user's text once, and check for the new outgoing message in the thread.
+The first-contact template and skip rules apply to the bulk connections workflow.
+
 ## Pacing — mandatory for every workflow
 
 **Never loop over people without a delay between them.** LinkedIn throttles fast automation,
