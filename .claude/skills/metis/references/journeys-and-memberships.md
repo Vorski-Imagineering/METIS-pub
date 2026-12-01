@@ -7,6 +7,10 @@ Read with the main `metis` skill. Notes for creating journeys, offering them on 
   This preserves the intake notes and history. Filter out `excluded` memberships when
   counting recipients. The list’s total membership count still includes them.
 
+- **Verifying an exact note on a membership:** `POST /memberships/{id}/update` adds
+  a `— via API` footer to the stored note. Ignore that footer when comparing the
+  note with the submitted text or checking for a prior successful write.
+
 - **Creating a journey: the API can't, the browser can.** `/api/v1/journeys` is read-only
   (write endpoints requested in METIS-pub#850; re-check the live schema), so use the web journey
   editor in whichever browser this device is set to use. The agent's tab can be
