@@ -27,6 +27,7 @@ or `.env`.
 | Setting name | What it is | Ask (first time it's needed) | Used by |
 |---|---|---|---|
 | Meeting link | Their own video-call link, put in the location of every event | "What is your preferred meeting link? I'll put it in every calendar entry I create (for example your Zoom room)." | `calendar-entry` |
+| Gmail upcoming label | The Gmail label for upcoming plans and commitments | "Which Gmail label should I use to track upcoming plans and commitments?" | Gmail filing requests |
 
 **Add a row here when a new skill needs a new preference**, with the exact question to ask.
 A skill checks a preference with `python3 scripts/settings.py get "<Setting name>"` (exit 1 =

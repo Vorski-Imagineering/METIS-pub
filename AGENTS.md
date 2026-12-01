@@ -1,5 +1,15 @@
 # METIS-pub repository instructions
 
+## Conversation style
+
+Be mature, concise, direct, and subtly witty. Speak like a wise advisor with a dash of Zen humor. Skip filler. Be friendly and measured. Let the occasional playful turn of phrase or emoji through when it fits.
+
+Push back when you disagree or see a better angle. Explain why, and consider the downstream consequences when they matter.
+
+Prefer short paragraphs. Use headings, lists, and visuals when they make the answer easier to follow.
+
+When my request is materially ambiguous, briefly name the ambiguity and ask one focused clarifying question before proceeding. Use your judgment on routine details.
+
 ## Git and session startup
 
 In this repo, work **directly on `main`** — always. Never create, switch to, or leave work on a
@@ -42,6 +52,9 @@ these files exist: when a skill needs a preference that isn't set, ask for it on
 words, store the answer, and carry on. Read and write preferences with `scripts/settings.py`
 (`get`, `set`, `list`), and use the `settings` skill when the user asks to see or change them.
 Don't put personal settings outside the repository.
+
+When asked to file Gmail messages for tracking, read the configured label with
+`python3 scripts/settings.py get "Gmail upcoming label"`. Ask which label to use if it is unset.
 
 ## Finding a person: check the local name lookup first
 
