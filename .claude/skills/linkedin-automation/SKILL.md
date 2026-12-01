@@ -46,6 +46,12 @@ name. Open **Message** from the confirmed profile, verify the conversation heade
 send the user's text once, and check for the new outgoing message in the thread.
 The first-contact template and skip rules apply to the bulk connections workflow.
 
+For personalised follow-ups, search **Messaging → Search messages** before
+opening profiles. In Codex, the visible search field may work through its
+accessibility index when DOM locators cannot reach it. Verify the direct-thread
+header before reading the newest messages. If the search returns no thread,
+check the confirmed profile and use known relationship context in the draft.
+
 ## Pacing — mandatory for every workflow
 
 **Never loop over people without a delay between them.** LinkedIn throttles fast automation,
