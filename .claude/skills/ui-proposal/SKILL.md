@@ -175,45 +175,17 @@ the browser. Wait for them to say it's done, then re-run `gh auth status`.
 
 ### Verify
 
-Read it back and check the title, assignee, body length and that the body ends
-with the mockup's `</html>`. In PowerShell, parse with `ConvertFrom-Json`.
+Read it back and check the title, assignee and body length. If the body embeds a
+mockup, check that it contains the complete HTML through `</html>`. If the body
+links to a gist, check that the link is present. In PowerShell, parse with `ConvertFrom-Json`.
 Don't use `--jq` with strings that contain `<` or quotes, because PowerShell
 quoting breaks them. Then give the user the issue link.
 
-## Issue body template
+## Draft the issue body
 
-For a missing capability ("I want it to work differently") use this order: **What we are
-trying to get done** → **What blocks us today** (what you checked, with the endpoint,
-page or class) → **How we would like it to work** (numbered) → **Open questions** (to
-confirm) → **Related issues** → **Mockup** (or "None"). Example: #959.
-
-For a confusing page use the template below, and put the goal first.
-
-```markdown
-## What we are trying to get done
-<the user's goal in plain words, with the real names involved>
-
-## Problem
-The <page name> page (`<path>`) is hard to understand for a regular user:
-1. **<problem>.** <one-line detail>
-…
-
-## Proposed layout (see mockup below)
-1. **<section>:** <what it shows, what it does>
-…
-Info box style: <one line>
-
-### Quick wins if a full redesign is too much
-- …
-
-## <Each follow-up question answered, as its own section>
-…*(Please confirm this matches current behaviour.)* where it's an assumption.
-
-## Mockup
-Standalone static HTML with no real data (placeholders are in `[BRACKETS]`).
-Save it as `<name>.html` and open it in a browser.
-<details>…</details>
-```
+Use the [METIS UI issue prompt](../../../prompts/formats/metis-ui-issue.md) with the user's goal,
+checked evidence, agreed changes, and any mockup or related issues. Follow the workflow above
+for review, filing, and verification.
 
 ## Red flags
 

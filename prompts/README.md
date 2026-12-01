@@ -11,6 +11,7 @@ Use the `write` skill to choose a prompt, talk through your ideas, and get a dra
 | [Personal LinkedIn post](formats/personal-linkedin-post.md) | Develop one idea from an author's point of view in a feed post with the depth of a short article. |
 | [Email invitation](formats/email-invitation.md) | Invite someone to attend, host, or take part, with a clear next step. |
 | [YouTube description](formats/youtube-description.md) | Describe a recorded conversation or talk using the transcript and verified details. |
+| [METIS UI issue](formats/metis-ui-issue.md) | Draft a GitHub issue for a confusing screen, bug, or missing capability. |
 | [Tighten weak and vague wording](tighten-weak-wording.md) | Review an article, post, or other draft for filler, imprecise language, and repetition while preserving the author's voice and meaning. |
 
 ## How to write a prompt
