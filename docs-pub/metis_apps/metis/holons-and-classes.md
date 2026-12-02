@@ -157,11 +157,11 @@ quest class, for example, has **Actions**, **Activity & comments**, **About** an
 **Connections**. A class with tabs shows only the sections its tabs list, one tab at a time, with the tab in the
 page's address (`?tab=about`), and its page leads with the holon's description (except on a
 tab that shows the description itself, such as About). Local gatherings, camps and
-organisations have **About** and **Invitations** tabs: Invitations lists the holon's sign-up
-pages and its asks, and clicking a sign-up page's name opens its settings in the side panel.
+organisations have no Invitations tab: their sign-up pages and asks are on **Settings**, and
+clicking a sign-up page's name opens its settings in the side panel.
 A class whose first tab is About opens on About; one whose first tab is something else (a
 quest) opens on its Overview. Someone offered only one tab — because they may not use the
-others, such as Invitations — sees one long page, as for a class without tabs. Tabs are set in
+others — sees one long page, as for a class without tabs. Tabs are set in
 the class's configuration (`tabs`, staff only) and pass down to subclasses like every other
 setting. A page whose sections include **Activity & comments** shows its feed and comment box
 there, and has no feed column beside the page. Every class without tabs keeps one long page.
@@ -183,8 +183,7 @@ Each holon has two pages. Its **view** is what the holon *is*: description, link
 events, and so on. Its **configuration** is what drives it and what has happened to it:
 **Access** (who holds which capability, and the journey step that grants it),
 **where this appears** on the public site,
-**Journeys**, **Telegram** and **Import CSV** (and, for a class without an Invitations tab,
-invitation **Pages** and **Asks**). The class decides
+**Journeys**, **Telegram** and **Import CSV** (and invitation **Pages** and **Asks**). The class decides
 which sections go on which page, the same way it decides which sections appear at all; the
 resolved lists are read in Settings → Classes (staff only).
 

@@ -1,7 +1,7 @@
 # The agent on every page
 
 Every page you see while signed in sits in a dark frame, and your space's agent sits in
-the frame's bottom-left corner, on the dark band under the page: METIS on The
+the frame's bottom-left corner, which the page curves around: METIS on The
 Gathering's pages, in a dark-green hexagon, and CoCo on Coherence's, in an
 orange-and-purple ring. Click it, ask a question in text, and read the answer without
 leaving the page you are on.
@@ -9,7 +9,7 @@ leaving the page you are on.
 ## Asking
 
 - **Open it** with a click, or press <kbd>/</kbd> anywhere outside a text box. A card
-  opens above the bottom band with the cursor in its box. The line under the agent's name says
+  opens above the agent's corner with the cursor in its box. The line under the agent's name says
   which place it is looking at: the place of the page you are on.
 - **Ask** by typing and pressing <kbd>Enter</kbd>. While the agent is thinking its picture
   moves and "Thinking" shows with three dots; the answer then appears as a bubble. One
@@ -27,8 +27,8 @@ bar.
 
 ## Asking from the search box
 
-Beside the agent, the bottom band has one box: "Search, or ask METIS…" (or your space's
-agent's name). Type two letters or more and the suggestions open above it: people first,
+At the left of the top bar is one box: "Search, or ask METIS…" (or your space's
+agent's name). Type two letters or more and the suggestions open below it: people first,
 then "Search everything", and last "Ask METIS: “…”" with what you typed. Choose that row
 (click it, or move to it with the arrow keys and press <kbd>Enter</kbd>) and the agent's
 card opens with your question already sent.
@@ -55,7 +55,7 @@ its conversation.
 ## Where it sits
 
 The agent stays in its corner: it cannot be dragged or hidden at an edge. It sits wholly on the
-dark band, so it never covers a row of the page. On a phone it is at the left end of the
+dark of its corner, so it never covers a row of the page: the end of a page stops above it. On a phone it is at the left end of the
 one dark bar along the bottom of the screen.
 
 ## Which agent a space shows

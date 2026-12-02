@@ -5,6 +5,15 @@ read *that* surface's playbook. Nothing below duplicates a request/response shap
 auth rule, or limit; those live exactly once, in the linked playbook and the live
 OpenAPI schema.
 
+## Start here for agents
+
+First call: `GET /api/v1/auth/whoami` with a bearer token (from a METIS-pub checkout,
+`python3 scripts/metis_api.py request GET /auth/whoami`). Then follow
+[`v1-PLAYBOOK.md`](v1-PLAYBOOK.md#start-here-for-agents): it maps requests such as "what's
+waiting on me?" to calls, and its list
+[Done in the screen, not the API](v1-PLAYBOOK.md#done-in-the-screen-not-the-api) names the
+jobs that have no endpoint.
+
 ## Which surface you want
 
 **`/api/v1/` is the METIS API** — the open surface for external systems that want to

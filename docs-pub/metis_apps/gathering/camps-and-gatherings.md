@@ -142,7 +142,8 @@ is never shown on the public page itself.
 ## List and kanban views
 
 Both **Camps** and **Gatherings** offer a list view and a **kanban** view, scoped to your
-Focus:
+Focus. In any place, the **Camps** tab shows the camps as **cards** grouped by stage (the
+furthest stage first); **All › Camps**, the list of every camp, stays a table:
 
 - The **list** has column controls (Links, Journey, Responsible, Follow Up, Info) and
   filters; applied filters live in the URL so the view is bookmarkable and shareable.

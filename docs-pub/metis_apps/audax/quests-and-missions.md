@@ -59,13 +59,19 @@ are overdue. Each card shows, top to bottom:
 - the quest's name (cut short with "…" when long) and its stage;
 - a progress bar and "<n> of <m> done", counting the actions of the quest and
   of its missions;
-- one line per mission, with its own thin bar and "<done>/<total>";
-- "<n> overdue" in red when any action is past its due date, and "Nothing
-  moved in <n> days" when nothing has happened in the quest for more than 14
-  days;
+- under **Missions**, one line per mission, with its own thin bar and
+  "<done>/<total>";
+- under **Actions**, one row per action directly in the quest, with its due
+  date (in red when past): open ones first, finished ones struck through.
+  Click a row to open the action in the side panel. A card shows at most five
+  rows, missions first, then "+ <n> more", which opens the quest;
+- **No actions yet** on a quest with nothing in it, with **+ Add action** when
+  you may add one;
+- "<n> overdue" in red when any action is past its due date, and "No updates
+  in <n> days" when nothing has happened in the quest for more than 14 days;
 - **Next due**: the open action due first (in red when it is past), and who
   has it, or "Nothing due";
-- the team's faces with **Team of <n>**, and when the quest last moved: the
+- the team's faces with **Team of <n>**, and when the quest was last updated: the
   newest stage move, change or comment on the quest, its missions or their
   actions.
 

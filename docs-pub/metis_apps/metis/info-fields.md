@@ -15,7 +15,9 @@ Two parts, set in two places:
   how class configuration and inheritance work.
 - The **values** are filled in per holon, on that holon's page in the CRM.
 
-Configuring the schema is admin-only. Because the schema lives on the *class*, it applies
+The schema is configured in Django admin. Staff may also add a field through the open API
+(`POST /api/v1/classes/{object_kind}/{slug}/info-fields`), which only adds: changing or
+removing a field stays in admin. Because the schema lives on the *class*, it applies
 to every holon of that class. Where different contexts need different fields (for example,
 each event's camps needing their own fields), that's done by giving each context its own
 subclass with its own schema — you don't edit fields on individual holons.

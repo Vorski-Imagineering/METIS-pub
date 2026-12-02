@@ -15,6 +15,128 @@ and error shapes. See [`PLAYBOOK.md`](PLAYBOOK.md) for `/api/`, and
 
 ---
 
+## Start here for agents
+
+An agent that has to answer a request such as "what is waiting on me?" starts here.
+
+**First call.** Set up credentials as in [Authentication](#authentication), then ask who
+you are with `GET /api/v1/auth/whoami`. From a METIS-pub checkout:
+
+```bash
+python3 scripts/metis_api.py request GET /auth/whoami
+```
+
+The answer holds your Person `id`, which the worklists below need. The schema at
+`/api/v1/openapi.json` needs no login; every data call needs the bearer token, and
+a call without one is a `401`.
+
+**Which surface.** Use `/api/v1/` (token) for a person's own work and for private
+records. Use `/public/` (no token) only for what the public site already shows; see
+[`public-PLAYBOOK.md`](public-PLAYBOOK.md).
+
+### Which call answers the request
+
+| Request | Call | Complete when |
+|---|---|---|
+| "What's waiting on me?" | `GET /api/v1/todos` (optional `kind`) | One response: `total` counts what is listed. |
+| "My actions, grouped" | `GET /api/v1/actions?responsible=me` | `truncated` is `false`. At the cap of 100 it is `true`: narrow with the filters in [Filtering actions](#filtering-actions). |
+| "Memberships and relationships I follow up" | `whoami` for your Person `id`, then `GET /api/v1/responsible?responsible=<id>` | Page with `offset` (add `limit`) until `has_more` is `false`. |
+| "Find a person or a holon by name" | `GET /api/v1/search?q=<text>` | One response; `people_count` and `holons_count` count what this response returned, not every match. |
+| "Create something under a holon" | The third example below | The read-back returns the new holon. |
+
+### Worked examples
+
+Responses are shortened to the fields the example uses; the live schema lists the rest.
+
+**1. Find a record.** `GET /api/v1/search?q=kaizen`
+
+```json
+{
+  "query": "kaizen",
+  "too_short": false,
+  "people": [],
+  "holons": [{"id": 412, "name": "Camp Kaizen", "slug": "camp-kaizen", "type": "camp", "parent_id": 90}],
+  "people_count": 0,
+  "holons_count": 1
+}
+```
+
+Then read the record: `GET /api/v1/holons/412`.
+
+**2. Read a paged list.** `GET /api/v1/holons?class=camp&limit=100&offset=0` (the list needs at
+least one of `q`, `class` or `link`; without one it is a `400`)
+
+```json
+{"limit": 100, "offset": 0, "count": 100, "has_more": true, "items": [{"id": 1, "name": "Global"}]}
+```
+
+`has_more` is `true`, so ask for the next page, `GET /api/v1/holons?class=camp&limit=100&offset=100`:
+
+```json
+{"limit": 100, "offset": 100, "count": 37, "has_more": false, "items": [{"id": 233, "name": "Summit Camp"}]}
+```
+
+Stop when `has_more` is `false`. `count` is the size of the page, not the total. A `limit` over 100
+is a `422`.
+
+**3. Create a child holon.**
+
+1. Find the parent: `GET /api/v1/search?q=<parent name>` (example 1), and take its `id`.
+2. Ask what may be created there: `GET /api/v1/holons/90/creatable`
+
+```json
+{
+  "parent_id": 90,
+  "classes": [
+    {
+      "slug": "camp",
+      "label": "Camp",
+      "journeys": [{"slug": "camps", "name": "Camp", "steps": [{"slug": "envisioned", "title": "Envisioned"}], "default_step": "envisioned"}],
+      "info_fields": []
+    }
+  ]
+}
+```
+
+3. Create it with a class from that list: `POST /api/v1/holons`
+
+   ```json
+   {"name": "Camp Kaizen", "parent_id": 90, "metis_class": "camp", "journey": "camps"}
+   ```
+
+   The answer is `201` with the new holon in full (cut down here to `{"holon": {"id": 412, "name": "Camp Kaizen"}}`).
+4. Read it back: `GET /api/v1/holons/412`. A `409` on the create means a holon of that
+   name already exists there: its id is in `existing_holon_ids`, so read that one rather than
+   sending `allow_duplicate`.
+
+### Retrying a call
+
+- A `400` (including an unknown query parameter) and a `422` (a value out of range, such as a
+  `limit` over 100) are bad input. Fix the request; do not retry it unchanged.
+- Retry only when the error says `"retryable": true` (a `500`).
+- A read is safe to repeat. A write is not always: `POST /api/v1/holons` refuses a twin with
+  `409`, but `POST /api/v1/memberships/{membership_id}/update` adds a note on every call and
+  can move the step again. After a timeout on it, read `GET /api/v1/people/{person_id}/memberships`
+  (the membership's step) and `GET /api/v1/people/{person_id}/notes` first, and repeat the
+  update only if its note is missing.
+
+### Done in the screen, not the API
+
+These jobs have no `/api/v1/` route. Do not look for one, and do not conclude the feature does
+not exist: tell the person it is done in the screen and link the page.
+
+- **Changing a sign-up page's questions and options.** In the web app, open the holon's
+  **Invitations** tab, open the page's settings, and click the list under **What the form
+  asks**. See [Changing the form's questions](../web/invite/signup.md#changing-the-forms-questions).
+- **Choosing a sign-up page's journeys, including the parent's.** The page's settings hold the
+  journey people join on, and optionally a second journey on the place's parent. See
+  [Joining the parent too](../web/invite/signup.md#joining-the-parent-too). The resulting
+  memberships are read with `GET /holons/{holon_id}/memberships`.
+- **A class's configuration.** Edited in Django admin by staff. See
+  [Holons and classes](../metis_apps/metis/holons-and-classes.md).
+
+---
+
 ## What this API is
 
 METIS models a network of people and the groups, events and communities they belong
@@ -365,7 +487,7 @@ what this call will accept beneath a parent.
 | `name` | string | Required, at most 255 characters after trimming. A name that would slug to a word reserved for site navigation (`org`, `public`, `welcome`, …) is a 400. |
 | `description` | string, optional | Sanitised as rich-text HTML. |
 | `journey`, `step` | string, optional | The holon's own stage: one of its class's journeys, and a step on it. Omit `journey` for the class's own; omit `step` for the journey's `default_step` (the creatable read gives it). |
-| `responsible_person_id` | integer, optional | Who is responsible for it. Omit for yourself. They must be able to edit the parent. |
+| `responsible_person_id` | integer, optional | Who is responsible for it. Omit for yourself. They must be on the parent's team (or a team above it, or be a global editor). |
 | `follow_up_after` | date, optional | Due date on its stage. |
 | `links`, `info_fields`, `locations`, `spheres` | optional | Same rules as `POST /holons/{holon_id}/update`. |
 | `allow_duplicate` | boolean, optional | Create even when it would be a duplicate (below). Default false. |
@@ -381,8 +503,8 @@ Each refusal writes nothing. They are, broadly in the order checked:
    allowed class is allowed: a parent allowing Local Gathering allows Gathering 2027.
 4. `403` when the class's creation gate does not admit you: by default, you are on the
    parent's team or a team above it, or you have global edit access.
-5. `400` when the responsible person (yourself, when you name nobody) cannot edit the parent,
-   code `responsible_cannot_edit`, naming the team to join; then `400` for the name, a journey
+5. `400` when the responsible person (yourself, when you name nobody) is not on the parent's
+   team, code `responsible_cannot_edit`, naming the team to join; then `400` for the name, a journey
    or step not on offer (the message lists them), links, locations, spheres or info fields. A
    required info field missing is a `400`: a gathering needs its `timezone`, as on the web
    page.
@@ -396,7 +518,7 @@ Each refusal writes nothing. They are, broadly in the order checked:
 **Response 201:** `{holon: HolonPublic}`, as `GET /holons/{holon_id}` reads it.
 
 **A top-level Organisation:** leave out `metis_class` and `parent_id` (or send
-`metis_class: "organisation"` with no parent). This needs global edit access, and duplicates
+`metis_class: "organisation"` with no parent). Anyone signed in may create one, and duplicates
 are checked against every organisation, not one parent's children; `allow_duplicate` does not
 apply, so a second organisation of the same name is always refused. To add people to a new
 holon, use `POST /api/v1/holons/{holon_id}/memberships:bulk-add` with a journey from
@@ -531,12 +653,13 @@ feed ("Parent changed: A → B (…): <note>"). Only the parent changes: stage, 
 date, description, comments and history stay, and a mission moves with its actions. The
 answer is the holon as `GET /api/v1/holons/{holon_id}` shows it, with its new `parent_id`.
 
-Who may move what where: you may edit the holon, and you may create its class beneath the
+Who may move what where: you are on the holon's team (or a team above it, or a global editor;
+being able to edit a plain organisation is not enough), and you may create its class beneath the
 new parent (the rule `POST /api/v1/holons` checks); a move into another tenant is for
 superusers only, and not for a holon tied to its tenant. A parent off the list is a `400`
 "It can't be moved there."; one you
-cannot see is a `404`; a holon you may not edit is a `403`. When the holon's responsible
-person cannot edit the new parent, the move is refused with `400`
+cannot see is a `404`; a holon whose team you are not on is a `403`. When the holon's responsible
+person is not on the new parent's team, the move is refused with `400`
 `responsible_cannot_edit`, naming the team to join; send `responsible_person_id` with
 someone who can, and the holon moves with them responsible, in one call. Naming a new
 responsible person while the holon stays where it is is refused with `400`, because nothing
@@ -741,7 +864,8 @@ accepts, keyed by `key`, on `POST /holons`, `POST /holons/{holon_id}/update` and
 a holon of this class: a listed class or any class under it. The value here is
 already resolved through the parents, so an empty or absent
 `allowed_child_class_slugs` in this response allows nothing, for staff too. In a
-class's own config (edited in admin) an absent key means the class inherits its
+class's own config (edited in Django admin; info fields can also be added with
+`POST /classes/{object_kind}/{slug}/info-fields`) an absent key means the class inherits its
 parent's list. A class that sets its own list does not get its parent's: the own
 list replaces the inherited one, so to allow one more child class, copy the list
 the class shows now and add to it.
@@ -795,6 +919,40 @@ journey's steps.
 Retrieve one active object class. Returns 404 if not found or inactive. Carries
 the same `parent_slug` and `ancestors` as the list, so one class's inheritance
 chain can be read without listing every class.
+
+### `POST /api/v1/classes/{object_kind}/{slug}/info-fields` — auth: tokenBearer
+
+Add one info field to a class. It only adds: changing or removing a field stays in
+Django admin.
+
+- **Who may call it:** staff who may change classes in Django admin (a staff login with
+  the change-class permission; every superuser has it). Anyone else gets 403.
+- **Where the field goes:** into the group whose heading is exactly `group`, at its end.
+  With no such group, a new group with that title is added at the end.
+- **A class with no list of its own** starts from the list it inherits, then stops
+  following its parent's later changes: lists replace down the class tree, so its own list
+  becomes a copy of the inherited one plus the new field. Every class under this one that
+  does not set its own list gets the field.
+- **400** for a kind other than `holon` or `person`, a blank `group` or `label`, a
+  malformed `key` or option, a `key` that is already a field of the class (its own or
+  inherited), a `type` nothing registers (the message lists the known types), or a person
+  field a person cannot have. **404** for an unknown or retired class.
+
+| Field | Type | Notes |
+|---|---|---|
+| `group` | string | Heading of the group to add to. |
+| `key` | string | Lower-case letters, digits and `_`, starting with a letter. |
+| `label` | string | What the app shows as the field's name. |
+| `type` | string | A registered info field type, e.g. `duration`. |
+| `help_text` | string, optional | A line of help under the field. |
+| `public_visible` | boolean, optional | Default `false`. |
+| `options` | list, optional | For `select` / `choice`: strings, or `{"value", "label"}`. |
+
+```json
+{"group": "Planning", "key": "estimate", "label": "Estimate", "type": "duration"}
+```
+
+Response 200: `MetisClassPublic`, the class as `GET /classes/{object_kind}/{slug}` shows it.
 
 ---
 

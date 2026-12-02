@@ -15,9 +15,8 @@ An ask never appears on the public site, whatever the holon it was made on shows
 
 ## Making an ask
 
-1. Open the holon's **Invitations** tab: local gatherings, camps and organisations keep
-   their asks there, beside their sign-up pages. For any other kind of holon, open its
-   **Settings** (its Configuration page). The **Asks** section lists the asks made on it.
+1. Open the holon's **Settings** (its Configuration page). The **Asks** section lists the asks
+   made on it; on local gatherings, camps and organisations it sits beside their sign-up pages.
 2. Under *New ask*, type a name and press *Create*. The ask's editor opens.
 3. The editor has four screens, in the order the person answering sees them:
    - **Question** — the questions (at least one is needed; see
@@ -66,7 +65,7 @@ ask's number.
 | What | Address | What you see there |
 |---|---|---|
 | The list of every ask you can see | `/all/asks/` (or `/<place>/asks/` for one place's) | One row per ask. *New* there only says where asks are made. |
-| A holon's Asks section, where asks are made | `/<holon>/about/?tab=invitations` (a local gathering, camp or organisation); `/<holon>/settings/` (any other holon) | **Asks**: each ask with its answer count, its link with *Copy link*, *Edit*, *Answers* and *Archive*; then *New ask* and *Create*. |
+| A holon's Asks section, where asks are made | `/<holon>/settings/` (any holon) | **Asks**: each ask with its answer count, its link with *Copy link*, *Edit*, *Answers* and *Archive*; then *New ask* and *Create*. |
 | An ask's editor | `/all/asks/<ask id>/editor/` | The four screens, each with its settings and a preview. |
 | An ask's own page, with its answers | `/<ask>/about/#section-ask-answers` | The **Answers** section. |
 | The holon's Publishing page | `/<holon>/settings/publishing/` | The YouTube and LinkedIn connections publishing uses. |

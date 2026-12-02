@@ -39,18 +39,23 @@ Organisations section, without changing which camp owns it.
   there are more than twelve, the first twelve are shown with a **See all N
   experiences** link to the full list. That list needs Gathering access; without
   it you see up to sixty cards and a line saying how many there are in all.
-- **In the Experiences list** — users with Gathering access get an **Experiences** tab
-  whenever their current [Focus](../../web/app/focus-and-scoping.md) contains experiences.
-  It's the standard list view: filters live in the URL, so a filtered view can be
-  bookmarked and shared.
+- **On a place's Events tab** — one list of what happens there: its experiences and its
+  Coherence conversation events, as cards grouped under **Upcoming**, **No date yet** and
+  **Past** (the latest 24, then **Show all past**). Each card says what it is, when, its
+  stage, who is responsible and, when it sits under something else, who hosts it. **Kind**
+  narrows it to experiences or conversation events. You see experiences with Gathering
+  access and conversation events with Coherence access. Filters live in the URL, so a
+  filtered view can be bookmarked and shared.
+- **In the experiences table** — **All** keeps the full experiences table, at
+  `/all/experiences/`.
 - **On the experience's own page** — the standard holon detail page: description, links,
   additional fields, team, and related holons.
 
 ### The week view
 
-The Experiences list has a **view switch** next to its page icon: the list, and a
-**Week** view (the calendar icon). The week shows the same experiences the list does, at
-the same Focus, laid out hour by hour:
+When experiences are listed, the Events tab (and All's experiences table) has a **view
+switch**: the cards or the list, and a **Week** view. The week shows the same experiences,
+at the same place, laid out hour by hour:
 
 - each experience with a **Day** and a **Starts** time is a block at its start time, as
   tall as its **Length**. With no Length it is drawn one hour tall with a **dashed edge**,
@@ -73,7 +78,7 @@ The week and day are in the address, so a week view can be bookmarked and shared
 ## Creating an experience
 
 Use **Add Experience** on a camp's page (the camp comes preselected and locked), or the
-create button on the Experiences list. You can create experiences under any camp you may
+create button on the Events tab or All's experiences table. You can create experiences under any camp you may
 edit — as a member of the camp's team or of its Gathering's team; you don't need to be a
 global editor.
 
@@ -242,7 +247,7 @@ The place shows:
 - on each programme-by-day card and each line of a camp page's agenda, after the time
   ("09:30 – 11:00 · Garden");
 - wherever it shows on the public site, the place's name links to **the place's own page** (while the gathering has no public page of its own, the name shows without a link, since the place page lives under the gathering);
-- in the CRM Experiences list, in a **Where** column (switch it on from the eye menu). The
+- in All's experiences table, in a **Where** column (switch it on from the eye menu). The
   column cannot be sorted.
 
 The programme page then shows:

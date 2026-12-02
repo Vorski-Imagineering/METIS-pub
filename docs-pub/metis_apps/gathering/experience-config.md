@@ -137,7 +137,7 @@ should offer, marking the public ones `public_visible`.
 1. As a camp team member, use **Add Experience** on a camp page: the camp is
    preselected and locked, the form shows your configured fields.
 2. Confirm the new experience appears in the camp's Experiences block, the
-   Experiences list, and its own detail page — but **not** on any public page.
+   camp's **Events** tab, and its own detail page — but **not** on any public page.
 3. Move its programme relationship to the public-visible step.
 4. Confirm it now appears on the public camp page preview, the camp programme,
    the Gathering programme (with filters working from the URL), and its own

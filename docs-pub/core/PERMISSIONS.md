@@ -202,17 +202,33 @@ the holon **or any of its ancestors**.
 **View private** is the read-only counterpart: it lets someone see a private holon without
 acting on it.
 
+**Plain organisations are the exception: open means the organisation itself.** A holon of
+class exactly *organisation* is open to anyone signed in: creating one, editing its own
+details, linking to it, and adding, moving or removing its people on steps that carry no
+capability. Its own notes, configuration and invitation pages follow the edit rule with it.
+Everything attached to it keeps the team rule: its journeys, a step that carries a
+capability, its Telegram chats (connecting, seeing, revoking and moving one), its existing
+relationships' notes and step moves (left out of every feed, last note in the conversation
+list, History, extension panel, API notes list and Telegram push for anyone else, unless
+they are responsible for that link; the conversation list still shows the link's name,
+journey and step), its publishing settings and connected publishing accounts, moving it
+under another parent, choosing an invitation-page journey whose sign-up step carries a
+capability, being responsible for something beneath it, creating inside it and moving the stage of what sits inside it. Every subclass keeps
+the team rule, and a
+**METIS organisation** — one active in METIS — is also private to its own team.
+
 | Action | Who can do it |
 |---|---|
-| View a holon's notes / activity | Anyone who can edit that holon |
+| View a holon's notes / activity | Anyone who can edit that holon. On a plain organisation, another team's relationship notes are left out |
 | View a holon's change history | Anyone who can edit that holon |
-| Open a holon's **configuration** page (its **Settings** tab) | Any Team member of the holon or an ancestor. Each section inside keeps its own rule: Telegram and change history need edit rights, Journeys needs global edit rights, Import CSV needs the CSV importers group; the section only says where an import starts: the place's Connections, **⋮ More › Import people**, shown to the CSV importers group on any place whose Connections they can open |
+| Open a holon's **configuration** page (its **Settings** tab) | Anyone who can edit the holon (so anyone signed in, on a plain organisation). Each section inside keeps its own rule: Telegram and change history need edit rights (a plain organisation's Telegram chats are its team's), Journeys needs global edit rights, Import CSV needs the CSV importers group; the section only says where an import starts: the place's Connections, **⋮ More › Import people**, shown to the CSV importers group on any place whose Connections they can open |
 | See a holon's **Access** section (who holds which capability) | Anyone who can open that holon's configuration page |
 | Edit a holon's fields, logo, and configuration | Anyone who can edit the holon's content |
-| Manage a holon's team (add/remove members, edit or move a membership's journey step) | Any **Team member** of the holon or an ancestor |
-| Add / edit / delete holon relationships, and move a relationship's journey step | Anyone who can edit the content of **either endpoint** of the relationship |
-| Create a child holon under a holon (of a class its config allows) | Anyone who can edit the parent holon's content |
-| Create an unrestricted top-level holon | Global editors only |
+| Manage a holon's team (add/remove members, edit or move a membership's journey step) | Any **Team member** of the holon or an ancestor. On a plain organisation anyone signed in, except onto or off a step that carries a capability |
+| Add a holon relationship | Anyone who can edit the content of the holon it is added from (so anyone signed in, from a plain organisation's page). Where the pair already has a relationship, adding would change it, so the row below applies |
+| Edit / delete a holon relationship, move its journey step, read its notes | Any **Team member** of **either endpoint** or an ancestor |
+| Create a child holon under a holon (of a class its config allows), or move the stage of one | Global editors, or any **Team member** of the parent or an ancestor. Editing a plain organisation, open to every login, does not let you create inside it or publish what is inside it |
+| Create an unrestricted top-level holon | Global editors only. A top-level plain organisation: anyone signed in |
 | Create a Coherence event | Global editors, under any holon they can pick. Anyone with **Team member** on a tenant itself (the tenant team's Admin step), inside that tenant only: as a house event directly in the tenant, or under any client or event in it. Nobody else |
 | Delete a holon | Superusers and staff only (trusted editors cannot delete) |
 | Assign journeys to a holon | Global editors only |

@@ -14,14 +14,23 @@ every app.
 
 ---
 
-## The frame, its two bars, and the band
+## The frame, its bar, and the band
 
 Every page sits in a dark frame, like a screen in a cockpit: the page is a light box
-with rounded corners, and the frame holds two dark bars.
+with rounded corners, and the frame holds one dark bar across the top, with your space's
+[agent](../../agents/page-agent.md) in the bottom-left corner.
 
-**The top-right bar** sits above the right-hand side panel when one is open (the panel
-starts under it), or as a dark tab set into the page's top-right corner when none is:
+**The top bar** runs the whole width of the window. From left to right:
 
+- **The app and whose space it is**, at the left end: a white circle holding the logo
+  of the app you are in (METIS, The Gathering, Audax, Coherence, Outreach), and beside
+  it, in small capitals, the space and the app: **THE GATHERING · AUDAX**. The space is
+  the one the place you are in belongs to; on Home and All, or in a place that belongs
+  to none, it is the site's name. When the app's name is already in the space's name it
+  is not repeated (a Gathering camp reads **THE GATHERING**). Both change as you move
+  between pages; phones show neither.
+- **Search, or ask METIS…**, one box. It finds people and holons across everything you can
+  see (see [Search](#search)), and its last suggestion asks the agent your question.
 - **What's happening**, a line of text sliding slowly to the left: what people did
   recently in the place you are in (the comments they wrote, the people they moved to a
   new step), or in your team places on Home and All. Hover over it and it stops.
@@ -35,16 +44,21 @@ starts under it), or as a dark tab set into the page's top-right corner when non
   before **Past** ones, the ones you opened most recently first. Places are important
   enough to have [their own guide](focus-and-scoping.md).
 
-**The bottom band** runs along the foot of the page. At its left end is your space's
-[agent](../../agents/page-agent.md); beside it, one box: **Search, or ask METIS…**. It
-finds people and holons across everything you can see (see [Search](#search)), and its
-last suggestion asks the agent your question.
+**The agent's corner** is at the bottom left: the page runs to the foot of the window and
+curves around it.
 
-The bars name no place: the band at the top of the page does.
+**The side panel** at the right can be made wider or narrower: drag the gap between the
+page and the panel. It stays between about the width of a phone screen and what leaves the
+page usable. Double-click the gap to put the normal width back. From the keyboard, press
+<kbd>Tab</kbd> until the gap is outlined, then <kbd>←</kbd> (wider), <kbd>→</kbd>
+(narrower) or <kbd>Home</kbd> (normal). Your browser remembers the width; another computer
+or browser has its own.
+
+The bar names no place: the band at the top of the page does.
 
 On a phone there is no top bar and no frame: one dark bar along the bottom holds the
 agent, a search icon (tap it and the box opens across the screen), the globe and your
-picture.
+picture. There is no gap to drag.
 
 **The band** is the top of the page. On top it has a header: a picture, the name, and
 under the name what kind of thing it is ("Organisation", "Local Gathering",
@@ -157,7 +171,7 @@ importers group.
 Search finds People and Holons (organisations, camps, events, …) by name, across
 everything you can see, wherever you search from. Its results open under **All**, with
 the **Search** tab underlined; results are grouped by kind; pick one to jump to its
-detail page. The box is in the bottom band. Click into the empty box and the list above it
+detail page. The box is at the left of the top bar. Click into the empty box and the list above it
 shows **Your places**, the ones you are on, most recently opened first, with a last row to
 all of them. While you type, the drop-down lists people first (the people of the place you
 are in first), then the places you may see, and its last row asks your space's agent
@@ -335,7 +349,7 @@ might not be visible to you.
 
 ## Reporting a bug or requesting a feature
 
-The bug icon in the top-right bar opens a form for bugs and feature requests, in a new tab. Use it
+The bug icon in the top bar opens a form for bugs and feature requests, in a new tab. Use it
 whenever something's broken or missing.
 
 ---

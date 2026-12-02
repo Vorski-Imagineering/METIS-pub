@@ -24,18 +24,20 @@ Both mean "no holon". Which of the two you see depends on the page: your own pag
 Home, every other page with no holon shows All.
 
 The page's address says which place it is in (see below), and the band under the dark
-strip names it: its header shows the place's picture, name and kind (a **house** for Home,
-a **globe** for All), with the tabs under it. The dark strip itself names no place.
+bar names it: its header shows the place's picture, name and kind (a **house** for Home,
+a **globe** for All), with the tabs under it. The dark bar itself names no place.
 
 ## How to go to another place
 
 - **Your places** are Home's **Places** tab (`/me/places/`): the holons you are on a team
   of or a member of, **Active** first, then **Past** (greyed). The ones you opened most
   recently come first, then the ones you are on the team of. Type in **Search places** to
-  narrow the list; click a place to open its Overview.
-- **Any place you may see**: type its name in the search box in the dark strip.
-- **All**: the globe in the dark strip opens All's first tab.
-- **Home**: your picture at the right of the dark strip opens Home › Today.
+  narrow the list; click a place to open its Overview. Each place is a card: its picture,
+  name, kind and a few lines about it.
+- **Any place you may see**: type its name in the search box in the dark bar at
+  the top left.
+- **All**: the globe in the dark bar opens All's first tab.
+- **Home**: your picture at the right of the dark bar opens Home › Today.
 
 From inside a place you can also go one level down. Open a holon that sits in the place
 (a quest, a camp) on its full page: its header names the place above it, and the band
@@ -121,7 +123,7 @@ your current place has none of those records (scope). See
 ## Common gotchas
 
 - **"Why don't I see this record?"** — usually you are in the wrong place. Check the
-  band's header under the dark strip; open the right holon from Home's **Places**, or
+  band's header under the dark bar; open the right holon from Home's **Places**, or
   click the globe for **All**.
 - **"Why can't I create this?"** — often the page is in no place when the flow needs a
   parent holon. Open the place and try again from there.

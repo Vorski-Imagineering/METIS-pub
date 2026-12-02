@@ -63,8 +63,17 @@ together:
   inside those camps.
 - *Not upward:* on the team of one camp, you cannot edit the gathering it belongs to, or
   the other camps.
-- *Not sideways:* if your holon is **linked** to an organisation (a relationship), you can
-  edit the link itself, but not the organisation, and you cannot add people to it.
+- *Not sideways:* if your holon is **linked** to a holon (a relationship), you can edit the
+  link itself, but not the other holon, and you cannot add people to it.
+
+**Organisations are the exception.** Anyone signed in may create a plain **organisation**,
+edit its own details, link to it, and add, move and remove its people on steps that carry no
+rights: most organisations are records found on the web, with nobody active in METIS behind
+them. Its own notes and settings come with it. What is attached to it stays with the teams
+it belongs to: its journeys, a step that gives rights, the holons inside it, and other teams'
+existing links with it and their notes. A **METIS organisation** is one active
+in METIS: it is private, and only its own team can see and edit it. Staff make an
+organisation a METIS organisation by changing its class.
 
 ### 3. Whether you are a global editor
 
@@ -79,14 +88,21 @@ people.
 | I want to… | You can if… |
 |---|---|
 | Look at a holon or a person | You are signed in, and the holon is not a private kind |
-| Read or write a holon's notes | You are on that holon's team (or the team of a holon above it) |
-| Edit a holon | You are on its team, or the team of a holon above it |
-| Add someone to a holon, move them along its journey, or remove them | You are on that holon's team, or the team of a holon above it |
+| Read or write a holon's notes | You are on that holon's team (or the team of a holon above it). A plain organisation: anyone signed in, except the notes and moves on another team's link with it, which no feed, list, History or panel shows you unless you are responsible for that link (the conversation list still shows the link's name, journey and step) |
+| Connect, see or revoke a holon's Telegram chats, or move a chat to another holon | You are on that holon's team, or the team of a holon above it, a plain organisation included. Moving a chat needs the team of the holon it is on now, too |
+| Edit a holon | You are on its team, or the team of a holon above it. A plain organisation's own details: anyone signed in. A METIS organisation: its own team only (it is private) |
+| Add someone to a holon, move them along its journey, or remove them | You are on that holon's team, or the team of a holon above it. A plain organisation: anyone signed in, on steps that carry no rights; a step that gives rights (Team member, Manage people, View private, Manage logins) stays its team's. A METIS organisation: its own team only |
 | Add a new person | You are on the team of any holon, with the *Manage people* right |
 | Edit a person's profile | It is your own profile, or the person belongs to a holon where you have *Manage people* (or one inside it) |
-| Link two holons, or change that link | You are on the team of either of the two holons |
-| Create a holon inside another | You are on the team of the holon it goes inside, and that kind of holon is allowed there |
-| Create a holon at the top level | Global editors only |
+| Link two holons | You can edit either of the two holons, so anyone signed in may link to a plain organisation. A METIS organisation: its own team only |
+| Change, delete or read the notes of an existing link | You are on the team of either of the two holons. Adding a link where one already exists changes it, so that needs the same. A plain organisation's links stay with the teams on them |
+| Create a holon inside another | You are on the team of the holon it goes inside, and that kind of holon is allowed there. This holds for a plain organisation too: editing it does not let you create inside it |
+| Create a holon at the top level | A plain organisation: anyone signed in. Any other kind: global editors only |
+| Change a holon's publishing settings or connected publishing accounts | You are on that holon's team, or the team of a holon above it, a plain organisation included |
+| Move a holon under another parent | You are on its team (or the team of a holon above it) and can create that kind of holon under the new parent, which you must be able to see. Being able to edit a plain organisation is not enough |
+| Name who is responsible when creating or moving something beneath a holon | That person must be on that holon's team, or the team of a holon above it. Being able to edit a plain organisation is not enough |
+| Point an invitation page at a journey whose sign-up step gives rights | On a plain organisation, only its team |
+| Add or remove a holon's journeys | You are on that holon's team, or the team of a holon above it. A plain organisation too: its journeys stay its team's |
 | Change a journey's steps | Global editors. A team may edit a journey only when their holon is the only one using it |
 | Import a CSV file | People added to the importers list |
 | Delete a holon or a person | Full administrators only |
@@ -119,8 +135,9 @@ but at a step that carries no rights yet. The message names the holon: *"You nee
 … to change this — ask someone on its team."*
 
 **…add people to an organisation my event works with?**
-Your event is linked to the organisation, not above it, so your team rights stop at the
-link. Ask an administrator to put you on that organisation's team.
+You can, if it is a plain organisation: anyone signed in may edit one, create one and add
+people to it. If it is a **METIS organisation**, it is private and only its own team can
+see and edit it; ask someone on its team to add you.
 
 **…edit a person I just added?**
 You can edit a person only while they belong to a holon you manage. If you created them

@@ -33,9 +33,9 @@ Who can create one: anyone on the team of a holon whose kind holds events, benea
 holon. A client's team creates its client's events; the tenant's team creates anywhere in
 the tenant that holds events, including house events once the tenant is set up to hold
 them; an event's own team creates nothing beneath it, since an event holds no events.
-Platform staff create anywhere. If you are on no such team, Create Event is not offered.
+Platform staff create anywhere. If you are on no such team, **Add conversation event** is not offered.
 
-1. From the Coherence Events list, use **Create Event**.
+1. From the **Events** tab, use **Add conversation event** (it may be under **More**).
 2. Choose **where it belongs**: a house event of your tenant, or a client inside it (staff
    may also pick another event). Only places you can create in are offered.
 3. Give it a **name** and optional **description**.

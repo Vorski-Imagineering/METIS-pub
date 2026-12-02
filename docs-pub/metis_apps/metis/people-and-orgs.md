@@ -26,7 +26,21 @@ list, its export and email copy, person pages and the person picker. A holon's o
 list still shows its members' names; a name you cannot open shows without a link. To add
 someone you cannot see to a team, type their exact email address into the picker.
 
+**Which memberships a list shows.** A person's Memberships (the People list's column, their
+page, and the side panel's "Also in … other places") are the places they belong to: teams,
+organisations, camps, gatherings. Records an app keeps for its own work, such as Outreach's
+networks and lists, are not places: they show on that app's own screens, and in the
+person's conversation panel, where the work is done, and they are left out of those
+summaries for everyone, Outreach users included. A person who is only on such lists is
+still a row in the People list, with an empty Memberships cell.
+
 ## Adding a person or org
+
+Anyone signed in may create a plain organisation, edit its own details and add people to it
+on steps that carry no rights. A **METIS
+organisation** — one active in METIS — is private, and only its own team can see and edit
+it; staff make an organisation a METIS organisation by changing its class (see
+[Access & permissions](../../core/access-and-permissions.md)).
 
 Use the add control on the relevant list to create a new person or organisation. When you're
 **focused** on a holon, a new organisation you create is parented to that Focus (see
