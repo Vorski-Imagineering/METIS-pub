@@ -29,9 +29,18 @@ startup hook checks Git only. Use `$metis-start` for the linked worklist report 
 
 ## Working in this repository
 
-Shared automation lives in `automation/` and `scripts/`. Keep client entry points in
-`.agents/skills/` for Codex and `.claude/` for Claude Code. The public docs in
-`docs-pub/` are synced from METIS. See `CONTRIBUTING.md` for local verification.
+**Universal workflows are a hard rule.** Maintain each workflow, reusable reference and
+script once, in a client-neutral location under `automation/` or `scripts/`. Codex
+(`.agents/skills/`) and Claude Code (`.claude/`) are entry points. Keep discovery,
+connector and tool names, and client UI behavior in those entries. A shared workflow
+must work through both clients and must never depend on the other client’s instructions.
+When a connector capability differs, describe how each adapter handles it or reports
+the limitation. Apply the same rule to any new client.
+
+When adding or changing shared behavior, update its source and verify both entry points
+in the same change. Fix any drift in the area you touch at the shared source. Use the
+[contributor guide](CONTRIBUTING.md) to add entry points and run the CI checks.
+Public docs in `docs-pub/` are synced from METIS.
 
 Write documentation once, in Markdown, next to the code it describes, with diagrams as
 Mermaid blocks or SVG files. Don't keep a parallel HTML, slide or Google Doc copy. A page
@@ -68,7 +77,7 @@ connector before anything else and use it. If it is not available, ask the user 
 they would like to connect it. Use the browser for these only if the user refuses, or for one
 step the connector has no tool for (say so in a line).
 
-For LinkedIn, use the current client’s live Chrome connector. Read the [LinkedIn pacing rules](.claude/skills/linkedin-automation/SKILL.md#pacing--mandatory-for-every-workflow) before any live work, including testing and debugging. Report an unavailable connector and keep LinkedIn research out of web search and HTTP clients.
+For LinkedIn, use the current client’s live Chrome connector. Read the [LinkedIn pacing rules](automation/linkedin-automation/pacing.md) before any live work, including testing and debugging. Report an unavailable connector and keep LinkedIn research out of web search and HTTP clients.
 
 ## `uploads/` folder — do not touch
 

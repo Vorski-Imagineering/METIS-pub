@@ -5,15 +5,15 @@ skill, a slash command, or a plain-language request.
 
 ## Repo layout
 
-Keep client configuration in its client directory and put shared scripts in `automation/` or `scripts/`.
+Keep workflow instructions and references in `automation/` and reusable scripts in `automation/` or `scripts/`.
 
 ```
 .claude/
-  commands/      Slash commands — the executable workflows (/accept-one, /metis, ...)
-  skills/        Auto-loaded routers — let Claude pick the right command from plain English
+  commands/      Claude slash-command entry points (/accept-one, /metis, ...)
+  skills/        Claude skill discovery and client-specific instructions
   settings.json  Permissions + hooks
 
-.agents/skills/  Codex project skills ($metis, $metis-start)
+.agents/skills/  Codex skill discovery and client-specific instructions
 .codex/hooks.json  Codex startup hook configuration
 scripts/         Shared startup report, METIS API client and the settings helper (settings.py)
 settings/        The user's own preferences and people file (git-ignored; see settings/README.md)
@@ -52,62 +52,35 @@ sync — METIS can rename or reorganize files under `docs-pub/` without warning.
 Put user-facing setup and usage docs in `automation/`. Keep reusable scripts runnable outside either
 client so skills and commands can share them. For example, `sheets_cli.py` lives in its automation module.
 
-## Commands vs. skills
+## Shared workflows and client entry points
 
-- **Command** (`.claude/commands/<name>.md`): runs when the user types `/<name>`. This is where
-  the actual step-by-step workflow lives.
-- **Skill** (`.claude/skills/<name>/SKILL.md`): loaded automatically every session. Claude reads
-  its `description` and invokes it when the user describes the task in plain language, then routes
-  to the right command. Skills are how casual users avoid memorizing command names.
+The universal workflows rule in `AGENTS.md` applies to both clients.
+Use `automation/<module>/workflows/<skill-name>.md` for the maintained workflow. An existing
+module document can serve as the source when it already contains the workflow. Store field
+rules, examples and reusable code with the module.
 
-In Claude Code, a module typically has a routing skill and one or more commands. For Codex, add a
-folder with `SKILL.md` under `.agents/skills/`. Use its description to explain when it applies and
-refer to the existing scripts and references for workflow details.
+1. Add `SKILL.md` for the same skill name under both `.agents/skills/` and `.claude/skills/`.
+   Use the same `name` and `description` frontmatter so that the task is discoverable in either
+   client. Begin each body with
+   `Follow the [shared workflow](../../../automation/<module>/workflows/<skill-name>.md).`
+2. Add instructions for tool discovery, connector operations and client UI behavior to the
+   corresponding entry. Use the connector-first and browser rules in `AGENTS.md`.
+   Describe what to do when a required client operation is unavailable.
+3. For an existing or new Claude slash command, route `.claude/commands/<name>.md` to the
+   same source and include only invocation-specific instructions. Put any `allowed-tools`
+   in command frontmatter and grant only the tools the command needs.
+4. For a new module, document setup and use in its `automation/<module>/README.md` and
+   link it from the root README.
 
-## Adding a new slash command
-
-1. Create `.claude/commands/<name>.md` with frontmatter:
-
-   ```markdown
-   ---
-   description: One line shown in the /command menu and to Claude. Be specific.
-   allowed-tools: Read, Bash  # least privilege — list only what the command needs
-   ---
-
-   What this command does, in one sentence.
-
-   ## Steps
-
-   ### 1. ...
-   ### 2. ...
-   ```
-
-2. If the command belongs to a module that has a skill, add a row to that skill's routing table
-   so plain-language requests reach it.
-
-3. Update the module README and the root README's command list.
-
-### Conventions
-
-- **Least-privilege tools.** Only list the `allowed-tools` the command actually uses.
-- **Debug mode is ON.** If a step fails or returns something unexpected, stop and report the exact
-  error — do not invent fallbacks or workarounds. (See `accept-one.md` for the pattern.)
-- **Browser steps** use the Claude in Chrome connector (`mcp__claude-in-chrome__*`) and prefer
-  `aria-label`/`role`/text over CSS classes (LinkedIn obfuscates class names).
-- **Keep one source of truth.** Reference shared docs (e.g. `docs-pub/api/PLAYBOOK.md`) instead of
-  copying their content into a command.
-
-## Adding a new module
-
-1. Make a folder `automation/<module>/` with a `README.md` (setup + usage).
-2. Add the commands under `.claude/commands/`.
-3. Add a skill at `.claude/skills/<module>/SKILL.md` that routes intent → commands.
-4. Link the module from the root `README.md`.
+See `meeting-agenda-check` in the two skill directories and in `automation/daybook/workflows/`
+for an example.
 
 ## Testing a change
 
 - Open the existing `main` checkout in Codex Local or Claude Code. Verify the changed skill or command through its normal entry point.
 - For skills, check both explicit invocation and a plain-language request.
-- Run `python3 -m unittest discover -s scripts/tests` for the shared METIS client and startup checks.
+- Run `python3 -m unittest discover -s scripts/tests` for shared workflow links, discovery
+  metadata, the METIS client and startup checks. Run `python3 -m unittest discover -s automation/daybook/tests`
+  for Daybook. The Shared workflows GitHub Actions workflow runs both suites.
 - Use fixtures for tests of writes or external workflows. For docs, run the assembly, nav, and strict build checks in `.github/workflows/docs.yml`.
 - Follow the Git rules in `AGENTS.md`. Commit directly on `main` and push to `origin/main`.

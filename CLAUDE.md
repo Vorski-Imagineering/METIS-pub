@@ -2,6 +2,9 @@
 
 @AGENTS.md
 
+See [Contributing](CONTRIBUTING.md#shared-workflows-and-client-entry-points) when adding or
+changing a skill or slash command.
+
 ## Session startup
 
 A `SessionStart` hook (in `.claude/settings.json`) runs `scripts/session-start.py`. It shows the

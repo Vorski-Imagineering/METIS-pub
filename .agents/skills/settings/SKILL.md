@@ -1,9 +1,10 @@
 ---
 name: settings
-description: >-
-  Show, change or set up the user's personal settings: preferences (preferred meeting link, and
-  so on) and the people file. Use when the user says "my preferences", "my settings", "change my
-  meeting link to …", "add Sam as a nickname for Samuel", "show my people", or when a skill needs a preference that isn't set yet.
+description: >
+  Show, change or set up the user's personal settings: their preferences (preferred meeting
+  link, and so on) and the people file. Use when the user says "my preferences", "my settings",
+  "what do you have saved about me", "change my meeting link to …", "set my … to …", "forget my
+  …", "show my people", "add … as a nickname for …", "… is also called …", or when any other skill needs a preference that isn't set yet.
 ---
 
-Read and follow `.claude/skills/settings/SKILL.md`. Run commands from the repository root.
+Follow the [shared workflow](../../../automation/settings/workflows/settings.md).

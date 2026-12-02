@@ -1,6 +1,6 @@
 # METIS reads for gathering briefs
 
-Follow `.agents/skills/metis/SKILL.md` for local sign-in, the API playbook, live-schema
+Follow [the shared METIS workflow](../workflows/metis.md) for local sign-in, the API playbook, live-schema
 checks and the existing client. Use `scripts/metis_api.py` from the repo root and
 keep only the fields needed for the brief. The paths below are relative to `/api/v1`.
 

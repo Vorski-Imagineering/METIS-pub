@@ -81,4 +81,4 @@ Read with the main `metis` skill. Notes for creating journeys, offering them on 
   `journey_ids`. Some earlier 2027 gatherings predate the class and still use their own
   pipeline journeys (`cz-2026`, `pk-2027`), or `2027-person` added to the holon directly.
   Re-check with `GET /classes/holon/the-gathering-2027` before relying on this list.
-- **Web pages:** use the [shared app links](../../../../automation/metis/agent-reference.md#app-links) for classes, journeys and holon settings.
+- **Web pages:** use the [shared app links](../agent-reference.md#app-links) for classes, journeys and holon settings.

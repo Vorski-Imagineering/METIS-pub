@@ -17,7 +17,7 @@ Read with the main `metis` skill. Notes for finding and listing records.
   misplaced values without changing the source record during a lookup.
 
 - **Finding a person by first name:** check the user's name lookup first, then search. See
-  [Finding a person](../../../../settings/README.md#finding-a-person).
+  [Finding a person](../../../settings/README.md#finding-a-person).
 
 - **Holon class for a "gathering":** there is no `gathering` class — `GET /holons?class=...`
   rejects it with a `validation_error` listing valid slugs. A top-level gathering event (e.g.

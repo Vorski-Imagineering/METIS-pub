@@ -1,7 +1,7 @@
 # METIS Read API
 
 For ordinary METIS lookups and updates, follow the API workflow in
-`.agents/skills/metis/SKILL.md`. The shared local client handles login, requests, and logout
+`automation/metis/workflows/metis.md`. The shared local client handles login, requests, and logout
 without exposing credentials or the token. Read `docs-pub/api/v1-PLAYBOOK.md` for `/api/v1/`
 endpoints and use `/metis-setup` if credentials are missing.
 

@@ -1,6 +1,6 @@
 ---
 name: action-done
-description: >-
+description: >
   End a work session on one Daybook action: write what was done on the action in METIS, record
   where it stands (done, paused, waiting, dropped) with the minutes spent, save the session's
   learnings, capture follow-on work as new actions, re-plan the rest of the day, and close the
@@ -8,4 +8,6 @@ description: >-
   stopping", "wrap this action", "finish this session", or after `action-start` when the work ends.
 ---
 
-Read and follow `.claude/skills/action-done/SKILL.md`, and the shared rules in `.claude/skills/daybook-setup/references/rules.md`. Run the CLI from the repository root: `python3 automation/daybook/daybook.py <command>`, with JSON on stdin. On Windows use `py -X utf8` if `python3` is unavailable. Leave out `session_id` (Codex has no session id substitution) and pass `"agent": "codex"`; skip the desktop-app steps (session title, archive).
+Follow the [shared workflow](../../../automation/daybook/workflows/action-done.md).
+
+Use the working folder to find the session. Omit `session_id`.
