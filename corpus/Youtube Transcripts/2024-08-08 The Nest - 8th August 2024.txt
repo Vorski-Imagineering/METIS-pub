@@ -1,0 +1,693 @@
+The Nest - 8th August 2024
+Published: 2024-08-08
+Source:    https://www.youtube.com/watch?v=A0lsPWQeZ9w
+Speakers:  SPEAKER_18, SPEAKER_16, Audrey Fillon, SPEAKER_03, SPEAKER_08, Victor Vorski, SPEAKER_17, SPEAKER_13, SPEAKER_20, SPEAKER_23, SPEAKER_01, SPEAKER_02, SPEAKER_04, SPEAKER_19, SPEAKER_10, SPEAKER_06, SPEAKER_05, SPEAKER_11, SPEAKER_12, SPEAKER_09, SPEAKER_21, SPEAKER_14, SPEAKER_00, SPEAKER_15
+
+------------------------------------------------------------------------------
+
+[00:00] SPEAKER_18
+record
+
+[00:03] SPEAKER_16
+hello and
+
+[00:04] Audrey Fillon
+Hi, everyone. Well, that was aggressive. So we did check in already. Today, we wanted to look a little bit more into the technology of the gathering and dive a bit deeper into the program. As I mentioned before, it's quite an important nest because we want to run you through two things specifically. And then, of course, as always, space for questions. The first one is Social Layer. Social Layer is the web app, websites, piece of technology that we're using for live programming. What we want to do today is onboard you guys as Camp Catalysts onto this platform, which means that you will, from today onwards, be able to already start adding your activities and your camp programs onto the onto the websites. So basically, of course, you're free to do it now or later. You have a full month and then you will continuously be able to update it, including during the gathering. Everyone will have access to the app and will be able to add their own activities, but it will already give you a sense of how it's going to work for you as Camp Catalysts, but also for everyone else, right, in terms of the visibility of everyone on the activities. So that's the first bit. And then, Nika, I wanted to pass it on to you. So Nika has been doing an amazing job and a lot of work over the past few weeks on creating a participant's guide. And this participant's guide is still to be finished. I am the bottleneck. Nika has been waiting for me, but it's almost there. We still wanted to give you a preview, though, of what it's going to include. The idea that you guys as Camp Catalysts are clear on all those details, logistical. I know you're all starting to get questions on how do I get there? What is the train station? What is the accommodation? And so on. The idea that you are able to just share these documents, which will be in website format with everyone, and it should reduce a little bit the workload for all of you. So we're sharing it with you again as a preview. It's not finished, but it's an opportunity for you to already give us feedback. And we plan to finish it for sure before August 15th. This is a recorded conversation. I give myself a deadline. Nika, write it down. August 15th latest. We'll put it out into the world. If not before. I think Victor wanted to share a few really exciting screens that we have for the app, the Connect for Action app, which he's been working super hard on also. This is not my work stream. I know nothing about it, except the screens look amazing and it's exciting. So maybe we can just flash those.
+
+[02:45] SPEAKER_03
+Yeah, we can do that at the end if there is if there is time.
+
+[02:50] Audrey Fillon
+And sorry, the last piece of information, you will receive it in today's weekly digest also. But we're doing an additional council of the gathering. They're usually monthly. We're doing it bimonthly in August. The next one is Thursday, 15th of August. That is next Thursday. Same time as always, I will send you the calendar reminder. It's a very important one because this is the council. where we will be talking about the agreements for our lives together for the five days. And this will include drum roll, music. Until what time do we collectively want to play music at night? What else was there? Yeah, basically general agreements around culture while living together on the land. So for those who have an opinion on this, please join, because this is your chance really to make your voice heard and for us to make collective decisions that will avoid any friction during the event. There will be some friction, but, you know, if we can avoid it, that's great. Nika, did I forget anything?
+
+[03:57] SPEAKER_18
+no i don't think so yeah
+
+[04:01] Audrey Fillon
+Before we dive into social layer, I'd like to open for, if we can make it quick, but a quick round of like urgent questions, maybe. Let's see if we can do popcorn or if we round it up. Anyone? You can't hear us?
+
+[04:21] SPEAKER_08
+Hello? The sound was not so good.
+
+[04:24] Audrey Fillon
+Yeah, I was saying before we dive into the technologies, let's do a quick round of questions. Let's just
+
+[04:32] Victor Vorski
+call people out. Let's make this effective. Guilherme, do you have any questions?
+
+[04:39] SPEAKER_08
+Yes. I want to hear your questions. Guys,
+
+[04:42] Victor Vorski
+Okay, great. Nadia, what are your questions?
+
+[04:45] SPEAKER_17
+I have a quick question on the arrival date. So for the 11th, I saw the time for the opening ceremony, but what is the earliest people can arrive by? Because we're trying to start scheduling some of our sessions. So what times makes sense for that to happen?
+
+[05:03] Audrey Fillon
+10 a .m. will be doors will open at 10 a .m. on the 11th.
+
+[05:06] SPEAKER_17
+OK, Yeah,
+
+[05:08] Victor Vorski
+but I mean, we're a small festival. If there's an absolute reasonable reason why you should arrive at 8, just talk to us, right? Am I going to regret this?
+
+[05:17] SPEAKER_17
+yes,
+
+[05:18] Victor Vorski
+I'll be up early. I wake up early. She's young. it's
+
+[05:22] SPEAKER_17
+just to give us a bit of a structure to work with as well. Yeah.
+
+[05:27] SPEAKER_13
+Yeah, I have the same question. I was planning today with Matt.
+
+[05:30] Victor Vorski
+I'm going to be on the gate. I'll be there early.
+
+[05:35] SPEAKER_13
+You'll be there on the 8th?
+
+[05:38] Audrey Fillon
+Okay. Then, Gilles, I think there's a question behind this. So the build is between the 7th of September and the 11th. The event starts on the 11th. For the build, I'm again, if there is an exception, it's okay. You speak to me, but I would like arrival dates for the build to be either on the 7th, either on the 9th. So if possible, please arrive on the 7th, on the 9th or on the 11th. And I will send the information for me just to keep it a little bit. It will be chaotic, but let's try to keep it clean within the chaos.
+
+[06:11] SPEAKER_13
+Chaordic. You'll be chaotic.
+
+[06:14] Audrey Fillon
+You
+
+[06:14] Victor Vorski
+Yes. Othman, any questions? It's
+
+[06:21] SPEAKER_20
+uh no not yet not yet
+
+[06:23] Victor Vorski
+amazing. Wukash, any questions?
+
+[06:28] SPEAKER_23
+just a general question about workshop spaces under roof how many of them and how yeah and I guess the programming within an app will be kind of connected with those spaces and yeah so yeah
+
+[06:48] Audrey Fillon
+mean the open spaces for workshops?
+
+[06:51] SPEAKER_23
+you mentioned that there will be some spaces dedicated for more kind of cloud like under roof kind of spaces that we will book in as a like a common spaces shared for the for the workshops or whatever is it is that correct I think I've got it this way and
+
+[07:19] Audrey Fillon
+But it's a complete space for one second for the life growth.
+
+[07:27] SPEAKER_23
+I'm losing the connection or you lose in the connection
+
+[07:31] SPEAKER_18
+i also couldn't hear that um
+
+[07:35] Victor Vorski
+But I think it's back now. Audrey?
+
+[07:42] SPEAKER_01
+not How was
+
+[07:45] SPEAKER_23
+really yeah
+
+[07:55] SPEAKER_01
+today?
+
+[07:58] SPEAKER_02
+Yes, you're right,
+
+[07:59] SPEAKER_08
+switch off the video and be only without you. You're going to have better.
+
+[08:05] SPEAKER_02
+yeah, I mean...
+
+[08:08] SPEAKER_08
+Okay, cool.
+
+[08:09] Audrey Fillon
+Can you guys hear me now? Is it clear?
+
+[08:12] SPEAKER_18
+Okay,
+
+[08:13] Audrey Fillon
+great. Sorry, I was saying, Lukasz, you got it completely right. There will be a couple of rooms that we will share as a collective. So you will be able to book them. And we will book them through the live programming app, which is called Social Layer. So you will see, we will demonstrate that in just a second. But basically, you go into the web app, you create a workshop. So for example, Lukasz, I'm doing a workshop tomorrow at 2 p .m. on possibility management. I want to book the big playroom for this. When you enter your workshop into the app, you will have the option to select one of the rooms. And the rooms will be bookable for an hour from 8 to 7, for example. And that's it. So just to be clear, originally, I was planning to do it the old school way to have Google Sheets. But actually, we have a great app. So we're going to try it out. Is that clear?
+
+[09:07] SPEAKER_23
+it's clear but and the question if there will be some necessity to to have like a tool our session in a row possible maybe it's I'm getting too technical then thank
+
+[09:21] Audrey Fillon
+Yeah, we will do the demo on the app and you will see. I think you'll be able to do that. Yeah. Either you have two questions or... No, but good question. But yes, let's look at the details of the app later. Yeah. Nadia?
+
+[09:38] SPEAKER_17
+Sorry, I had another question. So for some of our sessions, we're looking to have a bit of a board that we can put stuff on. So again, more on the logistics. But is there some board type thing available that we can use?
+
+[09:57] Audrey Fillon
+I have just a list of materials in my head. So we will be trying to put our hands on some boards. Yes, we will have some for... We will have a gathering space and we want a few for our space. So I think the best thing to do is if you need any materials, please can you message us in the infrastructure topic of the Camp Builders channel on Telegram. I can put a message in there now. And yeah, if you can just like, we need a board of those dimensions, wooden boards.
+
+[10:32] SPEAKER_04
+Yeah, And then... so we don't need to look at the budget of that, right? Yeah, Because they don't come for free.
+
+[10:37] Audrey Fillon
+yeah. Yeah, exactly. So what we can help with is basically sourcing those if you want to get one. Otherwise, there will be walls. There are houses with walls.
+
+[10:51] SPEAKER_17
+Actually, yeah, that's probably fine, too. But just making sure that there's space to brainstorm. So one thing
+
+[10:58] Audrey Fillon
+we can do is there is a huge sort of concrete wall in one of the... In the heart of the lands. It's called a concrete hill. It's massive. So we could, for example, decide that this wall is shared between all the camps and each camp has like one sort of whiteboard type thing there and you can use it. For now, it hasn't been claimed. So I guess we can all collectively claim it right now, this second. Okay, done.
+
+[11:23] SPEAKER_17
+Or we can share it or figure out some way.
+
+[11:26] Audrey Fillon
+Yeah, I'm keeping it in my mind and I'll put it on the group. Yeah, Guilherme.
+
+[11:31] SPEAKER_08
+My suggestion is to you guys from Gathering organize like this type of like common measures, a little bit of the type, so everybody take a little bit the same size of board, I would say. So the ones who don't do, don't do. But the ones who do it, at least there's this kind of equilibrium, I would say.
+
+[11:57] Audrey Fillon
+I think we should fight for board space. It's more fun. Yeah. Sorry,
+
+[12:02] SPEAKER_08
+There's
+
+[12:03] Victor Vorski
+lots of trees around. Just come early. You know, make your board. We wanted to zoom through it. Continuing on questions. Claudia, questions.
+
+[12:22] SPEAKER_19
+Do you already know the extension of the Hurley Bird? I was going to last.
+
+[12:29] Audrey Fillon
+Good question. We're getting it a lot. So thank you for bringing it up. So we decided to extend the early bird. Originally, it was until 1st of July. But because we're late on ticket sales, it's really activated now, which is great. We put a number of tickets basically. So let's be
+
+[12:46] Victor Vorski
+honest about it. Technically, it's a fuckload of work for us to actually raise everybody's price. Because there is a hundred and some tickets. So yes, practically, we wanted to. But let's be honest, we're co -creating this. It's a whole chunk of work. And we looked at it and we're like, is this the most important thing out of the million things? Not yet, but we will do it in 40 tickets, in 38 tickets.
+
+[13:14] Audrey Fillon
+So as soon as we hit 150 tickets, we're going to increase it and we'll let you know about 10 tickets before. Which usually is like one to two days. So the word is, that's why we didn't repost on it, is that early bird is ending, but we're all getting a grace period. That's the idea. Indy, hi. Good to see you. Indy, we're going to move on to onboarding everyone onto our live programming app. But before, did you have any questions? Awesome. Nika, can I hand over to you?
+
+[13:58] Victor Vorski
+And Yezu is driving, so I presume he's got no questions.
+
+[14:02] SPEAKER_10
+No question, no question. And I don't drive in already, so I'm ready.
+
+[14:10] SPEAKER_18
+audrey Oh, yeah,
+
+[14:12] SPEAKER_10
+one question. Sorry.
+
+[14:14] SPEAKER_18
+yeah
+
+[14:17] SPEAKER_10
+You say that the day to build up the camp could be 10? You say, Audrey?
+
+[14:27] Audrey Fillon
+No, No. Actually, that's the only date where you please do not arrive. No, I said a 7th. Please arrive on the 7th or on the 9th or on the 11th. I will send a form to everyone because if you want to come for the build, you will need to let me know. I need to know what is the build team. Basically, we have a minimum, maximum number of people. So I'll send a form.
+
+[14:52] SPEAKER_10
+but I mean our own camp. Can we build whenever we can or only that day?
+
+[14:58] Audrey Fillon
+So you can arrive on the 7th or on the 9th. If you really can't arrive on either of those days, just text me and
+
+[15:05] SPEAKER_10
+make I an exit. told you already how we can. We need to arrive at 10, but
+
+[15:12] Audrey Fillon
+That's fine. I'll just, yeah, only I don't know.
+
+[15:14] SPEAKER_10
+a few hours to build up the tent. Thank
+
+[15:18] Audrey Fillon
+Yeah, that's okay.
+
+[15:21] SPEAKER_10
+you.
+
+[15:21] Audrey Fillon
+Oh no, Gilles, you're coming. Where are you? So Nika, for the app, the Connect for Action, we just want to show them the screen. Do you want me to do social layer?
+
+[15:35] SPEAKER_18
+i'm i'm just um not sure what you wanted me to do that's it
+
+[15:40] Audrey Fillon
+Yeah, yeah, okay. I'll do it. Okay, guys. So, if
+
+[15:49] SPEAKER_06
+Yes, we can share the link. Let's already share the link to here.
+
+[15:59] Audrey Fillon
+everyone could start. By clicking on the link in the chat. This will bring you to a website. You should land straight on the Gathering of Tribes events page.
+
+[16:29] SPEAKER_05
+so yeah i think the best thing is yeah turn off video style definitely not work social layer sure
+
+[16:43] Audrey Fillon
+Is everyone there? Any issues already on the list? I'm getting there. I can't see you guys.
+
+[17:00] SPEAKER_17
+Yeah, we can see.
+
+[17:02] Audrey Fillon
+Yeah? Amazing. And did you manage to come in? So, when you arrive on this page. So, the first thing. We're going to do a little bit of co -working. If that's okay with everyone. The first thing for you to do is to sign. Well, not to sign in. Presumably. But to sign up. To create your profile. So, if you can take two minutes to do that. It's usually super straightforward. Because you have to be signed in. Well, signed up and then signed in. In order to actually start adding events. And participating in the space, basically. So, if you scroll down to the bottom. You should have this login sign in option. And I'll just give everyone like two seconds to do that. But in the meantime, in the Jésus, I know you're both on your phone. So, maybe you won't do it right this second. Just for information, I will make a video tutorial of this also. So, really from the sign up to how to create an event and so on. And this you can share with everyone. And you'll be able to share this also, of course, with your camp participants. Yeah. Let's keep things simple. Just give me a header when you've created your profile. And you can see the same view as me.
+
+[18:44] SPEAKER_11
+I did, and I think I'm now asking for find your own event or something like that.
+
+[18:50] Audrey Fillon
+Exactly. So, are you on this page? So, if you click on the social layer logo on the top left. And then discover. You should see this. So, this website app is. Has been designed for pop -up cities. Or, generally. Those are like the currently ongoing pop -up cities in the world. And if you scroll down on the pop -up cities list. You will see Gavin of Charlie.
+
+[19:19] SPEAKER_08
+Andre, Andre, Just
+
+[19:20] Audrey Fillon
+click on.
+
+[19:21] SPEAKER_08
+I would advise strongly to, yes, turn off the video. So, because we are looking for the website. Okay.
+
+[19:30] Audrey Fillon
+Yeah.
+
+[19:31] SPEAKER_08
+Thank you.
+
+[19:32] Audrey Fillon
+Did you hear what I was sharing?
+
+[19:34] SPEAKER_08
+Not so,
+
+[19:35] Audrey Fillon
+Okay. Can you hear me now?
+
+[19:41] SPEAKER_18
+yes
+
+[19:42] SPEAKER_08
+yes, now it's much better.
+
+[19:44] Audrey Fillon
+Amazing. Okay. Sorry about that. So, I was saying once you signed in. You can. If you click on the top left corner of your screen. On the logo. Social layer. Or on discover. You will arrive on this page. So, let me know if you cannot see this page. If you see something else. When you're here. When you scroll down. You will find gathering of tribes. You just need to click on it. And you should arrive there. Can you sign in? I couldn't remember.
+
+[20:19] SPEAKER_01
+Because it's emo.
+
+[20:21] Audrey Fillon
+Of
+
+[20:24] SPEAKER_01
+course.
+
+[21:06] SPEAKER_12
+Move this one out.
+
+[21:22] Audrey Fillon
+Or, Nika. I don't know if you're logged in. But, if you are. Maybe you can show your screen. And create an activity.
+
+[21:30] SPEAKER_18
+um yeah i'll try i'm just not sure my internet can handle um all of the things at the same time
+
+[21:37] Audrey Fillon
+Sorry. Well, Yeah.
+
+[21:39] Victor Vorski
+the thing to do is then when you screen share, turn off your video,
+
+[21:43] SPEAKER_18
+yeah no i'm um also uploading something uh in the background so i think that's fine but i will turn off my camera so can you see my screen now
+
+[22:17] SPEAKER_09
+yes
+
+[22:19] SPEAKER_18
+okay so i went back to the page of gathering of tribes do you want me to talk people through what i'm doing or
+
+[22:29] Audrey Fillon
+Exactly. It would be amazing. I just want to keep it simple, guys. What I want to do today. Is really just show you how to create an event. And, Nika. We have created a few of the spaces already. The rooms. So, we can just show people how to create an event. Add tags. Yeah. And select a room. And that is it. For now. That's great. And, guys. You can see everyone. You should already be able to see the opening ceremony. Which is an activity. And the closing ceremony. And the idea is that everyone joins as a member. And then add their activities.
+
+[23:02] SPEAKER_16
+look it's a miracle we manifested
+
+[23:05] Audrey Fillon
+all three Wow.
+
+[23:06] SPEAKER_16
+in one
+
+[23:12] Audrey Fillon
+The gathering is starting. That's incredible.
+
+[23:18] SPEAKER_18
+right so um when you click on the gathering of tribes on the main page with the pop -up cities this is the page you get to so i hope you already managed to get to this one so normally you have a lot of filters here so when there will be a lot of events that will be one of the ways for you to filter through them but now we will create our own event which everyone will be able to do before the gathering during the gathering you click on create an event um then you put a name that's an example you add a description which i think will be nice for people to figure out what exactly you plan to do location this is basically how you book a room for your um event if you need one it can be also happening somewhere outside under a tree so you don't need to look at that spot but if you want to google you can so for example we have main stage i want to book a main stage for my event and then i've picked the date for it for example there's it at 12 i want to hold it from six to seven um if i have some link i can put it here host you can add then i select tags so for example i want to talk about regenerative villages i can select more um maybe it will be villages and tourism who knows you can invite people to co -host with you if you're collaborating with someone um speaker at the event i'm not sure if that's um something you could use but feel free um yeah you can limit number of participants and uh that's pretty much it i think yeah you can also hide it if you want i think right um make it private so you can only like uh share the link to the event and then people can see the details of it so it won't be listed on the main page of the gathering um but yeah i think it's more interesting when we can see um what's happening everywhere and what we can join but if you have only event only for your camp for example that would be one of the ways you could create it so people can see it but only people from your camp for example and that's it you click create an event used to be reviewed by a manager okay and normally and audrey correct me if i'm wrong i see you uh um very deep in a conversation yeah okay but i think um uh confirmation usually approval comes automatically so um unless the room was already booked but that shouldn't happen if it's booked for some specific time you will not see that time available so you will not be able to book it so that will help us to avoid double booking and the approval is an optional thing so um yeah it will automatically get up basically that's what i'm trying to say anyone has any questions or what questions do you have better questions I
+
+[26:35] SPEAKER_17
+do. Sorry.
+
+[26:37] SPEAKER_18
+yeah um
+
+[26:38] SPEAKER_17
+Quick question. So in terms of the rooms that can be booked, what are the different options and what are the kind of the differences between them so we know what to choose appropriately? i
+
+[26:49] SPEAKER_18
+think um i will discuss it with audrey we will provide you some sort of um description of the route so like sort of like a little guide you know what each is how many people you can hold what sort of infrastructure it has um so when you see it in the list you will recognize it um does that help yep thanks anyone else impressions just generally if you don't have questions what do you think about this system and this app come on i'm not sure do you okay yeah
+
+[27:36] SPEAKER_10
+I have one question. How will be this UCFood during the gathering? Is it going to pop up, remind, or something, or do you need to be consulting during all the time, or how interact this
+
+[27:57] SPEAKER_18
+up platform to you it will be updated live at any point so if you want to check what's going on and find an event you want to open it is? yeah
+
+[28:09] SPEAKER_10
+Everyone needs to check. Yeah.
+
+[28:12] SPEAKER_18
+yeah yeah if you have some other suggestions i mean uh please voice it out but that was the idea that there will be one place where people can go to to see everything that's happening and choose where they want to go
+
+[28:26] SPEAKER_10
+Suggestion. I suppose that I will be also on paper, poster and physical things.
+
+[28:32] SPEAKER_18
+yeah i think we try to be more technological this time that's that's with our idea too i mean by some confusion
+
+[28:40] SPEAKER_10
+Both at the time, it's possible also, no? Yeah.
+
+[28:46] Victor Vorski
+the pieces of paper, pieces of paper didn't work, right? I mean, people didn't keep it updated. So, I mean, it's a new experiment. We have to keep on experimenting. And yeah, this app has been used at a number of pop -up settings. So it has some degree of testing on it. And actually, some of the people from the team will be there. So, yeah, I think we'll be good. If you just want to have a piece of paper at your camp, that's possible too. I mean, I can see, I can imagine where we will have Discord for communications. You can write a piece of paper and just share it in your camp. That could work too. You don't have to use the app. But yeah, we wanted to provide something. The pieces of paper, trying to get everybody to fill in a central piece of paper completely didn't function. Plus, there is the reality that things always move, right? In this kind of a setting, almost nothing starts on time. And with a digital app, it's easy to, you know, to change the time.
+
+[30:10] SPEAKER_10
+Yeah. I totally agree that this is very useful, but I mean, both at the time, the possible in a main place for main board or something where somebody lose the form or somebody's lost on the... Okay. I want to disconnect. Oh, there is no cover tool or something That's like that. a good point.
+
+[30:31] Victor Vorski
+We have to figure this out. But my hope is in the main space, we can have a TV, a screen, displaying the live app.
+
+[30:40] SPEAKER_10
+Okay. Sounds good. Thank you.
+
+[30:52] SPEAKER_18
+okay anyone else i see some messages in the chat all
+
+[30:59] Victor Vorski
+Oh, I see Jean -Marcus joined us.
+
+[31:04] SPEAKER_21
+Hey, Victor. Hey everybody.
+
+[31:07] Victor Vorski
+Hey, you're a latecomer. So, you missed the initial round of questions. But maybe you have any questions you'd like to pop in at this stage?
+
+[31:21] SPEAKER_21
+All good. I'll watch maybe the recording later. I'm bouncing between meetings like anyone else is. But pretty excited. We're just ramping up promotion heavily this week and this week on a gathering. You'll probably see some of our posts from GeoShip and getting the word out, doing some direct messages. So yeah, excited that you guys have some good software there. And yeah, let me know if there's anything I can help with.
+
+[31:52] Victor Vorski
+Yeah. I mean, I think at this stage is invite people. Invite people to invite people. Yeah, I think the thing, and this is also for everybody, it's getting closer. And actually, there's the software links to it. If you have ideas for activities, put them into the app. I think this will be the easiest way to share. So, if everybody could input a few activities that you have ideas for, you know, put it at whatever time, don't overthink it, that will start filling and then people are like, but what's happening there? And then we can point them at, look here, and that'll be really helpful to build out more of the story of what's going to be happening there because lots of people are asking.
+
+[32:45] SPEAKER_17
+Should we do that even if we don't have finalized the times or just Exactly,
+
+[32:50] Victor Vorski
+exactly. That's what I meant. Just, like, put in the topic, even if you don't have the full, whatever, detailed description, like, it's going to be a workshop around, I don't know, water harvesting, and then three lines, right? If you're interested in how to do water harvesting in your project, come to this workshop, right? Because at this stage, people are not going to be looking at, like, all of the details. But just if you have the topics, right, this could actually be great. Just input the headlines.
+
+[33:23] SPEAKER_08
+And the way to do it?
+
+[33:25] Victor Vorski
+Sorry?
+
+[33:26] SPEAKER_08
+Sorry. The way to do it is creating an event.
+
+[33:30] Victor Vorski
+Yes. Creating an event in social layer. If, for whatever reason, that doesn't work, right, or if you want to give us something else. But I think it's not so hard, and it will be nice to see everybody's thing. I think, please try. If it completely doesn't work for you, talk to us. But first, give it a crack. They're also, the team working on this is super nice. They're not charging us money for this. And they're very open to feedback. So it's also, it's a co -development. It's very much an ecosystemic thing. So whatever help and ideas, suggestions, we can give them to improve this software. This is, they give us the gift of using the software. We give them the gift of good feedback and ideas how to make it better.
+
+[34:22] SPEAKER_18
+right and also lucas to answer your question it's possible to book something for more than one hour in the app it allows you to um we might um maybe something to bring to the council discussion as some yeah maybe limitations like so you know there is no five hour workshops probably but the two hour workshop is fine just to make sure that everyone has access to the room um but that's yeah generally you can do that
+
+[34:53] SPEAKER_23
+you I have a general question it just popped up in my mind but I'm just thinking about this potential of networking between like camp builders and then the team members before the gathering I know this only one month ahead but I was just thinking is there any is there any way of us getting to know each other beforehand before the gathering like I'm just opening opening the yeah the the topic because I'm I'm just wondering that I'm just thinking that there is so much like potentiality in just getting connected beforehand already so we can like there is something lacking for me personally and I also did not make so much effort to like step in so this is one this is my first step to really like open also myself and the team our team to to be more connected with other like camp builders and looking for this connecting dots potentialities before and because once it's all get started it will be quite intense and chaotic and I wondered there might be some gold that we can connect beforehand on on some topics or yeah I was even thinking yeah maybe I stop here so yeah yeah yeah this is the open question for for for all of us really
+
+[36:54] SPEAKER_18
+even connection with other camp builders
+
+[37:00] SPEAKER_23
+yeah I mean
+
+[37:01] SPEAKER_08
+just know each other beforehand The thing is going to be the location, right? Like I live in Portugal, but I don't know, like Ottoman, that's the thing. Maybe in Lisbon, you're talking about just being physically together. That's it or?
+
+[37:18] SPEAKER_23
+no I'm saying getting to know each other even the remotely and also connecting on the level of of what the quality and the topics we're bringing into the gathering maybe there are some and contexts that are connect already connected and can boost the potentiality of what we are bringing into the gathering and yeah I'm trying to stay as clear as possible but I don't know if that's clear enough I
+
+[37:56] Victor Vorski
+mean, it makes sense of creating opportunities to connect before. This is basically, Nika, what we started talking about in terms of the onboarding journey for participants. We want to bring people into Discord. We haven't thought it through yet, but maybe organize some online webinars. It would also be really great if any of the camps wanted to, were willing to organize something. So we will, I mean, the digital layer, bring people into conversation through Discord, propose some questions. We want to send people questions to get them to think and share. We'll make some effort. At the same time, I know from previous experience, like, if 10 % of the people participate, it'll be great. Maybe 15%, but I think it would be hard to get a 30%, 40 % participation rate. I don't know what your experience is, Lukasz, from organizing things before, but we know we should. People think it would be great, but somehow people just don't find the time often.
+
+[39:10] SPEAKER_23
+basically I found the the willingness and the drive for each individual is the more most important thing and I wonder they might be a group of people that that have this capacity or willingness to get to know each other beforehand so I'm just maybe rising this as a as an invitation for for the other camp builders whether just to check out whether there is any sort of impulse to to to organize something in some form of meeting to maybe have a little bit more our time for for sharing or or yeah or getting to know each other a little bit more so yeah that's i me
+
+[39:58] SPEAKER_18
+it i would say um you can also um maybe good to raise that question in a telegram group i mean like i think more people read messages there and uh if there is a willingness to organize something i suspect it will require uh good facilitation as well because it's like an online networking event that's that's not happening just uh by people joining a call there should be some sort of ideas so um but i also believe that um by coming to the build even though there will be some work to be done obviously you will already start to meet people on socializing with other uh camp builders talking about projects and i think it will naturally start there and it will only like pick up the speed during the event so um i think the the event will be one of the like uh yeah reasons the event exists is to actually bring people together make sure that you meet talk find each other collaborate that kind of thing so
+
+[41:03] SPEAKER_08
+Right. Maybe at Telegram. I don't know if there exists already, but maybe you can create another page just us to share our LinkedIn profiles, whatever this kind of social media. So everybody at
+
+[41:19] Victor Vorski
+For the camp builders, this is all available in the, yeah, on the people page on the website. If you, we have everybody's LinkedIn. So, yeah, I mean, I think maybe we don't take more. The meta answer to your question, Lukasz, is we will do some stuff, and it's a huge invitation to whoever else feels called to make invitations. And always for anything like this or anything else, we are all partners. Tell us what you would like to do. And what we can do, promise, is we will give it to our social media team if it's for general participants, you know, so we can spread the word, right? This is our commitment. We will do some, organize some things ourselves, but we have limited capacity, but definitely for spreading the word, inviting people. And whether it's you want to invite just the camp catalysts or everybody who has a ticket will have emails, messages for the people having tickets. So, our commitment is to spread all of your invitations to all of the participants and others. Does that make sense, Lukasz?
+
+[42:45] SPEAKER_23
+makes so much sense thank you and I'm wondering that answering unique Nika I I imagine networking online event it's it's a it's a it's a challenge but I'm thinking I'm thinking that as a team we potentially could co -organize something like this so maybe just just closing this request I'm also taking stand for holding space for something like this
+
+[43:15] SPEAKER_18
+good good yeah let's let's see what we can co -create together in that sense um are there any questions or any feedback on the app before we move to the participants guide
+
+[43:32] SPEAKER_08
+the moment, I just went there. It was for me. It looks like very, very friendly user. And I don't know. I think I'm going to have to explore it more, but like a first impression. Yeah. Very positive.
+
+[43:47] SPEAKER_18
+okay right good to hear
+
+[43:50] SPEAKER_17
+at what point will it be shared with the participants?
+
+[43:54] SPEAKER_18
+um most likely when we will share the guide which is what we just said will happen before the 15th of august once again for everyone to hear so uh we will link it there yeah
+
+[44:10] Victor Vorski
+And, yeah, at that point, it would be great if everybody had a few ideas, a few things input. But,
+
+[44:16] SPEAKER_18
+yeah even if you will might you know change time or something or change the shape of it would be just great to have it thank you all right um i will now share the participants guide it's um work in progress um but just would like to you know give you an idea what information we will share and get your feedback on what you like and what you feel is missing yes
+
+[44:44] Victor Vorski
+Nika is, by the way, guys, Nika has put in her heart, soul, and done a huge amount of work on this. So,
+
+[44:52] SPEAKER_18
+so please thank you victor um you should be able to see my screen right
+
+[45:01] SPEAKER_09
+yes
+
+[45:02] SPEAKER_18
+okay good so we called it regeneration guide for participants and uh will it start clicking yeah so table of contents that's the usual thing so the first part is pre -gathering so the things for people to do or think about before they arrive um we created this page with um overview of technology that we're using for the gathering um with links for people to join this is coming back to nadia your question um here is the link to the social layer web app so that's where people will know okay uh in order to participate in this and be on top of the things there are these three steps i need to take um next we have transport a lot of questions about transport i also had a lot of questions myself because i needed to figure out how i'm going to get there so um we i tried to create as like be as specific as i could um i think especially important part many people will be how to get from for example to the location if they are coming by train pass or plane to porto so there are several options they are mentioned here um while i am on it i want to say once again that we have a ride share or car share group on telegram and we invite everyone to join that one um if you are looking for someone to share a taxi with you to the location or a car from for example one country to another next we have um some information on accommodation please don't pay attention to the design this will be changed still more about the content so um there are like people can rent camping equipment they can book a glamping temp and and there will be a few um other accommodation options on the land uh which will be linked here for people and then we are listing um what is good for people to consider when they're packing their bag because yeah for example i think what's very important is uh that kitchenware because community kitchen is not equipped so um cooking some camping um kitchenware is necessary can be shared for some more people but some people need to bring it too um here we want to work on more mindset thing so to uh maybe write out some questions for people to consider before coming so they have a more um yeah shaped intention for why they're coming what do they want to get out of the gathering before they even come and some information about what's going to happen during the gathering um we have a list of things that are available on the land so people can hopefully find answers to many of their questions um then arriving um here we'll just mention okay you can arrive um to this is the entrance gate pin which was already mentioned before but we'll put it here at this time and then we also mentioned that there will be opening closing ceremonies so people are aware that there's there's two things that are kind of creating this container and between them everything else will be happening also we mentioned obviously when exactly they will be so if people want to arrive before the opening ceremony they know when it it's happening um we get a lot of questions from people regarding like um how do i decide which activities to join what is there what if i join one camp can i go to another camp for an activity so we tried to explain it through this kind of graphic um showing people okay there are your camp activities there are activities from other camps which are open and there is this like um opportunity to create spontaneous made apps so we hope this will clarify something if you have suggestions how to better uh translate this idea into pictures or words uh let us know um then we have a page dedicated to the app because we really really really want people to be there uh because that's um helps them to navigate the program which can be confusing or overwhelming for people who are not used to decentralized program um so here will begin the link and uh here we'll list the things that people can actually do through the app um this one is a bit wordy i need to think how to um shoot with this but this was more like a philosophical thing because i think a lot of people really just we need to accept that choices need to be made there will be things happening at the same time and you need to choose where you go or don't go and the idea here was just to translate that instead of experiencing fear of missing out you can experience a joy of missing out and trusting that you will be like whatever you find most interesting now is a thing you need to follow through and go and check out at the end i am making a list of all the links so people can find basically anything that was linked to any other pages in the file will be here for uh quicker navigation for people and that's it can you please tell me what you think your impression yeah thank that
+
+[50:29] SPEAKER_20
+was very good definitely uh
+
+[50:32] SPEAKER_18
+you yeah
+
+[50:34] SPEAKER_23
+thanks for it
+
+[50:37] SPEAKER_18
+where
+
+[50:37] SPEAKER_23
+we can find this
+
+[50:39] SPEAKER_18
+um for now nowhere but um we will be sharing it by the 15th of august and we're still thinking um actually also curious to hear your opinion because uh audrey wanted to online and i also wanted to have it as a pdf maybe um sent out
+
+[50:56] Victor Vorski
+both are possible, and I think probably what we should do, Nika, is share the Canva for comment with the people here, with the camp builders, before we publish it to other people.
+
+[51:09] SPEAKER_20
+my only recommendation is to add some plans in the background of the text uh
+
+[51:15] SPEAKER_18
+yeah yeah no design yes yes it's not designed i i was writing it i was not designing it so it would change a bit yeah
+
+[51:24] SPEAKER_17
+The other thing I was also going to suggest and maybe I missed it, but info on like food, like the fact that there's food vendors and things like that, maybe what to expect in terms of costs so that people come prepared. Really
+
+[51:39] SPEAKER_18
+that's a good point especially because i'm closely in contact with food vendors i didn't think about adding them for whatever reason so yeah important
+
+[51:47] SPEAKER_17
+to us.
+
+[51:48] SPEAKER_18
+yeah yeah yeah no it's good when i i think from the yeah that's why we need fresh eyes on things like this because i just start to like really tunnel vision so thank you for that
+
+[51:59] SPEAKER_17
+And I think actually just I think you guys shared it before, just like a general map of what the what it looks like. I think that really helped me to visualize also on how things are going to be. Well, just this like I think it was just a general map with like toilets and stuff like that. Like I know we don't know exactly where all the the tribes are going to be yet, but I think even that is a really helpful visual to have.
+
+[52:23] SPEAKER_18
+and we will think how to add um i think it's already quite a lengthy file that's my main concern i would say um adding more pages i mean we can always do that but um yeah where when and where do we stop yeah
+
+[52:42] Victor Vorski
+If we stop when we run out of energy, we just need to add a menu, that's all. So, sections and a menu, if we need to.
+
+[52:51] SPEAKER_18
+no there is a table of content if that's what you mean by menu
+
+[52:55] Victor Vorski
+No, menu at the top in, I mean, for the table of content with the PDF, for the website, you can have a menu. But, anyways, those are details. I think, yeah, I think on that, the key thing is we will ask for your feedback soon. Shall I briefly show the Connect app design, and we finish there, or is there anything else other than me showing the app?
+
+[53:35] SPEAKER_18
+not from my side
+
+[53:40] Victor Vorski
+Anybody else? Final questions? If no final questions, then I will do
+
+[54:06] SPEAKER_14
+Let me put the link on the telegram, the link of where we're surfing right now.
+
+[54:16] SPEAKER_18
+um i will we'll adjust it a bit or you mean the app
+
+[54:19] Victor Vorski
+the app social layer, yes. Just because I lost now the webpage. yeah Yes. when i post
+
+[54:30] SPEAKER_18
+the recording i will also add the links to the things we um
+
+[54:34] Victor Vorski
+We can post now, put in activities. I'll pin it to the activities channel, and, yeah, we'll ask everybody to add a few events, a few activities before we share. So, now what I've been spending, so those are the, that's the app for the schedule. We'll be using Discord for messaging. You probably have heard about it. We went around the block, and I spent hours in thinking about this, and I spent a lot of time over the last 25 years of my life onboarding people onto all kinds of different technologies. So, I'm both highly traumatized and somewhat experienced on how hard it is to get people to use different things. The list of really beautiful private social network projects that I've seen, both new software and new things on Mighty Networks, Slack, and so on and so forth, is very long. There must be at least a couple hundred that I've seen come and go, so I'm very cautious when we ask people to use a new technology. But I think with the amount of camps that we have and wanting to enable in an organized way to camps, have a private camp chat and a public chat and then notifications and other things, I think Discord is going to be a good solution. I don't think we could make it work in a sane way in Telegram or WhatsApp. Also, Telegram and WhatsApp is full of our usual overload, and in Discord, you can have this one universe. And then the third app that we're developing is this Connect for Action. Some of you might have heard me talk about it. We have screen designs from my friend, and I'm about to hire a developer or developers to do it. The way it will work is the usual scan QR code thing, and sure, WhatsApp and everything else has that, but then what is the context that you add to this action? So here, what we will have is you'll take a picture. So this is kind of a memory for you, an agreement of both sides to the connection. Then there is a question. So what kind of an action? We need to fill this in, and it'll be great to get everybody's input on that, around which topic. So this will allow us then to share this connection in topic channels. It will allow us to do follow -up. If you want more information about this, I wrote a long document on the weekend. I shared it. I can share it again. And then you record an up -to -one -minute voice note. So with each connection, there is a photo, a commitment. So what is the action that we're committing to? And a one -minute voice note. The idea is that we're going to pass the voice notes through speech -to -text. So then we will have the text as well. And this will be shared to the people making connection, to their camps as well. And we can think of, we'll think of other creative ways of using this, of using these commitments to actually enable these actions to go forward. So, for example, I mean, I'm not committing to this, but one idea I had, if people are committing to doing a project, then we can have a workshop of everybody starting a project. How do you start a project? How do you create momentum? And other things like this, right? The idea is to create more visibility for us as an event to show the value that we're delivering, what's actually happening, but also to create software that creates nudges and reminders, right? Oh, you committed to do a podcast together, have a conversation. Did it happen? How is it going, right? Because there is such a huge opportunity to connect with people at an event like this. How the hell do you keep track on top of it, right? And unless you're a professional salesperson with a personal CRM and a religious ritual of inputting everything, every conversation that you do into that CRM, it's just most likely won't happen and you lose a lot of valuable connections. And this is really what my dream, my hope for the gathering is, is to create a place where you're really like, wow, this time was super valuably used. I got all the value out of the connections and the time that I spent there. Thoughts, questions, reflections.
+
+[01:00:07] SPEAKER_11
+Amazing, amazing work.
+
+[01:00:11] Victor Vorski
+So Amazing,
+
+[01:00:12] SPEAKER_00
+yeah, it looks really amazing and
+
+[01:00:16] Victor Vorski
+we have all congratulations
+
+[01:00:18] SPEAKER_00
+Victor,
+
+[01:00:19] Victor Vorski
+of the plans lined up, designs done, one month, developers ready, but still keep your fingers crossed because software is software. So, but yeah, I think, I think it'll be cool as with everything in the gathering. Remember, it's all an experiment that we're doing together, how to rethink events and, and so, and so forth. So whatever works great, we take forward, whatever doesn't work, we all reflect on together and figure out what the next iteration is.
+
+[01:00:50] SPEAKER_21
+Yeah, a great Victor. I've been working with Victor on software and events for years now. I'm also doing my own events out here with our own software arrangement. I look forward to kind of having a separate event within the event just to talk about software and AI.
+
+[01:01:07] SPEAKER_09
+okay
+
+[01:01:08] SPEAKER_21
+You're going to want to talk about AI and how are we actually going to stitch all of this together in a wonderful way so that we can replicate similar models in other events. Because there's a lot of events next year that are already eager to hear about how we're doing it. And so it'd be great to kind of have a separate event at the gathering, just talking about software and AI around. Yeah, So exactly,
+
+[01:01:34] Victor Vorski
+anytime you have a thought like this, I already invite you to add it to the, to the topics, to the activities at the thing. And for me, there is the AI part, right? And definitely feeding all of these connections into an AI. I have an idea of, let's see how much time we have, but if we can take all of these text connections and we can get ChatGPT to make a summary every day of what is the zeitgeist or things like this. There's lots of interesting things we could do, but what the other thing, what I am really interested in and this little micro app that we're doing and these other things is the inquiry that I hold is how can we design software to improve the in -person experience, the in -person event experience? Because right now, most software and what we're used to, it's used to suck you into the screen and suck out your lifetime, right? But I don't believe that that's the nature of software. It's just how it's been designed. It just shows that we can design software which changes behavior, but towards which behavior it changes, it's our choice, right? Just as an exercise app changes your behavior, but it changes your behavior to something that you want it to change to, right? So how do we design these apps that enable this in -person experience to be more rich, to be richer?
+
+[01:03:03] SPEAKER_21
+you need to design it like the mycelium network and allow matchmaking between energies to happen in a wonderful new way so we can explore some of that apps in our activities. Great.
+
+[01:03:17] Victor Vorski
+Beautiful. Shall we go to checkout? All right. I'll just call people out for ease of speed.
+
+[01:03:27] SPEAKER_15
+can start i'm really happy to start having a seat of the gathering here being with two amazing people and one she's traveling already and it's really nice to connect with you as well here on screen and knowing that we'll be together um aho
+
+[01:03:47] SPEAKER_00
+I
+
+[01:03:47] SPEAKER_15
+that's
+
+[01:03:47] SPEAKER_00
+hope.
+
+[01:03:48] SPEAKER_15
+on to nika
+
+[01:03:50] SPEAKER_18
+i'm not sure what i'm supposed to say but i really just check out yeah thank you very much for you know feedback and conversation it's really nice to um yeah hear from you and i look forward to meeting you all in person and having real life conversations and i pass it to
+
+[01:04:15] SPEAKER_11
+Okay.
+
+[01:04:21] SPEAKER_08
+It must pass to someone.
+
+[01:04:23] SPEAKER_18
+me yeah
+
+[01:04:23] SPEAKER_11
+i pass it to you
+
+[01:04:26] SPEAKER_08
+Just
+
+[01:04:29] SPEAKER_09
+thank you guys
+
+[01:04:29] SPEAKER_08
+for remember to there.
+
+[01:04:30] SPEAKER_09
+everything and thank you everything for you guys i pass to i didn't catch that not you yeah can you hear it
+
+[01:04:53] SPEAKER_17
+Is that me? it's
+
+[01:04:54] SPEAKER_09
+not nadia yes it is
+
+[01:04:55] SPEAKER_17
+Sure, sure. Hi. Yeah, I'm excited and looking forward to spending time with you guys in person and looks like it's all coming together. So that's great. I'll pass it to Othman.
+
+[01:05:11] SPEAKER_20
+thank you yeah uh great meeting many new ideas uh my recommendation to the app victor just keep it simple as possible that's the problem with the software and looking forward to new things and to you guys up i pass it to jean -marc
+
+[01:05:37] SPEAKER_21
+Well, I'm excited to come to Portugal. I've had several meetings already today with Portuguese groups that are interested in spreading the word. So yeah, right on. I'll bring as many people from North America as possible. And over to who's left?
+
+[01:06:00] SPEAKER_10
+Me at least.
+
+[01:06:02] SPEAKER_21
+Let's go. You go then to Zoom.
+
+[01:06:04] SPEAKER_15
+as well
+
+[01:06:05] SPEAKER_10
+Thank you. I'm very happy to know more about you, to see how advanced all the process, the gathering, and also how push up our project, how motivating us to working more on. Also, very interesting to know more about you before go there, like one of you proposed. Yeah. Let's go directly through because we are very interested in the catalyzer of the cams. This is our main reason to go there. So it's real that we are going to be very intense, busy before maybe online. Sure. We can connect before and create the map of the regenerative ecosystem that we are building there. No. So very happy. Yeah. I'm passing through... Claudia? you
+
+[01:07:17] SPEAKER_19
+Yeah. Well, thank you, everyone, and the gathering team for the amazing work you are doing, Mika and Victor and Audrey. And, yeah, excited and also available to me online first with the camp builders to create more connections before. So, yeah, thank you. And I guess we... There's nobody left, right? Lukash. Okay.
+
+[01:07:51] SPEAKER_23
+this okay thank you so much I feel checked into the to the camp builders ecosystem so I'm happy to be more visible and to see you guys together and looking forward for for getting to know even more and fingers crossed for all the challenges that at front of us and looking forward to see you all thank you
+
+[01:08:21] SPEAKER_01
+Great.
