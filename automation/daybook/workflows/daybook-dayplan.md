@@ -1,4 +1,7 @@
-# Daybook day plan page
+# Daybook day plan page (the day dashboard)
+
+"Show me my day", "show me my dashboard", "my day" and "the dashboard" all mean this page.
+Every other Daybook skill refreshes it or points to it (`rules.md` → Behaviour, "The day dashboard").
 
 The page is a view of the day file, not a second copy. The day file stays the source:
 `$DAYBOOK_DIR/days/<date>.md` (default `~/Documents/Daybook`). Change the plan with
@@ -10,7 +13,8 @@ The page is a view of the day file, not a second copy. The day file stays the so
    ```bash
    python3 automation/daybook/dayplan_html.py --date <YYYY-MM-DD> --out <scratchpad>/dayplan.html
    ```
-   Default date is today. Exit 1 means there is no day file yet: run `daybook-morning`.
+   Default date is today. Exit 1 means there is no day file yet: say so in a line and offer `daybook-morning`
+   ("Say **plan my day** to start today's dashboard.").
 2. Present the rendered file using the private display option in the current client’s skill entry.
 3. Give the user the link, and say in a line what is next and how much is done.
 

@@ -105,6 +105,17 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 ## Behaviour
 
+- **The day dashboard.** It is always one line away. The day plan page (`daybook-dayplan`) is the
+  user's dashboard for the day. "Show me my day", "show me my dashboard", "my day", "the
+  dashboard" and "the day plan" all open it. Every Daybook skill keeps it in view:
+  - **Changed the day** (a plan saved or replanned, an action captured for today, started,
+    done, waiting, deferred or dropped, a block moved, the goal set): refresh the page at its
+    usual path in the same reply and give the link. Don't ask first.
+  - **Didn't change the day:** end the reply with one line inviting the user to look, e.g.
+    "Say **show me my day** for the dashboard." Once per reply, never as pressure. Skip it
+    when the page is already in this reply.
+  - **No day file yet today:** say "Say **plan my day** to start today's dashboard." instead.
+
 - **Name actions by their title, never by number alone.** The user doesn't recognise `#2445`.
   Write the title first and the id only as a small tag or link after it, and when you ask a
   question about an action, repeat its title in the question.

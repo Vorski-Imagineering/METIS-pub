@@ -51,12 +51,21 @@ Work begins at step 10's hand-over to `daybook-focus`.
 
 ## The page goes with every step
 
-From the first proposal on, every triage reply that shows or changes the plan includes the
-current day plan page (`daybook-dayplan`): render it, present it at the same path, and give the
-link in that reply.
+**Morning always shows the view.** Every triage reply includes the current day plan page
+(`daybook-dayplan`): render it, present it at the same path, and give the link in that reply.
+No triage reply goes out without it, including the first one.
+
+- **Open with it.** If today's day file already exists (a second triage, or a replan later in
+  the day), show the saved page *before* anything else, then triage from it.
+- **No day file yet:** say in a line that the dashboard comes with the proposal, read what
+  you need (steps 1–3) without stopping to chat, and show the preview with the proposal in
+  step 4.
+- **"Show me my day" / "show me my dashboard" mid-triage** redraws the page as it stands, in
+  whichever state applies below.
 
 | Where triage is | What the page shows |
 |---|---|
+| Start, with a day file already saved | The saved day file |
 | Proposal, comments, goal, blocks (steps 4–6) | A **preview** of the plan as it stands in this reply, including suggested blocks |
 | Saved (steps 7–9) | The saved day file |
 | An action captured, finished or dropped mid-triage | The page redrawn with that change, in whichever of the two states applies |
@@ -190,4 +199,5 @@ lateness: amber at 1–2 days, orange at 3–6, solid red from a week.
    any other event.
 9. **Show the saved page.** Redraw it from the day file (no `--preview`), and again after every
    later change to the plan (a replan, a block moved, an item dropped or done).
-10. **Close the turn** with: "Say **start** when you're ready." That hands over to `daybook-focus`.
+10. **Close the turn** with the saved page's link and: "Say **start** when you're ready, or
+    **show me my day** any time for the dashboard." That hands over to `daybook-focus`.
