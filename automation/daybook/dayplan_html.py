@@ -246,7 +246,10 @@ def item_li(i, it, times=None, where=None, due=""):
         bits.append('<b class="unknown">took ? min</b>')
     dur = f'<span class="dur">{" · ".join(bits)}</span>' if bits else ""
     wh = f'<small class="wh">{html.escape(where_text(where))}</small>' if where else ""
-    return (f'<li class="item{cls}"><span class="box" aria-hidden="true">{box}</span>'
+    ctl = (f'<span class="box" aria-hidden="true">{box}</span>' if it["done"] else
+           f'<button type="button" class="box tick" role="checkbox" aria-checked="false" '
+           f'aria-label="Mark done on this page">{box}</button>')
+    return (f'<li class="item{cls}" data-id="{i}">{ctl}'
             f'<span class="main">{wh}<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">'
             f'{html.escape(it["name"])}</a>{"" if it["done"] else due}</span>{dur}<span class="id">#{i}</span></li>')
 
@@ -266,7 +269,8 @@ def render(day: str, text: str, where=None, preview=False, dues=None) -> str:
     placed = {i for b in blocks for i in b["ids"]}
     unplaced = [i for i in plan if i not in placed]
     done_n = sum(1 for it in plan.values() if it["done"])
-    title = date.fromisoformat(day).strftime("%A %-d %B")
+    _d = date.fromisoformat(day)
+    title = f"{_d:%A} {_d.day} {_d:%B}"
 
     parts = []
     for b in blocks:
@@ -387,6 +391,9 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .box {{ flex: none; width: 16px; height: 16px; border: 1.5px solid var(--muted); border-radius: 4px; font-size: 12px; line-height: 13px;
   text-align: center; align-self: center; color: #fff; }}
 .item.done .box {{ background: var(--accent); border-color: var(--accent); }}
+button.box {{ padding: 0; background: none; font: inherit; font-size: 12px; cursor: pointer; }}
+button.box:hover {{ border-color: var(--accent); }}
+.item.local a {{ color: var(--done); text-decoration: line-through; }}
 .item .main {{ flex: 1 1 14em; min-width: 0; display: flex; flex-direction: column; gap: 1px; }}
 .item a {{ color: inherit; text-decoration: none; min-width: 0; }}
 .due {{ font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; align-self: flex-start; }}
@@ -436,7 +443,7 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .drow.nodata .mins {{ color: var(--muted); font-style: italic; font-family: var(--font-ui); }}
 </style>
 <main>
-<header><h1>{title}</h1><span class="sub">{state}{done} of {total} done</span><div class="bar"><i></i></div></header>
+<header><h1>{title}</h1><span class="sub">{state}<span id="donen" data-base="{done}" data-total="{total}">{done}</span> of {total} done</span><div class="bar"><i id="barfill"></i></div></header>
 {goal}
 <h2>To do</h2>
 <div id="blocks">{blocks}</div>
@@ -464,6 +471,28 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
     }});
   }}
   mark(); setInterval(mark, 60000);
+  // Ticks made on this page are kept in this browser only; the day file is changed by asking Claude to record the action.
+  var KEY = "dayplan-ticks-" + DAY, ticks = {{}};
+  try {{ ticks = JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch (e) {{}}
+  function paint() {{
+    var n = document.getElementById("donen"), base = +n.dataset.base, total = +n.dataset.total, extra = 0;
+    document.querySelectorAll("li.item[data-id]").forEach(function (li) {{
+      var b = li.querySelector("button.tick"); if (!b) return;
+      var on = !!ticks[li.dataset.id]; if (on) extra += 1;
+      li.classList.toggle("local", on); b.setAttribute("aria-checked", on); b.textContent = on ? "✓" : "";
+      b.style.background = on ? "var(--accent)" : ""; b.style.borderColor = on ? "var(--accent)" : "";
+    }});
+    n.textContent = base + extra;
+    document.getElementById("barfill").style.width = (100 * (base + extra) / Math.max(total, 1)) + "%";
+  }}
+  document.addEventListener("click", function (e) {{
+    var b = e.target.closest && e.target.closest("button.tick"); if (!b) return;
+    var id = b.closest("li.item").dataset.id;
+    if (ticks[id]) delete ticks[id]; else ticks[id] = 1;
+    try {{ localStorage.setItem(KEY, JSON.stringify(ticks)); }} catch (e) {{}}
+    paint();
+  }});
+  paint();
 }})();
 </script>
 """
