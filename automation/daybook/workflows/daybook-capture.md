@@ -2,6 +2,14 @@
 
 Read `automation/daybook/rules.md` first.
 
+## Without a Daybook config
+
+`capture` and `capture-options` exit 2 on a computer with no `config.json`. For one clear action
+with a named quest or mission, don't force `daybook-setup` first: call `metis_ops.capture(token, {}, spec)`
+from Python inside `metis_api.session(metis_api.read_credentials())`, with `parent_id` set and no
+`people`. Tell the user Daybook isn't set up there (so there is no Inbox default, event log or
+commitments file) and offer setup afterwards.
+
 ## Steps
 
 1. **Understand the input.** For an email, use the current client’s Gmail connector when connected. Otherwise ask the user to paste it. Keep its link as `source_link`.
