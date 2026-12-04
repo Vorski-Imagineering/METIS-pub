@@ -57,7 +57,7 @@ These are candidate implementations from the Codex, Claude Code, and Hermes ecos
 | Finding | Where it goes |
 |---|---|
 | A practice people should understand and use themselves | The [Daybook manual](manual/README.md), with a worked example. |
-| A change to one workflow | Its `.claude/skills/daybook-*/SKILL.md` and, if needed, the matching `.agents/skills/` description for routing. The Codex entry points already refer to the Claude workflow text. |
+| A change to one workflow | Its shared source in `automation/daybook/workflows/`. Verify both client entry points in `.agents/skills/` and `.claude/skills/`; keep tool discovery in those adapters. |
 | A decision all Daybook skills need to make consistently | The [shared Daybook rules](rules.md). If the CLI makes the decision, put it in the code and verify it with a focused regression case. |
 | A lasting preference for one person | Private Daybook `learned/` rules through the weekly retrospective. The next planning session uses the approved guidance, and a later retrospective checks whether it is still helping. |
 | A durable repository-wide rule | `AGENTS.md`, which [CLAUDE.md](../../CLAUDE.md) already imports. Use `CLAUDE.md` for Claude-specific routing or changes to its existing skill-learning process. An example to evaluate is whether repeated friction should prompt a fixture and a shared rule update. |

@@ -69,3 +69,13 @@ Read with the main `metis` skill. Notes for finding and listing records.
 - **Quests of an organisation:** `GET /quests?held_by=<holon id>` lists its quests with their
   missions and counts. `works_towards` is a different relation and returned nothing for
   Gathering Global. There is no `/missions` list: missions come inside each quest.
+
+- **Finding people by location (e.g. "who's in Berlin"):** the Person record has no location
+  field (`PersonPublic` and `/responsible` items carry none, and person classes have no
+  `info_field_groups`). Location only exists as the **LinkedIn observation on an Outreach
+  network**. Search it with `GET /holons/{network_id}/memberships?q=Berlin` (`q` matches
+  LinkedIn location), find the network with `GET /holons?class=outreach-network` (several
+  people's networks may be visible, so pick the user's own), and read one person's value from
+  `GET /outreach/people/{id}/linkedin?network_id=…` → `linkedin.location`. People not in that
+  network (e.g. team members) have no location, so also grep `description` on their worklist
+  and say which method each hit came from. Tracked in issue #712.

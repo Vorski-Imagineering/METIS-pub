@@ -82,3 +82,12 @@ Read with the main `metis` skill. Notes for creating journeys, offering them on 
   pipeline journeys (`cz-2026`, `pk-2027`), or `2027-person` added to the holon directly.
   Re-check with `GET /classes/holon/the-gathering-2027` before relying on this list.
 - **Web pages:** use the [shared app links](../agent-reference.md#app-links) for classes, journeys and holon settings.
+
+## Who signed up through an invite page
+
+For `invite.the-gathering.earth/{slug}/` pages, start with `GET /holons/{id}/memberships` on the
+holon the page belongs to (often the organisation, not the event experience or its quest, which can
+be empty). Sign-ups are the members on the page's journey and step, e.g. Outreach → SignedUp.
+Form answers (helping roles, comments) are in `GET /holons/{id}/notes`, in the notes starting
+"Created through signup". A "Membership created" note can outlive a deleted test sign-up, so count
+from the memberships.

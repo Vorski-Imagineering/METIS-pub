@@ -54,6 +54,9 @@ client so skills and commands can share them. For example, `sheets_cli.py` lives
 
 ## Shared workflows and client entry points
 
+The [shared workflow architecture](automation/architecture/README.md) defines ownership,
+discovery, connector boundaries and the remaining migration work.
+
 The universal workflows rule in `AGENTS.md` applies to both clients.
 Use `automation/<module>/workflows/<skill-name>.md` for the maintained workflow. An existing
 module document can serve as the source when it already contains the workflow. Store field

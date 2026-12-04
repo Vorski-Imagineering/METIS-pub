@@ -20,6 +20,7 @@
 - [Home](index.md)
 - [METIS Docs](docs-pub/)
 - [Automation](automation/index.md)
+    - [Shared workflow architecture](automation/architecture/index.md)
     - [LinkedIn automation](automation/linkedin-automation/index.md)
     - [METIS API](automation/metis/index.md)
     - [Organisation profiles](automation/metis/organisation-profile/index.md)

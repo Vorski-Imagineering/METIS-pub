@@ -2,6 +2,9 @@
 
 Use Codex or Claude Code to work with METIS. Claude Code also has LinkedIn workflows.
 
+For contributors: [shared workflow architecture](architecture/README.md) explains how one
+implementation serves both clients and what remains to reach full parity.
+
 ## What's here
 
 **[LinkedIn Automation](linkedin-automation/README.md)** — automate LinkedIn
