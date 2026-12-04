@@ -23,3 +23,6 @@ scratch/
 # Personal settings (preferences, people): private to each user, never committed
 settings/*
 !settings/README.md
+
+# Airtable share access policy: signed, expiring, machine-local (see automation/airtable-schedule/NOTES.md)
+automation/airtable-schedule/share.json
