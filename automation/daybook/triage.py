@@ -103,6 +103,13 @@ def tier(item: Item, today: date) -> int:
     return 5
 
 
+def overdue(items: List[Item], today: date) -> List[dict]:
+    """Every action whose date has passed, oldest first. Capacity, stage and queue status
+    never filter this list: it is what the user has to decide about."""
+    late = sorted((i for i in items if i.due and i.due < today), key=lambda i: (i.due, i.name.lower()))
+    return [{**i.to_dict(today), "days_overdue": (today - i.due).days} for i in late]
+
+
 def plan_day(items: List[Item], today: date, available_min: int) -> DayPlan:
     ranked = sorted(items, key=lambda i: (tier(i, today), i.due or date.max, i.name.lower()))
     chosen, rest, used = [], [], 0

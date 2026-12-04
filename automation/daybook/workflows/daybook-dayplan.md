@@ -14,6 +14,22 @@ The page is a view of the day file, not a second copy. The day file stays the so
 2. Present the rendered file using the private display option in the current client’s skill entry.
 3. Give the user the link, and say in a line what is next and how much is done.
 
+## Preview an unsaved plan
+
+While a plan is still being agreed, draw it without saving it:
+
+1. Write the proposed `commit-plan` payload (`today`, `blocks`, `names`, and `goal` if one has
+   been suggested) to a JSON file in the scratchpad.
+2. Render it to the same page path:
+   ```bash
+   python3 automation/daybook/dayplan_html.py --date <YYYY-MM-DD> --preview <scratchpad>/plan.json --out <scratchpad>/dayplan.html
+   ```
+   The page is marked "Preview, not saved". The Daybook folder is not written, and there does
+   not need to be a day file yet. A warning that overdue actions are not on the page means the
+   payload is incomplete: add them to `today` or `not_today` and render again. Outreach entries are not drawn on the page, so list them in
+   the reply.
+3. Present it the same way as a saved page.
+
 ## Update it
 
 When the plan changes (a block moves, an action is done, something is dropped):

@@ -68,6 +68,31 @@ class CliTests(unittest.TestCase):
         self.assertEqual(self.init(), CFG)
         self.assertIn("how-i-choose", df.read_rules())
 
+    def test_propose_always_lists_every_overdue_action_whatever_the_capacity(self):
+        self.init()
+        snap = self.snapshot()
+        snap["open"] = [action(1, "Commit thing", follow_up_after="2026-11-28"),
+                        action(2, "Old chase", step_slug="waiting", follow_up_after="2026-11-20"),
+                        action(3, "Due today", follow_up_after=DAY),
+                        action(4, "Undated"),
+                        action("outreach:9", "Failed send", outreach_status="failed",
+                               follow_up_after="2026-11-26")]
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            _, out = self.run_cli("propose", "--minutes", "0")
+        self.assertEqual([i["action_id"] for i in out["overdue"]], [2, "outreach:9", 1])
+        self.assertEqual([i["days_overdue"] for i in out["overdue"]], [10, 4, 2])
+
+    def test_commit_plan_reports_overdue_actions_left_off_the_plan(self):
+        self.init()
+        snap = self.snapshot()
+        snap["open"] = [action(1, "Commit thing", follow_up_after="2026-11-28"),
+                        action(2, "Other", follow_up_after="2026-11-27"),
+                        action(3, "Third", follow_up_after="2026-11-26")]
+        with patch.object(daybook.metis_ops, "snapshot", return_value=snap):
+            self.run_cli("propose", "--minutes", "90")
+        _, out = self.run_cli("commit-plan", body=json.dumps({"today": [1], "not_today": [2]}))
+        self.assertEqual(out["overdue_missing"], [3])
+
     def test_propose_logs_proposed_and_passes_truncated(self):
         self.init()
         with patch.object(daybook.metis_ops, "snapshot", return_value=self.snapshot(truncated=True)):

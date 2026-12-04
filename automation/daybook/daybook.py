@@ -132,10 +132,11 @@ def cmd_propose(args, day):
     est = df.estimates(rules)
     own = {aid: e["minutes"] for aid, e in df.read_estimates().items()}
     est["per_action"] = len(own)
-    plan = triage.plan_day([triage.from_action(a, focus, est["action_min"], est["chase_min"], set(commitments),
-                                               estimates=own)
-                            for a in snap["open"]], day, args.minutes)
+    items = [triage.from_action(a, focus, est["action_min"], est["chase_min"], set(commitments), estimates=own)
+             for a in snap["open"]]
+    plan = triage.plan_day(items, day, args.minutes)
     out = {
+        "overdue": triage.overdue(items, day),
         "today": [i.to_dict(day) for i in plan.today],
         "not_today": [i.to_dict(day) for i in plan.not_today],
         "minutes_planned": plan.minutes_planned,
@@ -150,7 +151,7 @@ def cmd_propose(args, day):
     }
     path = _proposal_path(day)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"today": out["today"], "not_today": out["not_today"]}, indent=1), encoding="utf-8")
+    path.write_text(json.dumps({k: out[k] for k in ("today", "not_today", "overdue")}, indent=1), encoding="utf-8")
     for it in plan.today:
         df.log_event(day, "proposed", action_id=it.action_id, estimate_min=it.estimate_min)
     return out
@@ -182,6 +183,14 @@ def _plan_state(events: list) -> dict:
         elif e["kind"] in ("chosen", "dropped"):
             state[e["action_id"]] = e["kind"]
     return state
+
+
+def _proposed_overdue(day) -> list:
+    """The ids `propose` last reported as overdue for this day."""
+    path = _proposal_path(day)
+    if not path.exists():
+        return []
+    return [i["action_id"] for i in json.loads(path.read_text(encoding="utf-8")).get("overdue", [])]
 
 
 def cmd_commit_plan(args, day):
@@ -221,7 +230,11 @@ def cmd_commit_plan(args, day):
             df.log_event(day, "chosen", action_id=aid, estimate_min=(known.get(aid) or {}).get("estimate_min"))
     for aid in sorted((a for a, s in state.items() if a not in today_ids and s != "dropped"), key=_action_order):
         df.log_event(day, "dropped", action_id=aid, reason=reasons.get(aid))
-    return {"saved": str(df.ensure_day(day)), "today": today_ids, "not_today": later_ids, "blocks": len(blocks),
+    settled = {df.parse_action_id(m.group(2)) for m in map(LOG_LINE.match, df.section_lines(day, "Log"))
+               if m and m.group(1) in SETTLING_OUTCOMES}
+    shown = set(today_ids) | set(later_ids) | settled
+    return {"overdue_missing": [i for i in _proposed_overdue(day) if i not in shown],
+            "saved": str(df.ensure_day(day)), "today": today_ids, "not_today": later_ids, "blocks": len(blocks),
             # Calendar events of blocks this plan no longer has: Daybook's own, to remove on the user's yes.
             "replaced_event_ids": [e for e in old_event_ids if e not in kept]}
 

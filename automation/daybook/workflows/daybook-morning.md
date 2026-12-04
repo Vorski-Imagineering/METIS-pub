@@ -18,14 +18,15 @@ a **line on the plan**, not a task to begin.
 | Check meeting agendas | `meeting-agenda-check`, which only asks whether an agenda action is needed |
 | Capture an action for something that needs doing | `daybook-capture`, after the user agrees the list |
 | Order, estimate, drop, set the goal | `estimate`, `commit-plan`, `goal` |
+| Apply overdue triage verdicts, on the user's word | `record` (done, waiting, retired), a date change, a hand-over |
 | Make focus blocks | calendar events for agreed blocks only (step 8) |
-| Show the plan | `daybook-dayplan` |
+| Show the plan | `daybook-dayplan`, as a preview until the plan is saved |
 
 **Everything else is work, and waits for "start":** writing or editing code, scripts, skills
 or docs in any repo; fixing a bug or a broken tool you hit along the way; drafting emails,
 messages, agendas or documents; opening Gmail, Fathom or LinkedIn for anything but a read the
 plan needs; invoking `daybook-update`, `action-start` or any other doing skill; changing METIS
-records beyond capturing actions.
+records beyond capturing actions and applying triage verdicts.
 
 When you notice something that needs doing, including a fix the agent itself could make in a
 minute, **capture it as an action** (a tooling fix goes to the repo's quest, or the Inbox) and
@@ -47,6 +48,33 @@ have no action yet; capture them once the user agrees the list.
 | "I'll improve the skill while I'm here" | Capture an action for it |
 
 Work begins at step 10's hand-over to `daybook-focus`.
+
+## The page goes with every step
+
+From the first proposal on, every triage reply that shows or changes the plan includes the
+current day plan page (`daybook-dayplan`): render it, present it at the same path, and give the
+link in that reply.
+
+| Where triage is | What the page shows |
+|---|---|
+| Proposal, comments, goal, blocks (steps 4–6) | A **preview** of the plan as it stands in this reply, including suggested blocks |
+| Saved (steps 7–9) | The saved day file |
+| An action captured, finished or dropped mid-triage | The page redrawn with that change, in whichever of the two states applies |
+
+**Nothing drops off the page.** Every open action of the user's whose date has passed, and
+every unchecked item on the last day plan that is still open in METIS, stays visible by name,
+not just as a count: in a block, in today's list without a slot, or, once the user has moved it,
+under Not today with its reason. This holds even when the proposal ranks it below the day's capacity. Say how far
+over capacity the list is, and let the user choose what moves off. `propose` reads only the
+user's own actions, so also check `GET /quests` for overdue actions on those quests that are
+assigned to other people, and list them separately with their owner.
+
+**A suggestion never moves anything.** Until the user says otherwise, every carried and overdue
+item stays in `today`, in the preview as in the saved plan. Items over capacity go in `today`
+without a slot, and your recommendation to defer them lives in the reply, not on the page.
+`not_today` holds only what the user moved, plus entries with a future schedule or a non-pending
+status. The page shows each action's current date in small letters, and colours only that line by
+lateness: amber at 1–2 days, orange at 3–6, solid red from a week.
 
 ## Steps
 
@@ -76,7 +104,8 @@ Work begins at step 10's hand-over to `daybook-focus`.
    file's line wasn't readable, so say the default was used. When the user gives a time for an
    item ("I need 2 hours for that"), save it with `estimate`
    `{"set": [{"action_id": 12, "minutes": 120, "name": "..."}]}` and run `propose` again.
-4. **Show three short lists:**
+4. **Show the page and three short lists.** Suggest blocks (step 6 rules) and a goal (the top
+   Today item), and draw them as a preview. Then list:
    - **Today:** each with its reason (`reason`: commitment due, due, commitment, chase,
      focus quest, other) and estimate.
    - **Not today:** the top few, with why.
@@ -90,6 +119,29 @@ Work begins at step 10's hand-over to `daybook-focus`.
    Name the week's focus quests from `focus.quests`. If `focus.carried` is true, they come from
    an earlier week (`focus.from_week`): say so, and suggest a weekly review if it's been a while.
    If there are none, say that no focus is set.
+   **Overdue first.** Always include `overdue` from the `propose` output, every entry, whatever
+   the capacity. State the count and how far the day is over capacity.
+   **Triage the overdue.** Don't just list it: help the user decide. Show a numbered table:
+   title, where it lives, days late, estimate, and **your recommended verdict** with a few words
+   of why. Group related items (one promise, one person, one quest) and put promises and money
+   first. Ask the user to confirm or change the verdicts by number, a manageable group at a
+   time (about 8), until every entry has one:
+
+   | Verdict | What to do on the user's word |
+   |---|---|
+   | Today | Keep it in `today`, in a block if it has one |
+   | Not today | `not_today` with the reason. It stays overdue; its date does not move |
+   | Done | `record` with outcome `done` and the user's words |
+   | Waiting | `record` with outcome `waiting` and the chase date the user gives |
+   | New date | Only a real new deadline or chase date the user gives (`lifecycle/update` with `follow_up_after` and a note) |
+   | Hand over | Assign it to the person the user names (see rules: "Work that belongs to someone else") |
+   | Drop | `record` with outcome `retired` and the reason |
+
+   Recommend from evidence (the action's notes, its date, what it blocks). Say when you have
+   none. After each group, refresh the page and show what is still undecided. A fact the user
+   mentions in passing ("she paid") is a verdict: apply it to that action straight away.
+   Before saving, `commit-plan` and the preview report overdue ids that are on neither list:
+   `overdue_missing` must be empty.
 5. **Take comments.** The user may drop, add, reorder or reword. Ask for a reason when they
    drop something, in a few words. That is what Daybook learns from. An added item needs an
    action id: capture it first (`daybook-capture`) if it isn't in METIS, and pass its name in
@@ -136,7 +188,6 @@ Work begins at step 10's hand-over to `daybook-focus`.
    replan knows which events are Daybook's. On a replan, `replaced_event_ids` lists the
    Daybook events whose blocks are gone: ask, then delete those. Never move, change or delete
    any other event.
-9. **Show the plan page.** Invoke `daybook-dayplan` so the user and you look at the same view
-   of the day, and republish it after every later change to the plan (a replan, a block moved,
-   an item dropped or done), not only the first time.
+9. **Show the saved page.** Redraw it from the day file (no `--preview`), and again after every
+   later change to the plan (a replan, a block moved, an item dropped or done).
 10. **Close the turn** with: "Say **start** when you're ready." That hands over to `daybook-focus`.

@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
 """Render a Daybook day file as one self-contained HTML page.
 
-    python3 automation/daybook/dayplan_html.py [--date YYYY-MM-DD] [--out PATH]
+    python3 automation/daybook/dayplan_html.py [--date YYYY-MM-DD] [--out PATH] [--preview PLAN.json]
 
 Reads `$DAYBOOK_DIR/days/<date>.md` (default `~/Documents/Daybook`, default date today)
 and writes HTML (default: stdout). The page shows the blocks in time order with each
 action's tick state, whatever is in Plan but has no block, the Not today list and the
 done/log lines. Nothing is sent anywhere; the file holds the whole day.
+
+`--preview` draws a plan that is not saved yet. PLAN.json is the `commit-plan` payload, plus an
+optional "goal". It is applied to a temporary copy of the day; the Daybook folder is not written.
 """
 import argparse
 import html
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -22,9 +29,41 @@ ID = re.compile(r"\(#(\d+)\)")
 DAY_COLORS = ["#5f8f10", "#3f9226", "#1f8244", "#0f6b57", "#0a4f4f", "#8453d6", "#4a1f85"]
 
 
+def daybook_root() -> Path:
+    return Path(os.environ.get("DAYBOOK_DIR") or Path.home() / "Documents" / "Daybook")
+
+
 def day_file(day: str) -> Path:
-    root = Path(os.environ.get("DAYBOOK_DIR") or Path.home() / "Documents" / "Daybook")
-    return root / "days" / f"{day}.md"
+    return daybook_root() / "days" / f"{day}.md"
+
+
+def preview_copy(day: str, plan_path: Path, target: Path) -> None:
+    """Copy what the day's plan depends on into `target`, then save the proposed plan there.
+
+    The real `commit-plan` does the saving, so a preview has the same validation, names and
+    line format as the saved page. Raises ValueError with its message if the payload is bad.
+    """
+    root = daybook_root()
+    files = [f for f in root.glob("*") if f.is_file()] + [f for d in ("learned", "weeks") for f in root.glob(f"{d}/*")]
+    files += [day_file(day), root / "days" / f"{day}.proposal.json", root / "log" / f"{day}.jsonl"]
+    for source in files:
+        if source.is_file():
+            dest = target / source.relative_to(root)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+    payload = json.loads(plan_path.read_text(encoding="utf-8"))
+    goal = payload.pop("goal", None)
+    env = dict(os.environ, DAYBOOK_DIR=str(target))
+    cli = str(Path(__file__).resolve().parent / "daybook.py")
+    steps = [("commit-plan", payload)] + ([("goal", {"goal": goal})] if goal is not None else [])
+    for command, body in steps:
+        run = subprocess.run([sys.executable, cli, command, "--date", day], input=json.dumps(body),
+                             capture_output=True, text=True, encoding="utf-8", env=env)
+        if run.returncode:
+            raise ValueError(f"{command} rejected the preview: {run.stdout.strip() or run.stderr.strip()}")
+        missing = json.loads(run.stdout).get("overdue_missing")
+        if missing:
+            print(f"Overdue actions not on the page: {', '.join(map(str, missing))}", file=sys.stderr)
 
 
 def sections(text: str) -> dict:
@@ -77,7 +116,6 @@ def load_times(day: str) -> dict:
     the time between its `started` and `finished` events. An action without either has no
     `took`: the page never guesses it from when the action was created.
     """
-    import json
     path = day_file(day).parent.parent / "log" / f"{day}.jsonl"
     times = {}
     if not path.exists():
@@ -117,12 +155,50 @@ def minutes(m) -> str:
     return f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d}" if m % 60 else f"{m // 60} h"
 
 
-def lookup_where(ids) -> dict:
+def load_dues(day: str) -> dict:
+    """{action_id: ISO date or None} as `propose` last read them for this day."""
+    path = day_file(day).parent / f"{day}.proposal.json"
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {i["action_id"]: i.get("due") for key in ("overdue", "today", "not_today") for i in data.get(key, [])}
+
+
+def due_text(due, day: str) -> str:
+    """The action's current date, as the page writes it under the name."""
+    if not due:
+        return "no date"
+    when, today = date.fromisoformat(due[:10]), date.fromisoformat(day)
+    late = (today - when).days
+    if late == 0:
+        return "due today"
+    text = f"due {when.day} {when.strftime('%b')}"
+    return f"{text} · {late} day{'s' if late > 1 else ''} late" if late > 0 else text
+
+
+def due_class(due, day: str) -> str:
+    """Colour steps with lateness: 1-2 days, 3-6, a week or more. Future and undated stay quiet."""
+    if not due:
+        return "due"
+    late = (date.fromisoformat(day) - date.fromisoformat(due[:10])).days
+    if late < 0:
+        return "due"
+    if late == 0:
+        return "due now"
+    return f"due late{1 if late < 3 else 2 if late < 7 else 3}"
+
+
+def due_small(i, dues: dict, day: str) -> str:
+    return f'<small class="{due_class(dues[i], day)}">{due_text(dues[i], day)}</small>' if i in dues else ""
+
+
+def lookup_where(ids, dues=None) -> dict:
     """{action_id: ["Holon", "Quest", "Mission"]} read from METIS (names, top first).
 
     Follows each action's parent chain, up through its mission and quest to the holon. Each parent is
     read once. Needs credentials; on any failure the page is drawn without locations (a line on
-    stderr says so) rather than not at all.
+    stderr says so) rather than not at all. Pass `dues` to also collect each action's current
+    date into it.
     """
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -134,6 +210,8 @@ def lookup_where(ids) -> dict:
                     cache[hid] = metis_api.call(f"/holons/{hid}", token)
                 return cache[hid]
             for i in ids:
+                if dues is not None:
+                    dues[i] = (holon(i).get("lifecycle") or {}).get("follow_up_after")
                 names, parent = [], holon(i).get("parent_id")
                 for _ in range(5):
                     if not parent:
@@ -154,7 +232,7 @@ def where_text(names) -> str:
     return " › ".join(names)
 
 
-def item_li(i, it, times=None, where=None):
+def item_li(i, it, times=None, where=None, due=""):
     cls = " done" if it["done"] else ""
     box = "✓" if it["done"] else ""
     t = (times or {}).get(i) or {}
@@ -170,11 +248,12 @@ def item_li(i, it, times=None, where=None):
     wh = f'<small class="wh">{html.escape(where_text(where))}</small>' if where else ""
     return (f'<li class="item{cls}"><span class="box" aria-hidden="true">{box}</span>'
             f'<span class="main">{wh}<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">'
-            f'{html.escape(it["name"])}</a></span>{dur}<span class="id">#{i}</span></li>')
+            f'{html.escape(it["name"])}</a>{"" if it["done"] else due}</span>{dur}<span class="id">#{i}</span></li>')
 
 
-def render(day: str, text: str, where=None) -> str:
+def render(day: str, text: str, where=None, preview=False, dues=None) -> str:
     where = where or {}
+    dues = {**load_dues(day), **(dues or {})}  # a live read from METIS wins over the proposal's
     sec = sections(text)
     plan = parse_items(sec.get("Plan", []))
     later = parse_items(sec.get("Not today", []))
@@ -194,7 +273,7 @@ def render(day: str, text: str, where=None) -> str:
         todo = [i for i in b["ids"] if i in plan and not plan[i]["done"]]
         if not todo:
             continue
-        its = "".join(item_li(i, plan[i], times, where.get(i)) for i in todo)
+        its = "".join(item_li(i, plan[i], times, where.get(i), due_small(i, dues, day)) for i in todo)
         parts.append(
             f'<section class="block" data-start="{b["start"]}" data-end="{b["end"]}">'
             f'<div class="when"><span class="t">{b["start"]}</span><span class="t end">{b["end"]}</span></div>'
@@ -207,7 +286,7 @@ def render(day: str, text: str, where=None) -> str:
             groups.setdefault(where_text(where.get(i) or []), []).append(i)
         its = "".join(
             (f'<h3 class="grp">{html.escape(g)}</h3>' if g else (f'<h3 class="grp">No mission known</h3>' if where else ""))
-            + f'<ul>{"".join(item_li(i, plan[i], times, where.get(i)) for i in ids)}</ul>'
+            + f'<ul>{"".join(item_li(i, plan[i], times, where.get(i), due_small(i, dues, day)) for i in ids)}</ul>'
             for g, ids in groups.items())
         parts.append(f'<section class="block loose"><div class="when"><span class="t">No slot</span></div>'
                      f'<div class="what">{its}</div></section>')
@@ -249,6 +328,7 @@ def render(day: str, text: str, where=None) -> str:
             f'<li class="item"><span class="box" aria-hidden="true"></span>'
             f'<a href="{APP}/me/?open=action:{i}" target="_blank" rel="noopener">{html.escape(it["name"])}</a>'
             f'<span class="id">#{i}</span>'
+            + (f'<span class="why">{due_small(i, dues, day)}</span>' if i in dues else "")
             + (f'<span class="why">{html.escape(it["note"])}</span>' if it["note"] else "") + "</li>"
             for i, it in later.items())
         tomorrow = f'<h2>Moved off today</h2><ul class="plain">{rows}</ul>'
@@ -258,7 +338,8 @@ def render(day: str, text: str, where=None) -> str:
                 "".join(f"<li>{html.escape(l)}</li>" for l in log) + "</ul>")
 
     day_color = DAY_COLORS[date.fromisoformat(day).weekday()]
-    return TEMPLATE.format(title=html.escape(title), day=day, day_color=day_color, done=done_n, total=len(plan),
+    state = "Preview, not saved · " if preview else ""
+    return TEMPLATE.format(state=state, title=html.escape(title), day=day, day_color=day_color, done=done_n, total=len(plan),
                            goal=goal, blocks="".join(parts), donesec=donesec, tomorrow=tomorrow, log=logh)
 
 
@@ -308,6 +389,17 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .item.done .box {{ background: var(--accent); border-color: var(--accent); }}
 .item .main {{ flex: 1 1 14em; min-width: 0; display: flex; flex-direction: column; gap: 1px; }}
 .item a {{ color: inherit; text-decoration: none; min-width: 0; }}
+.due {{ font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; align-self: flex-start; }}
+.due.now {{ color: var(--fg); font-weight: 600; }}
+/* Only the date line is coloured, on its own chip so it stays readable on shaded blocks. */
+.due.late1, .due.late2, .due.late3 {{ --late: #805b00; color: var(--late); font-weight: 600; padding: 0 6px; border-radius: 4px;
+  background: color-mix(in srgb, var(--late) 9%, var(--surface)); }}
+.due.late2 {{ --late: #a63f0e; }}
+.due.late3 {{ --late: #ffffff; color: #fff; background: #a8123a; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) .due.late1 {{ --late: #e6bd5c; }}
+  :root:not([data-theme="light"]) .due.late2 {{ --late: #f59a68; }} }}
+:root[data-theme="dark"] .due.late1 {{ --late: #e6bd5c; }}
+:root[data-theme="dark"] .due.late2 {{ --late: #f59a68; }}
 .wh {{ font-size: 11px; color: var(--muted); letter-spacing: 0.01em; }}
 .grp {{ font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 12px 0 2px; }}
 .grp:first-child {{ margin-top: 0; }}
@@ -344,7 +436,7 @@ ul {{ list-style: none; margin: 4px 0 0; padding: 0; }}
 .drow.nodata .mins {{ color: var(--muted); font-style: italic; font-family: var(--font-ui); }}
 </style>
 <main>
-<header><h1>{title}</h1><span class="sub">{done} of {total} done</span><div class="bar"><i></i></div></header>
+<header><h1>{title}</h1><span class="sub">{state}{done} of {total} done</span><div class="bar"><i></i></div></header>
 {goal}
 <h2>To do</h2>
 <div id="blocks">{blocks}</div>
@@ -381,14 +473,39 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--out")
+    ap.add_argument("--preview", type=Path, help="commit-plan JSON to draw without saving it")
+    ap.add_argument("--no-locations", action="store_true", help="don't read quest and mission names from METIS")
     args = ap.parse_args()
+    if not args.preview:
+        return draw(args)
+    original = os.environ.get("DAYBOOK_DIR")
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            preview_copy(args.date, args.preview, Path(tmp))
+            os.environ["DAYBOOK_DIR"] = tmp
+            return draw(args)
+        except (OSError, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
+        finally:
+            if original is None:
+                os.environ.pop("DAYBOOK_DIR", None)
+            else:
+                os.environ["DAYBOOK_DIR"] = original
+
+
+def draw(args) -> int:
     path = day_file(args.date)
     if not path.exists():
         print(f"No day file for {args.date} at {path}. Run the daybook-morning skill first.", file=sys.stderr)
         return 1
     text = path.read_text()
     plan = parse_items(sections(text).get("Plan", []))
-    page = render(args.date, text, lookup_where([i for i, it in plan.items() if not it["done"]]))
+    todo = [] if args.no_locations else [i for i, it in plan.items() if not it["done"]]
+    later = list(parse_items(sections(text).get("Not today", [])))
+    dues = {}
+    where = {} if args.no_locations or not todo + later else lookup_where(todo + later, dues)
+    page = render(args.date, text, where, preview=bool(args.preview), dues=dues)
     if args.out:
         Path(args.out).write_text(page)
         print(args.out)
