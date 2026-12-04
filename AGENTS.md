@@ -50,9 +50,34 @@ source: Markdown.
 Keep credentials and session tokens out of chat and tool output. Read METIS credentials
 inside a local client process. See `automation/metis/README.md` for setup.
 
-After using a skill, capture any demonstrated issue or missing instruction in the
-affected skill or its relevant reference. Use the skill-authoring workflow available in
-the current client and tell the user what improved.
+## Fix it yourself
+
+Work independently. When a skill, workflow, reference or script in this repository fails,
+misleads you or is missing an instruction, fix it at its shared source in the same session,
+**without asking first**:
+
+1. Find the cause and change the shared source. Update both client entry points if discovery
+   or trigger wording changed. Use the skill-authoring workflow available in the current client.
+2. Test the fix: run the CI suites from the [contributor guide](CONTRIBUTING.md#testing-a-change),
+   add a regression case for a script fix, and rerun the step that failed.
+3. Carry on with the user's task. Tell them in one line what you fixed and why.
+4. Commit the fix on its own to `main` and push it, following the Git rules above.
+
+Ask first only when the change is a new rule rather than a fix (a change of policy in
+`AGENTS.md` or `CLAUDE.md`, or of how people are expected to work), removes a skill or
+workflow, or touches messages, METIS data beyond the task, or credentials. Daybook's morning
+triage is organizing mode: there, capture the fix as an action and make it after triage.
+
+**When METIS is the limit.** Some fixes are not in this repository: the METIS API or app
+lacks an endpoint, field, filter or option. Confirm it with
+[Verify API capabilities](automation/metis/agent-reference.md#verify-api-capabilities), then:
+
+1. Say in one line what is missing, what you checked, and what it blocks.
+2. Offer to file a request: "Shall I file an API request for this on METIS-pub?" On a yes,
+   file a GitHub issue on `Vorski-Imagineering/METIS-pub` with `gh` (in Claude Code, the
+   `ui-proposal` skill): the goal, what you tried, the endpoint and the shape that would solve it.
+3. Finish whatever part of the task the current API allows. Don't fake the missing part
+   with scraping or browser automation of the METIS app.
 
 ## Private settings and finding people
 

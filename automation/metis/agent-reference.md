@@ -23,3 +23,6 @@ Before saying a METIS capability, field or filter is missing or broken, check th
 4. Check the [API playbook](../../docs-pub/api/v1-PLAYBOOK.md) and the relevant app screen. For class and journey settings, start with the app links above. An operation may be available through the app even if the API has no matching endpoint.
 
 If the evidence is inconclusive, say what you couldn't find and which checks you ran.
+
+If the checks confirm it is missing, offer to file an API request on `Vorski-Imagineering/METIS-pub`
+(see `AGENTS.md` → Fix it yourself → When METIS is the limit), then finish what the API allows.

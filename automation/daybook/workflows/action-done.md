@@ -94,7 +94,7 @@ questions, and the outcome question must never be buried. Ask them in the order 
    |---|---|---|
    | Planning: time, estimates, energy, time of day | Day file `Learnings` + `learning` event | Save without asking; name it in the report. `note` `{"section": "Learnings", "lines": ["- ..."]}` and `event` `{"kind": "learning", "text": "..."}`; `daybook-weekly` turns them into rules |
    | How the user wants the agent to work | Agent memory | Save without asking; name it in the report |
-   | A skill or doc that misled you | That skill or doc | Show the exact change; on the yes write, commit and push it |
+   | A skill or doc that misled you | That skill or doc | Fix it without asking (`AGENTS.md` → Fix it yourself): write, test, commit and push it, and name the fix in the report |
    | A fact about the work (a decision, who owns what) | METIS note on the quest or mission, or the project repo | On the yes |
    | Only mattered to this session | Nowhere | Say so |
 
@@ -135,4 +135,4 @@ questions, and the outcome question must never be buried. Ask them in the order 
 | "No numbers worth mentioning" | There are always minutes and an estimate. Look. |
 | "The session was short, skip the repo check" | Run it. Files made outside a repo are lost when the session closes. |
 | "It's quick, I'll set up the repo / process it / finish the draft now" | Capture it as an action. Action-done records and saves; the work happens in its own session. |
-| "Shall I save this learning?" for a planning or memory learning | Save it and say so. Only skill, doc and project-fact changes wait for a yes. |
+| "Shall I save this learning?" for a planning or memory learning | Save it and say so. Skill and doc fixes don't either. Only project facts wait for a yes. |

@@ -7,7 +7,8 @@ description: >
   "feature request", "I want this to work differently", "this should work another way",
   "I don't understand this", "what does this mean", "this is confusing", "this makes no sense",
   "this is stupid", "why is it like this", "there's no option here", "this doesn't work",
-  "make this make sense", "tell the developers", "remove this or fix it", "add an info box".
+  "make this make sense", "tell the developers", "remove this or fix it", "add an info box",
+  "file an API request", "the API can't do this", and when an agent confirms a METIS API gap.
   It explains the page if asked, writes the problems and proposed fixes, optionally with an
   HTML mockup, and once the user says go files the issue on Vorski-Imagineering/METIS-pub
   with `gh`. METIS bugs and ideas go to that GitHub repo, never into the in-app "Report a

@@ -47,7 +47,7 @@ Put each one in exactly one place:
 | It is… | Goes to | Rule |
 |---|---|---|
 | How the user wants *me* to work, or a project fact that isn't in the repo | **Memory**: the memory directory named in the system prompt (its path differs per machine), one file per fact, plus a line in `MEMORY.md` | Check the index for an existing file first and update it rather than duplicating. Wrong or outdated memories get fixed or deleted now. Follow the memory format in the system prompt. |
-| A rule everyone working in the repo should follow, a skill that misled you, a doc that was wrong | **The repo**: `CLAUDE.md`, a `.claude/skills/*` file, `automation/*/README.md` | **Propose, don't write.** These are shared; show the exact text and where it goes, and let the user say yes. If it is bigger than a few lines, it becomes a GitHub issue. |
+| A rule everyone working in the repo should follow, a skill that misled you, a doc that was wrong | **The repo**: `CLAUDE.md`, a `.claude/skills/*` file, `automation/*/README.md` | **Fix a skill or doc that misled you, without asking** (`AGENTS.md` → Fix it yourself): write it, test it, commit and push it, and name it in the report. **Propose a new rule** for `CLAUDE.md` or `AGENTS.md`: show the exact text and let the user say yes. A gap in METIS itself becomes an offer to file an API request. |
 | A problem with Claude Code itself | **`SendFeedback`** (drafts only; the user approves sending) | Only for a real product or model-behaviour issue seen this session. |
 | Only mattered to this session | **Nowhere** | Say so. Not everything is a learning. |
 
@@ -103,7 +103,7 @@ the verdict. Don't bury the answer under a session recap.
 | "I remember what I changed" | Run `git status`. The conversation doesn't show edits made by subagents or hooks. |
 | "Those uncommitted files aren't mine, so skip them" | Report them as pre-existing, in one line. The user decides; silence looks like a clean tree. |
 | "Nothing worth saving" without having looked | Scan for corrections first. A session where the user redirected you and nothing was saved is the usual miss. |
-| Writing to `CLAUDE.md` or a skill during wrap-up | Propose it. Shared files get a yes first. |
+| Asking before fixing a skill that misled you | Fix, test and commit it. Only new rules in `CLAUDE.md` or `AGENTS.md` get a yes first. |
 | Committing, stashing or pushing to make the tree look clean | Never, as part of wrap-up. Report it and offer; the user decides. |
 | "The background task will probably finish" | Say what it is and what happens if the session dies mid-way. |
 | "It's basically clean, just one small thing" | One small thing is *Not yet*. Say it that way. |

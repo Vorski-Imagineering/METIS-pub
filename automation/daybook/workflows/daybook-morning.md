@@ -30,7 +30,8 @@ records beyond capturing actions and applying triage verdicts.
 
 When you notice something that needs doing, including a fix the agent itself could make in a
 minute, **capture it as an action** (a tooling fix goes to the repo's quest, or the Inbox) and
-put it on the plan or Not today. Then carry on organizing. If a tool the plan depends on fails,
+put it on the plan or Not today. Then carry on organizing. After triage, a fix to this
+repository's own skills or scripts needs no go-ahead (`AGENTS.md` → Fix it yourself). If a tool the plan depends on fails,
 say so in one line and plan around it; don't debug it now.
 
 Answer a dictated priority with the reshaped plan list: numbered, in their order, each with
