@@ -3,6 +3,8 @@
 Read `automation/daybook/rules.md` first. This review is where learnings become
 rules and where focus is chosen. It takes about 20 minutes, once a week.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 It changes four kinds of things, each only on a yes: `learned/` files (`rule`), the week's
 focus quests in the private `weeks/` file (`focus`), agenda actions for next week's meetings
 (`meeting-agenda-check`), and messages to people (drafts only). Don't run `propose` or `close` here:

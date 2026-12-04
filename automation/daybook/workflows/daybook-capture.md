@@ -2,6 +2,8 @@
 
 Read `automation/daybook/rules.md` first.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## Without a Daybook config
 
 `capture` and `capture-options` exit 2 on a computer with no `config.json`. For one clear action

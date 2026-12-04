@@ -5,6 +5,8 @@ it to be **kept on the action**. Storing it is the first thing you do with it, n
 and it needs no confirmation: the user's standing instruction covers notes. Read
 `automation/daybook/rules.md` first.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## Steps
 
 1. **Find the action.** Today's plan and the action in progress first (`days/<today>.md`, the

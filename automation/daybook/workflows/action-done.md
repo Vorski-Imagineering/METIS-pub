@@ -5,6 +5,8 @@ Read `automation/daybook/rules.md` first. This closes the **work session** that
 action, and its most important part is the learning loop: every session should leave Daybook
 better at planning and the skills better at helping.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 **Action-done records; it does not work.** It does three things: records where the action
 stands, saves what was learned, and captures every piece of follow-on work as a new action
 (`daybook-capture`). Setting up a repo, processing a meeting, finishing a draft, fixing a file:

@@ -2,6 +2,8 @@
 
 Read `automation/daybook/rules.md` first.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 This check answers **one question per meeting: do we need an action to prepare its agenda?**
 It is organizing work. Don't draft, edit, suggest or improve agenda items, don't open Gmail or
 Fathom to work one out, and don't change any calendar event. Writing the agenda is the action

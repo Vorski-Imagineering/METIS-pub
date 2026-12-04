@@ -4,6 +4,8 @@ Read `automation/daybook/rules.md` first. The user decides when an update goes o
 and to whom; never propose a round of updates on your own. Everyone the user works with or
 for is a **collaborator**, all at the same level.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## How people are linked
 
 - **Quest or mission level:** the *Collaborators* journey (step *Collaborator*) on the quest

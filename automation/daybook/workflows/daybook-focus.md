@@ -2,6 +2,8 @@
 
 Read `automation/daybook/rules.md` first.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## Steps
 
 1. **Find the next item:** run `next`. It returns `next` (the first planned item not yet done,

@@ -2,6 +2,8 @@
 
 Read `automation/daybook/rules.md` first.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## Organizing mode: plan only, do no work
 
 Triage is **organizing mode**. Its only output is a plan: the actions that need doing, captured

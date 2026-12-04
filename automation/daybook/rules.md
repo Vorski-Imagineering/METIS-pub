@@ -105,16 +105,19 @@ Never open `.env` or print credentials. The CLI logs in itself.
 
 ## Behaviour
 
-- **The day dashboard.** It is always one line away. The day plan page (`daybook-dayplan`) is the
-  user's dashboard for the day. "Show me my day", "show me my dashboard", "my day", "the
-  dashboard" and "the day plan" all open it. Every Daybook skill keeps it in view:
-  - **Changed the day** (a plan saved or replanned, an action captured for today, started,
-    done, waiting, deferred or dropped, a block moved, the goal set): refresh the page at its
-    usual path in the same reply and give the link. Don't ask first.
-  - **Didn't change the day:** end the reply with one line inviting the user to look, e.g.
-    "Say **show me my day** for the dashboard." Once per reply, never as pressure. Skip it
-    when the page is already in this reply.
-  - **No day file yet today:** say "Say **plan my day** to start today's dashboard." instead.
+- **The day dashboard: every Daybook reply shows it.** The day plan page (`daybook-dayplan`)
+  is the user's dashboard for the day. "Show me my day", "show me my dashboard", "my day",
+  "the dashboard" and "the day plan" all open it. **Every reply from every Daybook skill
+  includes it**, no exceptions and no asking:
+  - Render it from the day file at its usual path (re-render first if anything changed), and
+    present it the way this client's `daybook-dayplan` entry does, in the same reply, with
+    the link. While a plan is being agreed, show the preview instead.
+  - Put it at the end of the reply, after the skill's own output, with one line on what is
+    next and how much is done.
+  - **No day file yet today** (the renderer exits 1): show none, and end with "Say **plan my
+    day** to start today's dashboard."
+  - A reply that only asks a question (a confirmation, a yes/no) still carries the page. It
+    costs one render; the user never has to ask for it.
 
 - **Name actions by their title, never by number alone.** The user doesn't recognise `#2445`.
   Write the title first and the id only as a small tag or link after it, and when you ask a

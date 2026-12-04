@@ -1,7 +1,7 @@
 # Daybook day plan page (the day dashboard)
 
 "Show me my day", "show me my dashboard", "my day" and "the dashboard" all mean this page.
-Every other Daybook skill refreshes it or points to it (`rules.md` → Behaviour, "The day dashboard").
+Every other Daybook skill shows it at the end of every reply (`rules.md` → "The day dashboard").
 
 The page is a view of the day file, not a second copy. The day file stays the source:
 `$DAYBOOK_DIR/days/<date>.md` (default `~/Documents/Daybook`). Change the plan with

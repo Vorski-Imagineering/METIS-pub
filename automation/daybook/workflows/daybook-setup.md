@@ -2,6 +2,8 @@
 
 Read `automation/daybook/rules.md` first. It holds the rules every Daybook skill follows.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## Start with the welcome
 
 Before any question or command, show this banner and welcome. You can reword the welcome, but

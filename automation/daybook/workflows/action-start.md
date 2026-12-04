@@ -4,6 +4,8 @@ Read `automation/daybook/rules.md` first. This skill opens one **work session** 
 Audax action. `action-done` closes it. Together they are the telemetry Daybook plans from, so
 never skip the `start` call, even when the user just wants to get going.
 
+**Every reply shows the day dashboard** (`rules.md` → "The day dashboard"): end each reply with the current day plan page.
+
 ## Steps
 
 1. **Find the action.** The user names it by title (dictated, so fuzzy), id or URL, or says
