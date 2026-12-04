@@ -32,7 +32,7 @@ to read/write spreadsheets.
 
 1. Open the repository folder as a local project in the Codex desktop app. Select **Local** and use the existing `main` checkout.
 2. Follow the [METIS setup guide](metis/README.md#setup) to configure your credentials locally.
-3. Type `$metis-start` for your worklist or `$metis find person named Alice` to look up a record.
+3. Type `$metis-worklist` for your worklist or `$metis find person named Alice` to look up a record.
 4. Review and trust the project startup hook if you want Codex to check for incoming Git commits when you open a chat.
 
 ## Get started in Claude Code
@@ -72,6 +72,11 @@ Checks whether the required METIS keys are present in the local `.env` file.
 Shows available commands and more example queries.
 
 ```
+/metis-worklist
+```
+Shows your METIS worklist (overdue, due today, upcoming) with Git sync status, then your Daybook day dashboard. Add `10` or `all` for more rows. To plan the day, say "start my day" instead.
+
+```
 /invites
 /accept-one
 /accept-many 5
@@ -83,7 +88,7 @@ LinkedIn connection management — list pending invitations, accept them with a 
 
 ## Using these tools
 
-The examples above use Claude Code slash commands. In Codex use `$metis` for METIS queries and updates, and `$metis-start` for the daily report.
+The examples above use Claude Code slash commands. In Codex use `$metis` for METIS queries and updates, and `$metis-worklist` for the daily report.
 
 LinkedIn tools use your live Chrome browser via Claude in Chrome. The METIS API tools run in the terminal.
 

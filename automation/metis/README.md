@@ -55,9 +55,9 @@ Check whether the keys are present with `python3 scripts/metis_api.py credential
 In Codex, use a skill by name or describe what you need.
 
 ```text
-$metis-start
-$metis-start 10
-$metis-start all
+$metis-worklist
+$metis-worklist 10
+$metis-worklist all
 $metis find person named "Alice"
 $metis get holon by slug borderland-2026
 ```

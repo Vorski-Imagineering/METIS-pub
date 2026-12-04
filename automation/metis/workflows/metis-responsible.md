@@ -23,6 +23,6 @@ someone who owned 5. The script uses `responsible`; keep it that way.
 
 ## HTML?
 
-Markdown in chat is the default: it is clickable, instant and matches the startup report. Only if
+Markdown in chat is the default: it is clickable, instant and matches the worklist report. Only if
 the user asks for a page to share or keep open, render the same data as a private Artifact,
 and say it is a dated snapshot.

@@ -1,4 +1,4 @@
-# METIS startup report
+# METIS worklist report
 
 From the repository root, run `python3 scripts/session-start.py --markdown`.
 The report lists five rows per section by default. If the user supplies a positive
@@ -14,7 +14,7 @@ pull confirmation rule in `AGENTS.md` before continuing other work.
 
 ## Then the day dashboard
 
-Every startup report ends with the Daybook day dashboard, when the user has Daybook (a
+Every worklist report ends with the Daybook day dashboard, when the user has Daybook (a
 `config.json` in `$DAYBOOK_DIR`, default `~/Documents/Daybook`):
 
 - **Today's plan exists:** follow [Show it](../../daybook/workflows/daybook-dayplan.md#show-it)

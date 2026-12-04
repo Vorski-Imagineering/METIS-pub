@@ -5,7 +5,7 @@ Run by the SessionStart hook in .claude/settings.json. Prints hook JSON:
 `systemMessage` (banner + welcome) is shown to the user; `additionalContext`
 is given to Claude. `--codex-hook` checks only Git for Codex startup.
 `--text` prints the welcome as plain text. `--markdown [--show N|all]` prints the
-METIS worklist report with linked tables (used by /metis-start); only that path
+METIS worklist report with linked tables (used by /metis-worklist); only that path
 reads the worklist.
 
 Read-only and bounded: every network call has a short timeout, and any failure
@@ -242,7 +242,7 @@ def metis_summary(w, err):
     return out
 
 
-# --- markdown (metis-start) -------------------------------------------------
+# --- markdown (metis-worklist) -------------------------------------------------
 WEB = "https://app.the-gathering.earth"
 
 
@@ -346,7 +346,7 @@ def main():
         return
     report = "\n".join([f"{date.today():%a %Y-%m-%d}", "", welcome(), "", git_line])
     context = ("Session-start status (scripts/session-start.py). Show the user this welcome; "
-               "don't fetch their METIS worklist unless they ask (/metis-start). Open your own "
+               "don't fetch their METIS worklist unless they ask (/metis-worklist). Open your own "
                f"greeting with: {greeting(link=True)}\n" + report)
     if incoming:
         context += "\n\nUpdates available on origin/main:\n" + incoming + "\n" + pull_rule

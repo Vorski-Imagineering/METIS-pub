@@ -24,7 +24,7 @@ If the startup check reports incoming commits on `origin/main`, tell the user an
 whether to pull before doing other work. Wait for their answer.
 
 In Codex, open the existing checkout in Local mode. The trusted `.codex/hooks.json`
-startup hook checks Git only. Use `$metis-start` for the linked worklist report and
+startup hook checks Git only. Use `$metis-worklist` for the linked worklist report and
 `$metis` for METIS API tasks.
 
 ## Working in this repository

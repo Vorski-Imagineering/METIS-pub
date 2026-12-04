@@ -14,6 +14,7 @@ Then follow up with a section of **suggested queries** the user can type right n
 ## What you can ask with `/metis`
 
 **Your worklist**
+- `/metis-worklist` (the full report, then your day dashboard; `/metis-worklist all` for every row)
 - `/metis who should I contact today?`
 - `/metis show me my overdue items`
 - `/metis what's due this week?`

@@ -12,4 +12,4 @@ description: >
 
 Follow the [shared workflow](../../../automation/metis/workflows/metis.md).
 
-Use `metis-start` for the startup report or the user’s daily METIS worklist.
+Use `metis-worklist` for the worklist report or the user’s daily METIS worklist.

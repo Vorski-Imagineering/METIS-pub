@@ -12,4 +12,4 @@ description: >
 
 Follow the [shared workflow](../../../automation/metis/workflows/metis.md).
 
-Use `/metis-setup` for credentials, `/metis-help` for usage, and `/metis-start` for the startup report. For staff-only class configuration, use the `metis-admin` skill.
+Use `/metis-setup` for credentials, `/metis-help` for usage, and `/metis-worklist` for the worklist report. For staff-only class configuration, use the `metis-admin` skill.

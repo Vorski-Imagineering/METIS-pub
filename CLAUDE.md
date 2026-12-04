@@ -13,8 +13,8 @@ user a "THE GATHERING" banner, a short welcome with one skill picked at random f
 load the METIS worklist. If `origin/main` has new commits, the context also says so.
 
 Some apps (e.g. the desktop app) run the hook but don't display its `systemMessage`, so the user
-never sees the banner. `/metis-start` prints the METIS worklist report on demand
-(`scripts/session-start.py --markdown`, as linked tables; `/metis-start 10` or `all` for more rows).
+never sees the banner. `/metis-worklist` prints the METIS worklist report on demand
+(`scripts/session-start.py --markdown`, as linked tables; `/metis-worklist 10` or `all` for more rows).
 
 ## Writing
 
