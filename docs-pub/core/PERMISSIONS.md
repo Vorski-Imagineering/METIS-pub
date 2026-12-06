@@ -76,9 +76,9 @@ are four, and they are independent — you can give someone any one without the 
 | Capability | What it grants |
 |---|---|
 | **Team member** | Act on the holon: edit its fields, info fields, logo and media; create child holons; read its notes; add, move and remove the people on it; appear on its team roster. A team member can always **see** the holon, even when its class is private |
-| **Manage people** | Edit the Person records of people who belong to the holon, or to any holon beneath it |
-| **View private** | See holons whose class marks its composition private, without being able to act on them |
-| **Manage logins** | Create the login of a person who belongs to the holon, or to any holon beneath it, and email them a set-password link. Needs **Manage people** on the same step to be reachable — see below |
+| **Manage people** | Edit the Person records of people who belong to the holon, or to any holon beneath it. A person with no login is also editable by anyone who can see them |
+| **View private** | See holons whose class marks its composition private, without being able to act on them. Seeing their people also lets you edit those with no login |
+| **Manage logins** | Create the login of a person who belongs to the holon, or to any holon beneath it, and email them a set-password link. Reached from the person's Settings tab — see below |
 
 **Team member** used to be two separate ticks, *Edit content* and *Manage team*. In
 practice they were always given together, and code that asked for one where it meant the
@@ -246,7 +246,7 @@ endpoint: relating your camp to an organisation doesn't let you edit that organi
 |---|---|
 | Add a person to the CRM | Global editors, or anyone with **manage people** on **any** holon |
 | Add an existing person to a holon (from the person page, the holon's Team panel, person-create, the extension, Outreach bulk-add, or the API) | Any **Team member** of that holon or an ancestor |
-| Edit a person | Global editors; the person themselves; anyone with **manage people** on a holon that person belongs to, or on a holon above it |
+| Edit a person | Global editors; the person themselves; anyone with **manage people** on a holon that person belongs to, or on a holon above it; and, for a person with no login, anyone who can see them |
 | View a person's change history | Anyone who can edit that person |
 | Delete a person | Superusers and staff only |
 
@@ -295,11 +295,13 @@ outlives the creator's own role. Nothing else of the creator's is copied: no sta
 no editor group. So someone with **Manage logins** at a camp hands out their own apps with
 every login they create.
 
-**It needs Manage people alongside it to be usable.** The Create login and Email a
+**It needs a way onto the person's Settings tab.** The Create login and Email a
 set-password link controls live on a person's **Settings** tab, and that tab opens for whoever may edit
-that person — which is what **Manage people** grants. So a step with **Manage logins**
-ticked and **Manage people** not ticked gives its holders no way to reach the controls:
-they open the person and find no login section. Tick both on the same step.
+that person. For someone who already has a login, that is **Manage people**; someone with
+no login yet can be edited by anyone who can see them (for example **Team member** or
+**View private** on their holon or above). Creating their login closes their Settings tab
+to holders without **Manage people**, so they can no longer reach its Email a
+set-password link control. Tick **Manage people** on the same step to reach people with and without a login.
 
 It never applies to a full administrator. If the person whose login you are trying to
 manage is a superuser, staff, or a trusted editor, you are told *"Only a full administrator

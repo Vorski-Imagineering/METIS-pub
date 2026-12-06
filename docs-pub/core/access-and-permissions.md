@@ -8,8 +8,9 @@ see [Permissions and roles](PERMISSIONS.md).
 
 ## The short version
 
-- **You can see almost everything.** Once you are signed in you can read holons, people
-  and relationships, except a few private kinds of holon (below) and internal notes.
+- **You can see almost every holon.** Once you are signed in you can read holons and
+  relationships, except a few private kinds of holon (below) and internal notes. People you
+  see through your teams.
 - **You can change what your team owns.** If you are on the team of a holon, you can edit
   that holon and everything inside it.
 - **Apps are opened one by one.** Coherence, The Gathering, Outreach, Audax and Invitations
@@ -54,7 +55,7 @@ together:
 |---|---|
 | **Team member** | Edit the holon's details, pictures and info fields. Add, move and remove its people. Add and edit its relationships. Create holons inside it. Read and write its notes. See it even if it is private |
 | **Manage people** | Edit the profile of anyone who belongs to the holon |
-| **View private** | See a private holon without being able to change it |
+| **View private** | See a private holon without being able to change it. It also lets you edit the people with no login in it |
 | **Manage logins** | Create a login or reset a password for people in the holon. Rarely given |
 
 **Rights flow downward, never upward or sideways.**
@@ -83,17 +84,50 @@ people.
 
 ---
 
+## Who sees and edits what
+
+One kind of user in each column, one kind of record in each row. *Staff* can see and edit
+everything; global editors (below) are left out because that group is being retired. A
+camp's team holds *Team member* and *Manage people* on the camp; an experience facilitator
+holds *Team member* on one experience inside it.
+
+<!-- access-table:start -->
+| | **Staff** | **A camp's team** | **An experience facilitator** | **A login on no team** |
+|---|---|---|---|---|
+| **A plain organisation** | see, edit | see, edit | see, edit | see, edit |
+| **A METIS organisation (not yours)** | see, edit | — | — | — |
+| **The camp** | see, edit | see, edit | see | see |
+| **A person with a login, in the camp** | see, edit | see, edit | — | — |
+| **A person with no login, in the camp** | see, edit | see, edit | — | — |
+| **A person with no login, in the facilitator's experience** | see, edit | see, edit | see, edit | — |
+| **A person with no login, only on an Outreach list** | see, edit | — | — | — |
+| **A person with no login, in nothing** | see, edit | — | — | — |
+| **Yourself** | see, edit | see, edit | see, edit | see, edit |
+<!-- access-table:end -->
+
+**People with no login are records; people with a login are in METIS.** Anyone who can see
+a person with no login can also edit them: you see the people of the holons your team rights
+reach (and those of any holon inside them). A person with a login is edited only by
+themselves, staff and the teams that manage them (*Manage people*). Taking someone out of
+METIS is deleting their login, which makes them a record again.
+
+This table is checked against the code by an automated test, so it changes when the rules
+do.
+
+---
+
 ## What you can do, by task
 
 | I want to… | You can if… |
 |---|---|
-| Look at a holon or a person | You are signed in, and the holon is not a private kind |
+| Look at a holon | You are signed in, and the holon is not a private kind |
+| Look at a person | It is you; or the person belongs to a holon your team rights reach (*Team member* or *View private*, there or above), or takes part in a conversation on a holon your team rights reach; staff and global editors see everyone |
 | Read or write a holon's notes | You are on that holon's team (or the team of a holon above it). A plain organisation: anyone signed in, except the notes and moves on another team's link with it, which no feed, list, History or panel shows you unless you are responsible for that link (the conversation list still shows the link's name, journey and step) |
 | Connect, see or revoke a holon's Telegram chats, or move a chat to another holon | You are on that holon's team, or the team of a holon above it, a plain organisation included. Moving a chat needs the team of the holon it is on now, too |
 | Edit a holon | You are on its team, or the team of a holon above it. A plain organisation's own details: anyone signed in. A METIS organisation: its own team only (it is private) |
 | Add someone to a holon, move them along its journey, or remove them | You are on that holon's team, or the team of a holon above it. A plain organisation: anyone signed in, on steps that carry no rights; a step that gives rights (Team member, Manage people, View private, Manage logins) stays its team's. A METIS organisation: its own team only |
 | Add a new person | You are on the team of any holon, with the *Manage people* right |
-| Edit a person's profile | It is your own profile, or the person belongs to a holon where you have *Manage people* (or one inside it) |
+| Edit a person's profile | It is your own profile; or the person has no login and you can see them; or the person belongs to a holon where you have *Manage people* (or one inside it) |
 | Link two holons | You can edit either of the two holons, so anyone signed in may link to a plain organisation. A METIS organisation: its own team only |
 | Change, delete or read the notes of an existing link | You are on the team of either of the two holons. Adding a link where one already exists changes it, so that needs the same. A plain organisation's links stay with the teams on them |
 | Create a holon inside another | You are on the team of the holon it goes inside, and that kind of holon is allowed there. This holds for a plain organisation too: editing it does not let you create inside it |
