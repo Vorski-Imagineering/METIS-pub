@@ -8,6 +8,7 @@ Use the app page when showing someone a METIS record or guiding them through a t
 |---|---|
 | A holon (organisation, quest, camp…) | `https://app.the-gathering.earth/{slug}/` (get the slug from `GET /holons/{id}`) |
 | Its journeys and settings | `https://app.the-gathering.earth/{slug}/settings/`, Journeys section |
+| A person | `https://app.the-gathering.earth/person/{id}/` (the Person's integer ID; not `/people/`) |
 | A journey's steps, flags and members | `https://app.the-gathering.earth/all/journeys/{id}/` (get the ID from the holon's Journeys links) |
 | Classes | `https://app.the-gathering.earth/all/settings/classes/` |
 
